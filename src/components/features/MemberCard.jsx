@@ -3,13 +3,16 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Cake,
   Calendar,
   ChevronDown,
   Dumbbell,
   Edit3,
   FileText,
   IndianRupee,
+  MapPin,
   Phone,
+  PhoneCall,
   Plus,
   RefreshCw,
   UserCheck
@@ -122,6 +125,32 @@ export function MemberCard({
               </div>
             )}
           </div>
+
+          {/* Optional Personal Details (DOB / Emergency / Address) */}
+          {(member.dob || member.emergencyContact || member.address) && (
+            <div className="mt-2.5 space-y-1 rounded-xl border border-border/70 bg-background/60 px-3 py-2 text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {member.dob && (
+                  <span className="inline-flex items-center gap-1">
+                    <Cake className="h-3 w-3 shrink-0 text-primary" />
+                    DOB: <b className="font-mono text-foreground">{formatDate(member.dob)}</b>
+                  </span>
+                )}
+                {member.emergencyContact && (
+                  <span className="inline-flex items-center gap-1">
+                    <PhoneCall className="h-3 w-3 shrink-0 text-red-500" />
+                    Emergency: <b className="text-foreground">{member.emergencyContact}</b>
+                  </span>
+                )}
+              </div>
+              {member.address && (
+                <p className="flex items-start gap-1 text-muted-foreground">
+                  <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
+                  <span className="break-words">{member.address}</span>
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Fee progress */}
           <div className="mt-3">

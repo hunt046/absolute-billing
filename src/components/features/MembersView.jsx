@@ -43,7 +43,11 @@ export function MembersView({
     const q = query.trim().toLowerCase();
     return members
       .filter((m) => {
-        const matchesQuery = !q || `${m.name} ${m.mob}`.toLowerCase().includes(q);
+        const matchesQuery =
+          !q ||
+          `${m.name} ${m.mob} ${m.emergencyContact || ''} ${m.address || ''}`
+            .toLowerCase()
+            .includes(q);
         const matchesFilter =
           filter === 'all' || (filter === 'due' ? getDue(m) > 0 : m.type === filter);
         return matchesQuery && matchesFilter;
@@ -74,7 +78,7 @@ export function MembersView({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="नाव किंवा मोबाईल शोधा..."
+            placeholder="नाव, मोबाईल किंवा पत्ता शोधा..."
             className="pl-10"
           />
         </div>

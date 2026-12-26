@@ -97,6 +97,9 @@ export const store = {
       id: payload.id || uid(),
       name: String(payload.name || '').trim(),
       mob: String(payload.mob || '').trim(),
+      dob: String(payload.dob || '').trim(),
+      emergencyContact: String(payload.emergencyContact || '').trim(),
+      address: String(payload.address || '').trim(),
       type: payload.type === 'PT' ? 'PT' : 'Gym',
       months: Number(payload.months) || 1,
       tr: String(payload.tr || ''),
@@ -119,7 +122,22 @@ export const store = {
 
   async updateMember(id, patch) {
     const mode = await resolveBackend();
-    const allowed = ['name', 'mob', 'type', 'months', 'tr', 'start', 'end', 'fee', 'sessionsTotal', 'sessionsDone', 'pays'];
+    const allowed = [
+      'name',
+      'mob',
+      'dob',
+      'emergencyContact',
+      'address',
+      'type',
+      'months',
+      'tr',
+      'start',
+      'end',
+      'fee',
+      'sessionsTotal',
+      'sessionsDone',
+      'pays'
+    ];
     const update = {};
     for (const k of allowed) {
       if (patch[k] !== undefined) {

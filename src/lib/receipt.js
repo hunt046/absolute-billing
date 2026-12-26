@@ -43,10 +43,19 @@ function fitText(ctx, text, maxWidth) {
   return `${str}...`;
 }
 
+function getSafeBaseName(member) {
+  const safeName = String(member?.name || 'member')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `absolute-fitness-bill-${safeName || 'member'}`;
+}
+
 /**
- * Render a crisp print-ready PNG receipt image on an HTML5 canvas.
+ * Render a crisp print-ready receipt onto an HTML5 canvas.
  */
-export async function generateReceiptPng(member, trainerName = '') {
+async function renderReceiptCanvas(member, trainerName = '') {
   const pays = Array.isArray(member?.pays) ? member.pays : [];
   const rowCount = Math.max(1, pays.length);
   const width = 900;
@@ -305,18 +314,47 @@ export async function generateReceiptPng(member, trainerName = '') {
   ctx.textAlign = 'left';
 
   ctx.restore();
+  return canvas;
+}
 
+export async function generateReceiptPng(member, trainerName = '') {
+  const canvas = await renderReceiptCanvas(member, trainerName);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 1));
-  const safeName = String(member.name || 'member')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'member';
-
   return {
     blob,
-    fileName: `absolute-fitness-bill-${safeName}.png`
+    fileName: `${getSafeBaseName(member)}.png`
   };
+}
+
+/**
+ * Generate and immediately download a PDF receipt without opening the browser print dialog.
+ */
+export async function downloadReceiptPdf(member, trainerName = '') {
+  const canvas = await renderReceiptCanvas(member, trainerName);
+  const { jsPDF } = await import('jspdf');
+
+  // Scale 900px canvas onto A4 portrait width (210mm) with clean margin
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const margin = 10;
+  const maxW = pageWidth - margin * 2;
+  const maxH = pageHeight - margin * 2;
+  const ratio = canvas.height / canvas.width;
+
+  let imgW = maxW;
+  let imgH = imgW * ratio;
+  if (imgH > maxH) {
+    imgH = maxH;
+    imgW = imgH / ratio;
+  }
+
+  const x = (pageWidth - imgW) / 2;
+  const dataUrl = canvas.toDataURL('image/png', 1.0);
+  pdf.addImage(dataUrl, 'PNG', x, margin, imgW, imgH, undefined, 'FAST');
+  const fileName = `${getSafeBaseName(member)}.pdf`;
+  pdf.save(fileName);
+  return { fileName };
 }
 
 export function triggerBlobDownload(blob, fileName) {

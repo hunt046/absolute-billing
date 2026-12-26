@@ -15,6 +15,7 @@ import {
   today
 } from '@/lib/utils';
 import {
+  downloadReceiptPdf,
   generateReceiptPng,
   getReceiptNumber,
   shareReceiptToWhatsApp,
@@ -207,6 +208,18 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
     }
   };
 
+  const handleDownloadPdf = async () => {
+    setBusy(true);
+    try {
+      await downloadReceiptPdf(member, trainerName);
+      onNotify?.('PDF बिल डाउनलोड झाले.');
+    } catch {
+      onNotify?.('PDF तयार करताना त्रुटी आली.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -229,18 +242,27 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
             className="h-11 w-full text-xs sm:text-sm"
           >
             <Share2 className="h-4 w-4 shrink-0" />
-            <span>{busy ? 'Generating Bill Image...' : 'Send Printed Bill on WhatsApp'}</span>
+            <span>{busy ? 'Generating Bill...' : 'Send Printed Bill on WhatsApp'}</span>
           </MovingBorderButton>
 
-          {/* Secondary Print / Download / Text */}
-          <div className={`grid gap-2 ${waUrl ? 'grid-cols-3' : 'grid-cols-2'}`}>
-            <Button size="sm" variant="secondary" className="w-full" onClick={handlePrint}>
-              <Printer className="h-3.5 w-3.5 shrink-0" />
-              Print / PDF
+          {/* Direct 1-Click PDF, PNG, Print & Text */}
+          <div className="grid grid-cols-2 gap-2">
+            <Button size="sm" variant="secondary" className="w-full" onClick={handleDownloadPdf} disabled={busy}>
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              Download PDF
             </Button>
             <Button size="sm" variant="outline" className="w-full" onClick={handleDownloadPng} disabled={busy}>
               <Download className="h-3.5 w-3.5 shrink-0" />
               Save PNG
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className={`w-full ${!waUrl ? 'col-span-2' : ''}`}
+              onClick={handlePrint}
+            >
+              <Printer className="h-3.5 w-3.5 shrink-0" />
+              Print
             </Button>
             {waUrl && (
               <a

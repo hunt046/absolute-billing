@@ -117,8 +117,8 @@ export function DashboardView({
         </div>
       </SpotlightCard>
 
-      {/* 2x2 Mobile-Safe Bento KPI Grid */}
-      <div className="grid grid-cols-2 gap-2.5">
+      {/* Responsive KPI Grid: 2x2 on mobile, 4 cols on tablet/desktop */}
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
         <Card className="border-emerald-500/25 bg-emerald-500/[0.05]">
           <CardContent className="p-3.5">
             <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
@@ -168,77 +168,80 @@ export function DashboardView({
         </Card>
       </div>
 
-      {/* Pending Dues Quick Collect */}
-      {pendingMembers.length > 0 && (
-        <section className="space-y-2">
+      {/* Responsive Pending & Expiring Grid */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+        {/* Pending Dues Quick Collect */}
+        {pendingMembers.length > 0 && (
+          <section className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wide">
+                <AlertCircle className="h-4 w-4 text-red-500" />
+                तात्काळ येणे बाकी
+              </h2>
+              <span className="text-xs text-muted-foreground">{pendingMembers.length} shown</span>
+            </div>
+            <div className="space-y-2">
+              {pendingMembers.map((m) => (
+                <div
+                  key={m.id}
+                  className="flex items-center justify-between gap-2.5 rounded-2xl border border-border/90 bg-card/90 px-3.5 py-2.5 shadow-sm"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{m.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {m.type} · बाकी{' '}
+                      <b className="font-mono text-red-600 dark:text-red-400">{formatMoney(getDue(m))}</b>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onPay(m)}
+                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground shadow-sm active:scale-95"
+                  >
+                    <IndianRupee className="h-3.5 w-3.5" />
+                    जमा
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Expiring / Expired Packages */}
+        <section className={`space-y-2.5 ${pendingMembers.length === 0 ? 'lg:col-span-2' : ''}`}>
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wide">
-              <AlertCircle className="h-4 w-4 text-red-500" />
-              तात्काळ येणे बाकी
+              <CalendarClock className="h-4 w-4 text-primary" />
+              संपणारे / संपलेले Packages
             </h2>
-            <span className="text-xs text-muted-foreground">{pendingMembers.length} shown</span>
+            <Badge variant={expiringSoon.length ? 'brand' : 'outline'}>{expiringSoon.length}</Badge>
           </div>
-          <div className="space-y-2">
-            {pendingMembers.map((m) => (
-              <div
-                key={m.id}
-                className="flex items-center justify-between gap-2.5 rounded-2xl border border-border/90 bg-card/90 px-3.5 py-2.5 shadow-sm"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{m.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {m.type} · बाकी{' '}
-                    <b className="font-mono text-red-600 dark:text-red-400">{formatMoney(getDue(m))}</b>
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onPay(m)}
-                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground shadow-sm active:scale-95"
-                >
-                  <IndianRupee className="h-3.5 w-3.5" />
-                  जमा
-                </button>
-              </div>
-            ))}
-          </div>
+
+          {expiringSoon.length === 0 ? (
+            <Card>
+              <CardContent className="p-5 text-center text-xs text-muted-foreground">
+                सध्या पुढील ७ दिवसांत कोणाचाही package संपत नाही.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className={`grid grid-cols-1 gap-2.5 ${pendingMembers.length === 0 ? 'md:grid-cols-2' : ''}`}>
+              {expiringSoon.map((m, idx) => (
+                <MemberCard
+                  key={m.id}
+                  member={m}
+                  trainerName={trainerName(m.tr)}
+                  onPay={onPay}
+                  onRenew={onRenew}
+                  onEdit={onEdit}
+                  onDelete={onDeleteMember}
+                  onIncrementSession={onIncrementSession}
+                  index={idx}
+                />
+              ))}
+            </div>
+          )}
         </section>
-      )}
-
-      {/* Expiring / Expired Packages */}
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wide">
-            <CalendarClock className="h-4 w-4 text-primary" />
-            संपणारे / संपलेले Packages
-          </h2>
-          <Badge variant={expiringSoon.length ? 'brand' : 'outline'}>{expiringSoon.length}</Badge>
-        </div>
-
-        {expiringSoon.length === 0 ? (
-          <Card>
-            <CardContent className="p-5 text-center text-xs text-muted-foreground">
-              सध्या पुढील ७ दिवसांत कोणाचाही package संपत नाही.
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-2.5">
-            {expiringSoon.map((m, idx) => (
-              <MemberCard
-                key={m.id}
-                member={m}
-                trainerName={trainerName(m.tr)}
-                onPay={onPay}
-                onRenew={onRenew}
-                onEdit={onEdit}
-                onDelete={onDeleteMember}
-                onIncrementSession={onIncrementSession}
-                index={idx}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      </div>
     </div>
   );
 }

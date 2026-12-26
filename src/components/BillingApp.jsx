@@ -207,10 +207,10 @@ export default function BillingApp() {
     <div className="relative min-h-dvh bg-background text-foreground">
       <BackgroundBeams />
 
-      {/* Mobile-App Frame Container */}
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:overflow-hidden sm:rounded-[34px] sm:border sm:border-border/90 sm:bg-background/80 sm:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] sm:backdrop-blur-2xl dark:sm:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
+      {/* Responsive App Container: Mobile Full-Screen App -> Desktop Wide Dashboard */}
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-5xl flex-col md:my-6 md:min-h-[calc(100dvh-3rem)] md:overflow-hidden md:rounded-3xl md:border md:border-border/90 md:bg-background/80 md:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] md:backdrop-blur-2xl dark:md:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
         {/* Sticky Top App Bar */}
-        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl">
+        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl sm:px-6">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <img
@@ -303,7 +303,7 @@ export default function BillingApp() {
         </AnimatePresence>
 
         {/* Main Scroll Area */}
-        <main className="flex-1 px-3.5 pb-28 pt-4 sm:px-4">
+        <main className="flex-1 px-3.5 pb-28 pt-4 sm:px-6 sm:pt-5">
           {!loading && currentUser && (
             <div className="mb-3.5 flex items-center justify-between gap-2 rounded-2xl border border-blue-500/25 bg-blue-500/[0.07] px-3.5 py-2.5">
               <div className="flex min-w-0 items-center gap-2">

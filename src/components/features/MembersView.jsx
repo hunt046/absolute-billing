@@ -66,29 +66,30 @@ export function MembersView({
         </MovingBorderButton>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="नाव किंवा मोबाईल शोधा..."
-          className="pl-10"
+      {/* Search & Filter Toolbar */}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_360px] md:items-center">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="नाव किंवा मोबाईल शोधा..."
+            className="pl-10"
+          />
+        </div>
+
+        <PillTabs
+          layoutId="member-filter"
+          value={filter}
+          onChange={setFilter}
+          items={[
+            { value: 'all', label: 'सर्व', count: counts.all },
+            { value: 'Gym', label: 'Gym', count: counts.Gym },
+            { value: 'PT', label: 'PT', count: counts.PT },
+            { value: 'due', label: 'बाकी', count: counts.due }
+          ]}
         />
       </div>
-
-      {/* Filter Pills */}
-      <PillTabs
-        layoutId="member-filter"
-        value={filter}
-        onChange={setFilter}
-        items={[
-          { value: 'all', label: 'सर्व', count: counts.all },
-          { value: 'Gym', label: 'Gym', count: counts.Gym },
-          { value: 'PT', label: 'PT', count: counts.PT },
-          { value: 'due', label: 'बाकी', count: counts.due }
-        ]}
-      />
 
       {/* List */}
       {filtered.length === 0 ? (
@@ -100,7 +101,7 @@ export function MembersView({
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
             {filtered.map((member, idx) => (
               <MemberCard

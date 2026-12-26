@@ -270,17 +270,18 @@ export default function AdminUsersPage() {
     <div className="relative min-h-dvh bg-background text-foreground">
       <BackgroundBeams />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:overflow-hidden sm:rounded-[34px] sm:border sm:border-border/90 sm:bg-background/80 sm:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] sm:backdrop-blur-2xl dark:sm:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-6xl flex-col md:my-6 md:min-h-[calc(100dvh-3rem)] md:overflow-hidden md:rounded-3xl md:border md:border-border/90 md:bg-background/80 md:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] md:backdrop-blur-2xl dark:md:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
         {/* Sticky Top Bar */}
-        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl">
+        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl sm:px-6">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <Link
                 href="/"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-background/80 text-muted-foreground hover:text-primary active:scale-95"
+                className="flex h-9 items-center gap-1.5 rounded-xl border border-border bg-background/80 px-2.5 text-xs font-semibold text-muted-foreground hover:text-primary active:scale-95"
                 aria-label="Back to Billing"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+                <span className="hidden sm:inline">Billing</span>
               </Link>
               <img
                 src="/logo.jpg"
@@ -338,11 +339,11 @@ export default function AdminUsersPage() {
         </AnimatePresence>
 
         {/* Body */}
-        <main className="flex-1 space-y-4 px-3.5 pb-10 pt-4 sm:px-4">
+        <main className="flex-1 space-y-4 px-3.5 pb-10 pt-4 sm:px-6 sm:pt-6">
           {/* Header Action Row */}
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="truncate font-display text-xl font-bold uppercase tracking-wide">
+              <h2 className="truncate font-display text-xl font-bold uppercase tracking-wide sm:text-2xl">
                 Club Logins & Roles
               </h2>
               <p className="text-xs text-muted-foreground">Bcrypt + JWT सुरक्षित खाती</p>
@@ -353,59 +354,79 @@ export default function AdminUsersPage() {
             </MovingBorderButton>
           </div>
 
-          {/* 2x2 KPI Summary */}
-          <div className="grid grid-cols-2 gap-2.5">
+          {/* Responsive KPI Summary: 2x2 mobile, 4 cols on tablet/desktop */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
             <Card className="border-blue-500/25 bg-blue-500/[0.06]">
-              <CardContent className="p-3">
+              <CardContent className="p-3 sm:p-4">
                 <div className="flex items-center justify-between text-primary">
                   <span className="text-xs font-semibold">एकूण Logins</span>
                   <Users className="h-4 w-4" />
                 </div>
-                <p className="mt-1 font-display text-2xl font-bold tabular-nums">{counts.all}</p>
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl">{counts.all}</p>
               </CardContent>
             </Card>
             <Card className="border-emerald-500/25 bg-emerald-500/[0.06]">
-              <CardContent className="p-3">
+              <CardContent className="p-3 sm:p-4">
                 <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
                   <span className="text-xs font-semibold">Active</span>
                   <UserCheck className="h-4 w-4" />
                 </div>
-                <p className="mt-1 font-display text-2xl font-bold tabular-nums">
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl">
                   {counts.all - counts.disabled}
                 </p>
               </CardContent>
             </Card>
+            <Card className="border-indigo-500/25 bg-indigo-500/[0.06]">
+              <CardContent className="p-3 sm:p-4">
+                <div className="flex items-center justify-between text-indigo-600 dark:text-indigo-400">
+                  <span className="text-xs font-semibold">Admins</span>
+                  <Shield className="h-4 w-4" />
+                </div>
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl">{counts.admin}</p>
+              </CardContent>
+            </Card>
+            <Card className="border-red-500/25 bg-red-500/[0.05]">
+              <CardContent className="p-3 sm:p-4">
+                <div className="flex items-center justify-between text-red-600 dark:text-red-400">
+                  <span className="text-xs font-semibold">Disabled</span>
+                  <UserX className="h-4 w-4" />
+                </div>
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl">{counts.disabled}</p>
+              </CardContent>
+            </Card>
           </div>
 
-          {/* Search */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="नाव, Email किंवा मोबाईल शोधा..."
-              className="pl-10"
+          {/* Search & Filter Toolbar */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_360px] md:items-center">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="नाव, Email किंवा मोबाईल शोधा..."
+                className="pl-10"
+              />
+            </div>
+
+            <PillTabs
+              layoutId="user-filter"
+              value={filter}
+              onChange={setFilter}
+              items={[
+                { value: 'all', label: 'सर्व', count: counts.all },
+                { value: 'admin', label: 'Admin', count: counts.admin },
+                { value: 'staff', label: 'Staff', count: counts.staff },
+                { value: 'disabled', label: 'बंद', count: counts.disabled }
+              ]}
             />
           </div>
 
-          {/* Filter Pills */}
-          <PillTabs
-            layoutId="user-filter"
-            value={filter}
-            onChange={setFilter}
-            items={[
-              { value: 'all', label: 'सर्व', count: counts.all },
-              { value: 'admin', label: 'Admin', count: counts.admin },
-              { value: 'staff', label: 'Staff', count: counts.staff },
-              { value: 'disabled', label: 'बंद', count: counts.disabled }
-            ]}
-          />
-
           {/* User List */}
           {loading ? (
-            <div className="space-y-3">
-              <div className="h-32 animate-pulse rounded-2xl bg-card/80" />
-              <div className="h-32 animate-pulse rounded-2xl bg-card/80" />
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <div className="h-36 animate-pulse rounded-2xl bg-card/80" />
+              <div className="h-36 animate-pulse rounded-2xl bg-card/80" />
+              <div className="hidden h-36 animate-pulse rounded-2xl bg-card/80 xl:block" />
             </div>
           ) : filtered.length === 0 ? (
             <Card>
@@ -418,7 +439,7 @@ export default function AdminUsersPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
               <AnimatePresence mode="popLayout">
                 {filtered.map((u, idx) => {
                   const initials = String(u.name || 'U')

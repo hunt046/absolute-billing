@@ -67,7 +67,7 @@ export function TrainersView({
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
           {trainers.map((t) => {
             const ptMembers = members.filter((m) => m.type === 'PT' && m.tr === t.id);
             const ptPaid = ptMembers.reduce((s, m) => s + getPaid(m), 0);

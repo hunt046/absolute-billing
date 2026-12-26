@@ -91,63 +91,66 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
         className="h-10 rounded-xl bg-card font-mono text-xs"
       />
 
-      {/* Category breakdown */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm text-muted-foreground">Category नुसार खर्च</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2.5">
-          {byCategory.map(({ cat, sum }) => {
-            const pct = total > 0 ? Math.round((sum / total) * 100) : 0;
-            return (
-              <div key={cat} className="space-y-1">
-                <div className="flex justify-between text-xs">
-                  <span>{cat}</span>
-                  <span className="font-mono font-semibold">{formatMoney(sum)}</span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                  <div
-                    className="h-full rounded-full bg-primary transition-all duration-500"
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </CardContent>
-      </Card>
-
-      {/* Entries list */}
-      {monthRows.length === 0 ? (
+      {/* Responsive 2-col layout on desktop */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+        {/* Category breakdown */}
         <Card>
-          <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
-            <Receipt className="h-8 w-8 text-muted-foreground/60" />
-            <p className="text-sm font-semibold">या महिन्याचा खर्च नोंदवलेला नाही</p>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">Category नुसार खर्च</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2.5">
+            {byCategory.map(({ cat, sum }) => {
+              const pct = total > 0 ? Math.round((sum / total) * 100) : 0;
+              return (
+                <div key={cat} className="space-y-1">
+                  <div className="flex justify-between text-xs">
+                    <span>{cat}</span>
+                    <span className="font-mono font-semibold">{formatMoney(sum)}</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                    <div
+                      className="h-full rounded-full bg-primary transition-all duration-500"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
-      ) : (
-        <div className="space-y-2">
-          {monthRows.map((e) => (
-            <Card key={e.id}>
-              <CardContent className="flex items-center justify-between gap-3 p-3.5">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="brand">{e.cat}</Badge>
-                    <span className="font-mono text-xs text-muted-foreground">{formatDate(e.d)}</span>
+
+        {/* Entries list */}
+        {monthRows.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
+              <Receipt className="h-8 w-8 text-muted-foreground/60" />
+              <p className="text-sm font-semibold">या महिन्याचा खर्च नोंदवलेला नाही</p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-2">
+            {monthRows.map((e) => (
+              <Card key={e.id}>
+                <CardContent className="flex items-center justify-between gap-3 p-3.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="brand">{e.cat}</Badge>
+                      <span className="font-mono text-xs text-muted-foreground">{formatDate(e.d)}</span>
+                    </div>
+                    {e.note && <p className="mt-1 truncate text-xs text-muted-foreground">{e.note}</p>}
                   </div>
-                  {e.note && <p className="mt-1 truncate text-xs text-muted-foreground">{e.note}</p>}
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="font-mono text-sm font-bold text-orange-600 dark:text-orange-400">
-                    {formatMoney(e.a)}
-                  </span>
-                  <ConfirmDeleteButton label="" onConfirm={() => onDeleteExpense(e.id)} />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="font-mono text-sm font-bold text-orange-600 dark:text-orange-400">
+                      {formatMoney(e.a)}
+                    </span>
+                    <ConfirmDeleteButton label="" onConfirm={() => onDeleteExpense(e.id)} />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
 
       <Sheet open={openAdd} onClose={() => setOpenAdd(false)} title="नवीन खर्च नोंदवा">
         <form onSubmit={handleSubmit} className="space-y-3.5">

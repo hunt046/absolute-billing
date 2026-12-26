@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Input, Label, Select } from '@/components/ui/input';
+import { Input, Label, Select, Textarea } from '@/components/ui/input';
 import {
   calcEndDate,
   formatDate,
@@ -19,6 +19,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
   const [form, setForm] = useState({
     name: '',
     mob: '',
+    dob: '',
+    emergencyContact: '',
+    address: '',
     type: 'Gym',
     months: 1,
     tr: '',
@@ -39,6 +42,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       setForm({
         name: initialMember.name || '',
         mob: initialMember.mob || '',
+        dob: initialMember.dob || '',
+        emergencyContact: initialMember.emergencyContact || '',
+        address: initialMember.address || '',
         type: initialMember.type || 'Gym',
         months: Number(initialMember.months || 1),
         tr: validTr,
@@ -59,6 +65,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       setForm({
         name: initialMember.name || '',
         mob: initialMember.mob || '',
+        dob: initialMember.dob || '',
+        emergencyContact: initialMember.emergencyContact || '',
+        address: initialMember.address || '',
         type: initialMember.type || 'Gym',
         months,
         tr: validTr,
@@ -73,6 +82,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       setForm({
         name: '',
         mob: '',
+        dob: '',
+        emergencyContact: '',
+        address: '',
         type: 'Gym',
         months: 1,
         tr: '',
@@ -113,6 +125,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       await onSubmit({
         name: form.name.trim(),
         mob: form.mob.trim(),
+        dob: form.dob,
+        emergencyContact: form.emergencyContact.trim(),
+        address: form.address.trim(),
         type: form.type,
         months: Number(form.months),
         tr: form.type === 'PT' ? form.tr : '',
@@ -175,6 +190,37 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
               <option value="PT">Personal Training</option>
             </Select>
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+          <div>
+            <Label>DOB (जन्मतारीख)</Label>
+            <Input
+              type="date"
+              value={form.dob}
+              max={today()}
+              onChange={(e) => setForm({ ...form, dob: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label>Emergency Contact</Label>
+            <Input
+              type="tel"
+              value={form.emergencyContact}
+              onChange={(e) => setForm({ ...form, emergencyContact: e.target.value })}
+              placeholder="98XXXXXXXX / नाव"
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label>Address (पत्ता)</Label>
+          <Textarea
+            className="min-h-[64px]"
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+            placeholder="पूर्ण पत्ता / गाव / परिसर"
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">

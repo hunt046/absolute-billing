@@ -76,7 +76,7 @@ export default function BillingApp() {
         router.replace('/login');
         return;
       }
-      notify(err.message || 'डेटा लोड करताना त्रुटी आली.', 'error');
+      notify(err.message || 'Failed to load club records.', 'error');
     } finally {
       setLoading(false);
     }
@@ -100,14 +100,14 @@ export default function BillingApp() {
         ...prev,
         mem: prev.mem.map((m) => (m.id === updated.id ? updated : m))
       }));
-      notify('Member माहिती अपडेट झाली.');
+      notify('Member details updated.');
       return;
     }
 
     const initialPays = now > 0 ? [{ id: uid(), d: today(), a: now, mode: payMode }] : [];
     const created = await api.createMember({ ...fields, pays: initialPays }, storageMode);
     setDb((prev) => ({ ...prev, mem: [...prev.mem, created] }));
-    notify(memberSheet.mode === 'renew' ? 'Package Renew झाले.' : 'नवीन Member सेव्ह झाला.');
+    notify(memberSheet.mode === 'renew' ? 'Package renewed successfully.' : 'New member saved.');
   };
 
   const handleAddPayment = async (memberId, payment) => {
@@ -116,13 +116,13 @@ export default function BillingApp() {
       ...prev,
       mem: prev.mem.map((m) => (m.id === updated.id ? updated : m))
     }));
-    notify('पेमेंट जमा झाले.');
+    notify('Payment recorded.');
   };
 
   const handleDeleteMember = async (id) => {
     await api.deleteMember(id, storageMode);
     setDb((prev) => ({ ...prev, mem: prev.mem.filter((m) => m.id !== id) }));
-    notify('Member नोंद काढली.');
+    notify('Member deleted.');
   };
 
   const handleIncrementSession = async (member) => {
@@ -132,37 +132,37 @@ export default function BillingApp() {
       ...prev,
       mem: prev.mem.map((m) => (m.id === updated.id ? updated : m))
     }));
-    notify(`PT Session ${nextDone}/${member.sessionsTotal} नोंदवले.`);
+    notify(`PT session logged (${nextDone}/${member.sessionsTotal}).`);
   };
 
   const handleCreateTrainer = async (payload) => {
     const created = await api.createTrainer(payload, storageMode);
     setDb((prev) => ({ ...prev, tr: [...prev.tr, created] }));
-    notify('ट्रेनर जोडला.');
+    notify('Trainer added.');
   };
 
   const handleDeleteTrainer = async (id) => {
     await api.deleteTrainer(id, storageMode);
     setDb((prev) => ({ ...prev, tr: prev.tr.filter((t) => t.id !== id) }));
-    notify('ट्रेनर नोंद काढली.');
+    notify('Trainer removed.');
   };
 
   const handleCreateExpense = async (payload) => {
     const created = await api.createExpense(payload, storageMode);
     setDb((prev) => ({ ...prev, ex: [created, ...prev.ex] }));
-    notify('खर्च सेव्ह झाला.');
+    notify('Expense saved.');
   };
 
   const handleDeleteExpense = async (id) => {
     await api.deleteExpense(id, storageMode);
     setDb((prev) => ({ ...prev, ex: prev.ex.filter((e) => e.id !== id) }));
-    notify('खर्च नोंद काढली.');
+    notify('Expense deleted.');
   };
 
   const handleSaveRates = async (rates) => {
     const res = await api.updateSettings(rates, storageMode);
     setDb((prev) => ({ ...prev, rates: res.rates || rates }));
-    notify('Package rates सेव्ह झाले.');
+    notify('Package rates saved.');
   };
 
   const handleRestoreBackup = async (payload) => {
@@ -173,7 +173,7 @@ export default function BillingApp() {
       ex: data.ex || [],
       rates: data.rates || { 1: 0, 3: 0, 6: 0, 12: 0 }
     });
-    notify('Backup यशस्वीरीत्या restore झाले.');
+    notify('Backup restored successfully.');
   };
 
   const expiringCount = db.mem.filter((x) => {
@@ -185,10 +185,10 @@ export default function BillingApp() {
   }).length;
 
   const dockItems = [
-    { id: 'home', label: 'हिशोब', icon: LayoutDashboard, badge: expiringCount },
+    { id: 'home', label: 'Dashboard', icon: LayoutDashboard, badge: expiringCount },
     { id: 'mem', label: 'Members', icon: Users },
     { id: 'tr', label: 'Trainers', icon: UserCheck },
-    { id: 'ex', label: 'खर्च', icon: Receipt },
+    { id: 'ex', label: 'Expenses', icon: Receipt },
     ...(currentUser?.role === 'admin'
       ? [{ id: 'users', label: 'Users', icon: ShieldCheck, href: '/admin/users' }]
       : [])
@@ -199,9 +199,9 @@ export default function BillingApp() {
       <BackgroundBeams />
 
       {/* Responsive App Container: Mobile Full-Screen App -> Desktop Wide Dashboard */}
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-5xl flex-col md:my-6 md:min-h-[calc(100dvh-3rem)] md:overflow-hidden md:rounded-3xl md:border md:border-border/90 md:bg-background/80 md:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] md:backdrop-blur-2xl dark:md:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-5xl flex-col md:my-6 md:min-h-[calc(100dvh-3rem)] md:overflow-x-clip md:rounded-3xl md:border md:border-border/90 md:bg-background/80 md:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] md:backdrop-blur-2xl dark:md:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
         {/* Sticky Top App Bar */}
-        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl sm:px-6">
+        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl sm:px-6 md:rounded-t-3xl">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <img

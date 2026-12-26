@@ -1,14 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Plus, Search, Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { PillTabs } from '@/components/ui/tabs';
+import { Pagination } from '@/components/ui/pagination';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { Card, CardContent } from '@/components/ui/card';
 import { MemberCard } from './MemberCard';
 import { getDue } from '@/lib/utils';
+
+const MEMBERS_PAGE_SIZE = 8;
 
 export function MembersView({
   members,
@@ -23,6 +26,7 @@ export function MembersView({
 }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
+  const [page, setPage] = useState(1);
 
   const trainerMap = useMemo(
     () => Object.fromEntries(trainers.map((t) => [t.id, t.name])),
@@ -43,7 +47,11 @@ export function MembersView({
     const q = query.trim().toLowerCase();
     return members
       .filter((m) => {
-        const matchesQuery = !q || `${m.name} ${m.mob}`.toLowerCase().includes(q);
+        const matchesQuery =
+          !q ||
+          `${m.name} ${m.mob} ${m.emergencyContact || ''} ${m.address || ''}`
+            .toLowerCase()
+            .includes(q);
         const matchesFilter =
           filter === 'all' || (filter === 'due' ? getDue(m) > 0 : m.type === filter);
         return matchesQuery && matchesFilter;
@@ -52,6 +60,20 @@ export function MembersView({
       .reverse();
   }, [members, query, filter]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [query, filter]);
+
+  useEffect(() => {
+    const maxPages = Math.max(1, Math.ceil(filtered.length / MEMBERS_PAGE_SIZE));
+    if (page > maxPages) setPage(maxPages);
+  }, [filtered.length, page]);
+
+  const paged = useMemo(
+    () => filtered.slice((page - 1) * MEMBERS_PAGE_SIZE, page * MEMBERS_PAGE_SIZE),
+    [filtered, page]
+  );
+
   return (
     <div className="space-y-3.5">
       <div className="flex items-center justify-between gap-2">
@@ -59,11 +81,11 @@ export function MembersView({
           <h2 className="truncate font-display text-xl font-bold uppercase tracking-wide">
             Members & PT
           </h2>
-          <p className="text-xs text-muted-foreground">एकूण {members.length} नोंदी</p>
+          <p className="text-xs text-muted-foreground">Total {members.length} records</p>
         </div>
         <MovingBorderButton onClick={onNewMember}>
           <Plus className="h-4 w-4 shrink-0" />
-          <span>नवीन Member</span>
+          <span>New Member</span>
         </MovingBorderButton>
       </div>
 
@@ -74,7 +96,7 @@ export function MembersView({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="नाव किंवा मोबाईल शोधा..."
+            placeholder="Search by name, mobile, or address..."
             className="pl-10"
           />
         </div>
@@ -84,10 +106,10 @@ export function MembersView({
           value={filter}
           onChange={setFilter}
           items={[
-            { value: 'all', label: 'सर्व', count: counts.all },
+            { value: 'all', label: 'All', count: counts.all },
             { value: 'Gym', label: 'Gym', count: counts.Gym },
             { value: 'PT', label: 'PT', count: counts.PT },
-            { value: 'due', label: 'बाकी', count: counts.due }
+            { value: 'due', label: 'Due', count: counts.due }
           ]}
         />
       </div>
@@ -97,28 +119,36 @@ export function MembersView({
         <Card>
           <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
             <Users className="h-8 w-8 text-muted-foreground/60" />
-            <p className="text-sm font-semibold">Member सापडला नाही</p>
-            <p className="text-xs text-muted-foreground">नवीन नोंद जोडण्यासाठी वरील बटण दाबा.</p>
+            <p className="text-sm font-semibold">No members found</p>
+            <p className="text-xs text-muted-foreground">Tap the button above to add a new member.</p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((member, idx) => (
-              <MemberCard
-                key={member.id}
-                member={member}
-                trainerName={trainerMap[member.tr] || ''}
-                onPay={onPay}
-                onRenew={onRenew}
-                onEdit={onEdit}
-                onDelete={onDeleteMember}
-                onReceipt={onReceipt}
-                onIncrementSession={onIncrementSession}
-                index={idx}
-              />
-            ))}
-          </AnimatePresence>
+        <div className="space-y-3.5">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <AnimatePresence mode="popLayout">
+              {paged.map((member, idx) => (
+                <MemberCard
+                  key={member.id}
+                  member={member}
+                  trainerName={trainerMap[member.tr] || ''}
+                  onPay={onPay}
+                  onRenew={onRenew}
+                  onEdit={onEdit}
+                  onDelete={onDeleteMember}
+                  onReceipt={onReceipt}
+                  onIncrementSession={onIncrementSession}
+                  index={idx}
+                />
+              ))}
+            </AnimatePresence>
+          </div>
+          <Pagination
+            page={page}
+            totalItems={filtered.length}
+            pageSize={MEMBERS_PAGE_SIZE}
+            onPageChange={setPage}
+          />
         </div>
       )}
     </div>

@@ -28,7 +28,7 @@ export async function POST(req) {
 
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
       return NextResponse.json(
-        { error: 'VALIDATION_ERROR', message: 'नाव, वैध Email आणि किमान 6 अक्षरांचा Password आवश्यक आहे.' },
+        { error: 'VALIDATION_ERROR', message: 'Name, valid email, and a password of at least 6 characters are required.' },
         { status: 400 }
       );
     }
@@ -36,7 +36,7 @@ export async function POST(req) {
     const envEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
     if (email === envEmail) {
       return NextResponse.json(
-        { error: 'RESERVED_EMAIL', message: 'हा Super Admin Email राखीव आहे.' },
+        { error: 'RESERVED_EMAIL', message: 'This Super Admin email is reserved.' },
         { status: 409 }
       );
     }
@@ -55,7 +55,7 @@ export async function POST(req) {
   } catch (err) {
     if (err?.code === 11000 || err?.code === 'DUPLICATE_EMAIL') {
       return NextResponse.json(
-        { error: 'DUPLICATE_EMAIL', message: 'हा Email आधीच वापरलेला आहे.' },
+        { error: 'DUPLICATE_EMAIL', message: 'This email is already in use.' },
         { status: 409 }
       );
     }

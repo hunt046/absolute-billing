@@ -33,9 +33,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
 import { PillTabs } from '@/components/ui/tabs';
+import { Pagination } from '@/components/ui/pagination';
 import { Sheet } from '@/components/ui/sheet';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
 import { useTheme } from '@/lib/use-theme';
+
+const USERS_PAGE_SIZE = 9;
 
 export default function AdminUsersPage() {
   const router = useRouter();
@@ -43,6 +46,7 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
+  const [page, setPage] = useState(1);
   const [toast, setToast] = useState(null);
   const { theme, toggleTheme } = useTheme();
 
@@ -91,7 +95,7 @@ export default function AdminUsersPage() {
       if (!res.ok) throw new Error(data.message || 'Failed to load users.');
       setUsers(data.users || []);
     } catch (err) {
-      notify(err.message || 'Users लोड झाले नाहीत.', 'error');
+      notify(err.message || 'Failed to load users.', 'error');
     } finally {
       setLoading(false);
     }
@@ -121,6 +125,20 @@ export default function AdminUsersPage() {
       return matchesQ && matchesF;
     });
   }, [users, query, filter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [query, filter]);
+
+  useEffect(() => {
+    const maxP = Math.max(1, Math.ceil(filtered.length / USERS_PAGE_SIZE));
+    if (page > maxP) setPage(maxP);
+  }, [filtered.length, page]);
+
+  const pagedUsers = useMemo(
+    () => filtered.slice((page - 1) * USERS_PAGE_SIZE, page * USERS_PAGE_SIZE),
+    [filtered, page]
+  );
 
   const openCreate = () => {
     setForm({ name: '', email: '', mob: '', role: 'staff', password: '', active: true });
@@ -154,10 +172,10 @@ export default function AdminUsersPage() {
     e.preventDefault();
     setFormError('');
     if (!form.name.trim() || !form.email.trim()) {
-      return setFormError('नाव आणि Email आवश्यक आहे.');
+      return setFormError('Name and email are required.');
     }
     if (userSheet.mode === 'create' && form.password.length < 6) {
-      return setFormError('Password किमान 6 अक्षरांचा असावा.');
+      return setFormError('Password must be at least 6 characters.');
     }
 
     setSaving(true);
@@ -169,9 +187,9 @@ export default function AdminUsersPage() {
           body: JSON.stringify(form)
         });
         const data = await res.json();
-        if (!res.ok) return setFormError(data.message || 'User तयार झाला नाही.');
+        if (!res.ok) return setFormError(data.message || 'Unable to create login.');
         setUsers((prev) => [data.user, ...prev]);
-        notify('नवीन लॉगिन तयार झाले.');
+        notify('New login created.');
       } else if (userSheet.user) {
         const res = await fetch(`/api/users/${encodeURIComponent(userSheet.user.id)}`, {
           method: 'PUT',
@@ -185,9 +203,9 @@ export default function AdminUsersPage() {
           })
         });
         const data = await res.json();
-        if (!res.ok) return setFormError(data.message || 'माहिती अपडेट झाली नाही.');
+        if (!res.ok) return setFormError(data.message || 'Unable to update user.');
         setUsers((prev) => prev.map((u) => (u.id === data.user.id ? data.user : u)));
-        notify('User माहिती अपडेट झाली.');
+        notify('User details updated.');
       }
       setUserSheet({ open: false, mode: 'create', user: null });
     } finally {
@@ -199,10 +217,10 @@ export default function AdminUsersPage() {
     e.preventDefault();
     setPassError('');
     if (newPass.length < 6) {
-      return setPassError('नवीन Password किमान 6 अक्षरांचा असावा.');
+      return setPassError('New password must be at least 6 characters.');
     }
     if (newPass !== confirmPass) {
-      return setPassError('दोन्ही Passwords जुळत नाहीत.');
+      return setPassError('Passwords do not match.');
     }
     setSaving(true);
     try {
@@ -212,10 +230,10 @@ export default function AdminUsersPage() {
         body: JSON.stringify({ password: newPass })
       });
       const data = await res.json();
-      if (!res.ok) return setPassError(data.message || 'Password अपडेट झाला नाही.');
+      if (!res.ok) return setPassError(data.message || 'Unable to update password.');
       setUsers((prev) => prev.map((u) => (u.id === data.user.id ? data.user : u)));
       setPassSheet({ open: false, user: null });
-      notify(`${data.user.name} चा Password अपडेट झाला.`);
+      notify(`Password updated for ${data.user.name}.`);
     } finally {
       setSaving(false);
     }
@@ -229,22 +247,22 @@ export default function AdminUsersPage() {
     });
     const data = await res.json();
     if (!res.ok) {
-      notify(data.message || 'Status बदलता आला नाही.', 'error');
+      notify(data.message || 'Unable to update account status.', 'error');
       return;
     }
     setUsers((prev) => prev.map((row) => (row.id === data.user.id ? data.user : row)));
-    notify(data.user.active ? 'खाते सुरू केले.' : 'खाते तात्पुरते बंद केले.');
+    notify(data.user.active ? 'Account activated.' : 'Account disabled.');
   };
 
   const handleDeleteUser = async (id) => {
     const res = await fetch(`/api/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
     const data = await res.json();
     if (!res.ok) {
-      notify(data.message || 'User काढता आला नाही.', 'error');
+      notify(data.message || 'Unable to delete user.', 'error');
       return;
     }
     setUsers((prev) => prev.filter((u) => u.id !== id));
-    notify('User खाते काढले.');
+    notify('User account deleted.');
   };
 
   const handleLogout = async () => {
@@ -257,9 +275,9 @@ export default function AdminUsersPage() {
     <div className="relative min-h-dvh bg-background text-foreground">
       <BackgroundBeams />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-6xl flex-col md:my-6 md:min-h-[calc(100dvh-3rem)] md:overflow-hidden md:rounded-3xl md:border md:border-border/90 md:bg-background/80 md:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] md:backdrop-blur-2xl dark:md:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-6xl flex-col md:my-6 md:min-h-[calc(100dvh-3rem)] md:overflow-x-clip md:rounded-3xl md:border md:border-border/90 md:bg-background/80 md:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] md:backdrop-blur-2xl dark:md:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
         {/* Sticky Top Bar */}
-        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl sm:px-6">
+        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl sm:px-6 md:rounded-t-3xl">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <Link
@@ -334,7 +352,7 @@ export default function AdminUsersPage() {
               <h2 className="truncate font-display text-xl font-bold uppercase tracking-wide sm:text-2xl">
                 Club Logins & Roles
               </h2>
-              <p className="text-xs text-muted-foreground">Bcrypt + JWT सुरक्षित खाती</p>
+              <p className="text-xs text-muted-foreground">Bcrypt + JWT secured accounts</p>
             </div>
             <MovingBorderButton onClick={openCreate}>
               <Plus className="h-4 w-4 shrink-0" />
@@ -347,7 +365,7 @@ export default function AdminUsersPage() {
             <Card className="border-blue-500/25 bg-blue-500/[0.06]">
               <CardContent className="p-3 sm:p-4">
                 <div className="flex items-center justify-between text-primary">
-                  <span className="text-xs font-semibold">एकूण Logins</span>
+                  <span className="text-xs font-semibold">Total Logins</span>
                   <Users className="h-4 w-4" />
                 </div>
                 <p className="mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl">{counts.all}</p>
@@ -391,7 +409,7 @@ export default function AdminUsersPage() {
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="नाव, Email किंवा मोबाईल शोधा..."
+                placeholder="Search by name, email, or mobile..."
                 className="pl-10"
               />
             </div>
@@ -401,10 +419,10 @@ export default function AdminUsersPage() {
               value={filter}
               onChange={setFilter}
               items={[
-                { value: 'all', label: 'सर्व', count: counts.all },
+                { value: 'all', label: 'All', count: counts.all },
                 { value: 'admin', label: 'Admin', count: counts.admin },
                 { value: 'staff', label: 'Staff', count: counts.staff },
-                { value: 'disabled', label: 'बंद', count: counts.disabled }
+                { value: 'disabled', label: 'Disabled', count: counts.disabled }
               ]}
             />
           </div>
@@ -420,120 +438,129 @@ export default function AdminUsersPage() {
             <Card>
               <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
                 <ShieldCheck className="h-8 w-8 text-primary/60" />
-                <p className="text-sm font-semibold">अजून एकही DB User नाही</p>
+                <p className="text-sm font-semibold">No user accounts found</p>
                 <p className="text-xs text-muted-foreground">
-                  Staff किंवा Co-Admin लॉगिन तयार करण्यासाठी वरचे <b>Create Login</b> बटण दाबा.
+                  Tap <b>Create Login</b> above to add a new Staff or Co-Admin account.
                 </p>
               </CardContent>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-              <AnimatePresence mode="popLayout">
-                {filtered.map((u, idx) => {
-                  const initials = String(u.name || 'U')
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((s) => s[0]?.toUpperCase() || '')
-                    .join('');
-                  const isActive = u.active !== false;
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+                <AnimatePresence mode="popLayout">
+                  {pagedUsers.map((u, idx) => {
+                    const initials = String(u.name || 'U')
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((s) => s[0]?.toUpperCase() || '')
+                      .join('');
+                    const isActive = u.active !== false;
 
-                  return (
-                    <motion.div
-                      key={u.id}
-                      layout
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.2, delay: Math.min(idx * 0.03, 0.18) }}
-                    >
-                      <Card className={!isActive ? 'opacity-75 border-red-500/25' : ''}>
-                        <CardContent className="p-4">
-                          <div className="flex items-start justify-between gap-2.5">
-                            <div className="flex min-w-0 items-center gap-3">
-                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 font-display text-lg font-extrabold text-primary ring-1 ring-primary/25">
-                                {initials || 'U'}
-                              </div>
-                              <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <h3 className="truncate text-base font-bold">{u.name}</h3>
-                                  <Badge variant={u.role === 'admin' ? 'brand' : 'outline'}>
-                                    <Shield className="h-3 w-3" />
-                                    {u.role === 'admin' ? 'Admin' : 'Staff'}
-                                  </Badge>
+                    return (
+                      <motion.div
+                        key={u.id}
+                        layout
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.2, delay: Math.min(idx * 0.03, 0.18) }}
+                        className="h-full"
+                      >
+                        <Card className={`flex h-full flex-col ${!isActive ? 'border-red-500/25 opacity-75' : ''}`}>
+                          <CardContent className="flex flex-1 flex-col p-4">
+                            <div className="flex items-start justify-between gap-2.5">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 font-display text-lg font-extrabold text-primary ring-1 ring-primary/25">
+                                  {initials || 'U'}
                                 </div>
-                                <div className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
-                                  <span className="inline-flex items-center gap-1 truncate">
-                                    <Mail className="h-3 w-3 shrink-0" />
-                                    <span className="truncate">{u.email}</span>
-                                  </span>
-                                  {u.mob && (
-                                    <span className="inline-flex items-center gap-1">
-                                      <Phone className="h-3 w-3 shrink-0" />
-                                      {u.mob}
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <h3 className="truncate text-base font-bold">{u.name}</h3>
+                                    <Badge variant={u.role === 'admin' ? 'brand' : 'outline'}>
+                                      <Shield className="h-3 w-3" />
+                                      {u.role === 'admin' ? 'Admin' : 'Staff'}
+                                    </Badge>
+                                  </div>
+                                  <div className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
+                                    <span className="inline-flex items-center gap-1 truncate">
+                                      <Mail className="h-3 w-3 shrink-0" />
+                                      <span className="truncate">{u.email}</span>
                                     </span>
-                                  )}
+                                    {u.mob && (
+                                      <span className="inline-flex items-center gap-1">
+                                        <Phone className="h-3 w-3 shrink-0" />
+                                        {u.mob}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
+
+                              <Badge variant={isActive ? 'success' : 'destructive'}>
+                                {isActive ? 'Active' : 'Disabled'}
+                              </Badge>
                             </div>
 
-                            <Badge variant={isActive ? 'success' : 'destructive'}>
-                              {isActive ? 'Active' : 'Disabled'}
-                            </Badge>
-                          </div>
-
-                          {/* Mobile-Responsive Action Grid */}
-                          <div className="mt-3 space-y-2 border-t border-border/70 pt-3">
-                            <div className="grid grid-cols-2 gap-2">
-                              <Button
-                                size="sm"
-                                className="w-full"
-                                onClick={() => openPasswordReset(u)}
-                              >
-                                <KeyRound className="h-3.5 w-3.5 shrink-0" />
-                                Password अपडेट
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant={isActive ? 'outline' : 'secondary'}
-                                className="w-full"
-                                onClick={() => handleToggleActive(u)}
-                              >
-                                {isActive ? (
-                                  <>
-                                    <UserX className="h-3.5 w-3.5 shrink-0" />
-                                    Disable
-                                  </>
-                                ) : (
-                                  <>
-                                    <UserCheck className="h-3.5 w-3.5 shrink-0" />
-                                    Activate
-                                  </>
-                                )}
-                              </Button>
+                            {/* Mobile-Responsive Action Grid */}
+                            <div className="mt-auto space-y-2 border-t border-border/70 pt-3">
+                              <div className="mt-3 grid grid-cols-2 gap-2">
+                                <Button
+                                  size="sm"
+                                  className="w-full"
+                                  onClick={() => openPasswordReset(u)}
+                                >
+                                  <KeyRound className="h-3.5 w-3.5 shrink-0" />
+                                  Reset Password
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant={isActive ? 'outline' : 'secondary'}
+                                  className="w-full"
+                                  onClick={() => handleToggleActive(u)}
+                                >
+                                  {isActive ? (
+                                    <>
+                                      <UserX className="h-3.5 w-3.5 shrink-0" />
+                                      Disable
+                                    </>
+                                  ) : (
+                                    <>
+                                      <UserCheck className="h-3.5 w-3.5 shrink-0" />
+                                      Activate
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2">
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  className="w-full"
+                                  onClick={() => openEdit(u)}
+                                >
+                                  <Edit3 className="h-3.5 w-3.5 shrink-0" />
+                                  Edit Details
+                                </Button>
+                                <ConfirmDeleteButton
+                                  className="w-full"
+                                  label="Delete"
+                                  onConfirm={() => handleDeleteUser(u.id)}
+                                />
+                              </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              <Button
-                                size="sm"
-                                variant="secondary"
-                                className="w-full"
-                                onClick={() => openEdit(u)}
-                              >
-                                <Edit3 className="h-3.5 w-3.5 shrink-0" />
-                                Edit Details
-                              </Button>
-                              <ConfirmDeleteButton
-                                className="w-full"
-                                label="Delete"
-                                onConfirm={() => handleDeleteUser(u.id)}
-                              />
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+              <Pagination
+                page={page}
+                totalItems={filtered.length}
+                pageSize={USERS_PAGE_SIZE}
+                onPageChange={setPage}
+              />
             </div>
           )}
         </main>
@@ -543,8 +570,8 @@ export default function AdminUsersPage() {
       <Sheet
         open={userSheet.open}
         onClose={() => setUserSheet({ open: false, mode: 'create', user: null })}
-        title={userSheet.mode === 'create' ? 'नवीन Login तयार करा' : 'User माहिती Edit करा'}
-        subtitle="Password Bcrypt ने सुरक्षितपणे encrypt केला जातो"
+        title={userSheet.mode === 'create' ? 'Create New Login' : 'Edit User Details'}
+        subtitle="Passwords are encrypted securely using Bcrypt"
       >
         <form onSubmit={handleSaveUser} className="space-y-3.5">
           {formError && (
@@ -554,11 +581,11 @@ export default function AdminUsersPage() {
           )}
 
           <div>
-            <Label>पूर्ण नाव *</Label>
+            <Label>Full Name *</Label>
             <Input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="उदा. संतोष कांबळे"
+              placeholder="e.g. Santosh Kamble"
               required
             />
           </div>
@@ -576,7 +603,7 @@ export default function AdminUsersPage() {
 
           <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
             <div>
-              <Label>मोबाईल</Label>
+              <Label>Mobile</Label>
               <Input
                 type="tel"
                 value={form.mob}
@@ -595,13 +622,13 @@ export default function AdminUsersPage() {
 
           {userSheet.mode === 'create' && (
             <div>
-              <Label>Password (किमान 6 अक्षरे) *</Label>
+              <Label>Password (min 6 characters) *</Label>
               <div className="relative">
                 <Input
                   type={showCreatePass ? 'text' : 'password'}
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="Strong password टाका"
+                  placeholder="Enter strong password"
                   className="pr-11"
                   minLength={6}
                   required
@@ -624,10 +651,10 @@ export default function AdminUsersPage() {
               className="w-full"
               onClick={() => setUserSheet({ open: false, mode: 'create', user: null })}
             >
-              रद्द
+              Cancel
             </Button>
             <Button type="submit" className="w-full" disabled={saving}>
-              {saving ? 'सेव्ह होत आहे...' : userSheet.mode === 'create' ? 'Create Login' : 'Save Changes'}
+              {saving ? 'Saving...' : userSheet.mode === 'create' ? 'Create Login' : 'Save Changes'}
             </Button>
           </div>
         </form>
@@ -637,7 +664,7 @@ export default function AdminUsersPage() {
       <Sheet
         open={passSheet.open}
         onClose={() => setPassSheet({ open: false, user: null })}
-        title="Password अपडेट करा"
+        title="Reset User Password"
         subtitle={passSheet.user ? `${passSheet.user.name} (${passSheet.user.email})` : undefined}
       >
         <form onSubmit={handleUpdatePassword} className="space-y-3.5">
@@ -648,13 +675,13 @@ export default function AdminUsersPage() {
           )}
 
           <div>
-            <Label>नवीन Password (किमान 6 अक्षरे) *</Label>
+            <Label>New Password (min 6 characters) *</Label>
             <div className="relative">
               <Input
                 type={showNewPass ? 'text' : 'password'}
                 value={newPass}
                 onChange={(e) => setNewPass(e.target.value)}
-                placeholder="नवीन password टाका"
+                placeholder="Enter new password"
                 className="pr-11"
                 minLength={6}
                 required
@@ -670,12 +697,12 @@ export default function AdminUsersPage() {
           </div>
 
           <div>
-            <Label>Password पुन्हा टाका *</Label>
+            <Label>Confirm New Password *</Label>
             <Input
               type={showNewPass ? 'text' : 'password'}
               value={confirmPass}
               onChange={(e) => setConfirmPass(e.target.value)}
-              placeholder="Confirm password"
+              placeholder="Re-enter password"
               minLength={6}
               required
             />
@@ -688,10 +715,10 @@ export default function AdminUsersPage() {
               className="w-full"
               onClick={() => setPassSheet({ open: false, user: null })}
             >
-              रद्द
+              Cancel
             </Button>
             <Button type="submit" className="w-full" disabled={saving}>
-              {saving ? 'अपडेट होत आहे...' : 'Update Password'}
+              {saving ? 'Updating...' : 'Update Password'}
             </Button>
           </div>
         </form>
@@ -700,10 +727,10 @@ export default function AdminUsersPage() {
       <FloatingDock
         active="users"
         items={[
-          { id: 'home', label: 'हिशोब', icon: LayoutDashboard, href: '/?tab=home' },
+          { id: 'home', label: 'Dashboard', icon: LayoutDashboard, href: '/?tab=home' },
           { id: 'mem', label: 'Members', icon: Users, href: '/?tab=mem' },
           { id: 'tr', label: 'Trainers', icon: UserCheck, href: '/?tab=tr' },
-          { id: 'ex', label: 'खर्च', icon: Receipt, href: '/?tab=ex' },
+          { id: 'ex', label: 'Expenses', icon: Receipt, href: '/?tab=ex' },
           { id: 'users', label: 'Users', icon: ShieldCheck, href: '/admin/users' }
         ]}
       />

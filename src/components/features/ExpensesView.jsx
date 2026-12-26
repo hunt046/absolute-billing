@@ -1,17 +1,27 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Receipt } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Sheet } from '@/components/ui/sheet';
+import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
-import { EXPENSE_CATEGORIES, formatDate, formatMoney, today } from '@/lib/utils';
+import {
+  EXPENSE_CATEGORIES,
+  formatDate,
+  formatMoney,
+  normalizeExpenseCategory,
+  today
+} from '@/lib/utils';
+
+const EXPENSES_PAGE_SIZE = 8;
 
 export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, onDeleteExpense }) {
   const [openAdd, setOpenAdd] = useState(false);
+  const [page, setPage] = useState(1);
   const [form, setForm] = useState({
     cat: EXPENSE_CATEGORIES[0],
     note: '',
@@ -39,11 +49,25 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
     () =>
       EXPENSE_CATEGORIES.map((cat) => {
         const sum = monthRows
-          .filter((e) => e.cat === cat)
+          .filter((e) => normalizeExpenseCategory(e.cat) === cat)
           .reduce((s, e) => s + Number(e.a || 0), 0);
         return { cat, sum };
       }),
     [monthRows]
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [month]);
+
+  useEffect(() => {
+    const maxP = Math.max(1, Math.ceil(monthRows.length / EXPENSES_PAGE_SIZE));
+    if (page > maxP) setPage(maxP);
+  }, [monthRows.length, page]);
+
+  const pagedRows = useMemo(
+    () => monthRows.slice((page - 1) * EXPENSES_PAGE_SIZE, page * EXPENSES_PAGE_SIZE),
+    [monthRows, page]
   );
 
   const handleSubmit = async (e) => {
@@ -72,15 +96,15 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 className="truncate font-display text-xl font-bold uppercase tracking-wide">
-            जिम खर्च (Expenses)
+            Gym Expenses
           </h2>
           <p className="text-xs text-muted-foreground">
-            एकूण खर्च: <b className="font-mono text-foreground">{formatMoney(total)}</b>
+            Total Expenses: <b className="font-mono text-foreground">{formatMoney(total)}</b>
           </p>
         </div>
         <Button className="shrink-0" onClick={() => setOpenAdd(true)}>
           <Plus className="h-4 w-4 shrink-0" />
-          खर्च जोडा
+          Add Expense
         </Button>
       </div>
 
@@ -96,7 +120,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
         {/* Category breakdown */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-muted-foreground">Category नुसार खर्च</CardTitle>
+            <CardTitle className="text-sm text-muted-foreground">Expenses by Category</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2.5">
             {byCategory.map(({ cat, sum }) => {
@@ -124,38 +148,51 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
           <Card>
             <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
               <Receipt className="h-8 w-8 text-muted-foreground/60" />
-              <p className="text-sm font-semibold">या महिन्याचा खर्च नोंदवलेला नाही</p>
+              <p className="text-sm font-semibold">No expenses recorded for this month</p>
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-2">
-            {monthRows.map((e) => (
-              <Card key={e.id}>
-                <CardContent className="flex items-center justify-between gap-3 p-3.5">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="brand">{e.cat}</Badge>
-                      <span className="font-mono text-xs text-muted-foreground">{formatDate(e.d)}</span>
+          <div className="space-y-3">
+            <div className="space-y-2">
+              {pagedRows.map((e) => (
+                <Card key={e.id}>
+                  <CardContent className="flex items-center justify-between gap-3 p-3.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="brand">{normalizeExpenseCategory(e.cat)}</Badge>
+                        <span className="font-mono text-xs text-muted-foreground">{formatDate(e.d)}</span>
+                        {e.mode && (
+                          <span className="text-[10px] font-semibold uppercase text-muted-foreground">
+                            · {e.mode}
+                          </span>
+                        )}
+                      </div>
+                      {e.note && <p className="mt-1 truncate text-xs text-muted-foreground">{e.note}</p>}
                     </div>
-                    {e.note && <p className="mt-1 truncate text-xs text-muted-foreground">{e.note}</p>}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <span className="font-mono text-sm font-bold text-orange-600 dark:text-orange-400">
-                      {formatMoney(e.a)}
-                    </span>
-                    <ConfirmDeleteButton label="" onConfirm={() => onDeleteExpense(e.id)} />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="font-mono text-sm font-bold text-orange-600 dark:text-orange-400">
+                        {formatMoney(e.a)}
+                      </span>
+                      <ConfirmDeleteButton label="" onConfirm={() => onDeleteExpense(e.id)} />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+            <Pagination
+              page={page}
+              totalItems={monthRows.length}
+              pageSize={EXPENSES_PAGE_SIZE}
+              onPageChange={setPage}
+            />
           </div>
         )}
       </div>
 
-      <Sheet open={openAdd} onClose={() => setOpenAdd(false)} title="नवीन खर्च नोंदवा">
+      <Sheet open={openAdd} onClose={() => setOpenAdd(false)} title="Record New Expense">
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <Label>खर्चाचा प्रकार</Label>
+            <Label>Category</Label>
             <Select value={form.cat} onChange={(e) => setForm({ ...form, cat: e.target.value })}>
               {EXPENSE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -165,16 +202,16 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
             </Select>
           </div>
           <div>
-            <Label>नाव / तपशील (Staff, Trainer, Bill)</Label>
+            <Label>Payee / Notes (Staff, Trainer, Bill)</Label>
             <Input
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
-              placeholder="उदा. आकाश पगार / महावितरण"
+              placeholder="e.g. Akash Salary / Electricity"
             />
           </div>
           <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
             <div>
-              <Label>रक्कम ₹ *</Label>
+              <Label>Amount ₹ *</Label>
               <Input
                 type="number"
                 min="1"
@@ -185,7 +222,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
               />
             </div>
             <div>
-              <Label>तारीख *</Label>
+              <Label>Date *</Label>
               <Input
                 type="date"
                 value={form.d}
@@ -195,7 +232,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
             </div>
           </div>
           <div>
-            <Label>पद्धत</Label>
+            <Label>Mode</Label>
             <Select value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>
               <option value="Cash">Cash</option>
               <option value="UPI">UPI</option>
@@ -204,10 +241,10 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
           </div>
           <div className="grid grid-cols-2 gap-2.5 pt-2">
             <Button type="button" variant="outline" className="w-full" onClick={() => setOpenAdd(false)}>
-              रद्द
+              Cancel
             </Button>
             <Button type="submit" className="w-full" disabled={saving}>
-              {saving ? 'सेव्ह होत आहे...' : 'खर्च सेव्ह करा'}
+              {saving ? 'Saving...' : 'Save Expense'}
             </Button>
           </div>
         </form>

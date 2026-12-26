@@ -16,7 +16,7 @@ export async function PUT(req, { params }) {
     if (body?.name !== undefined) {
       const n = String(body.name).trim();
       if (!n) {
-        return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'नाव रिकामे ठेवता येत नाही.' }, { status: 400 });
+        return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Name cannot be empty.' }, { status: 400 });
       }
       patch.name = n;
     }
@@ -24,11 +24,11 @@ export async function PUT(req, { params }) {
     if (body?.email !== undefined) {
       const em = String(body.email).trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-        return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'वैध Email आवश्यक आहे.' }, { status: 400 });
+        return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'A valid email is required.' }, { status: 400 });
       }
       const envEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
       if (em === envEmail) {
-        return NextResponse.json({ error: 'RESERVED_EMAIL', message: 'हा Super Admin Email राखीव आहे.' }, { status: 409 });
+        return NextResponse.json({ error: 'RESERVED_EMAIL', message: 'This Super Admin email is reserved.' }, { status: 409 });
       }
       patch.email = em;
     }
@@ -41,7 +41,7 @@ export async function PUT(req, { params }) {
       const pass = String(body.password);
       if (pass.length < 6) {
         return NextResponse.json(
-          { error: 'VALIDATION_ERROR', message: 'नवीन Password किमान 6 अक्षरांचा असावा.' },
+          { error: 'VALIDATION_ERROR', message: 'New password must be at least 6 characters.' },
           { status: 400 }
         );
       }
@@ -50,21 +50,21 @@ export async function PUT(req, { params }) {
 
     if (auth.user?.id === params.id && (patch.active === false || patch.role === 'staff')) {
       return NextResponse.json(
-        { error: 'SELF_LOCKOUT', message: 'सध्या लॉगिन असलेले स्वतःचे Admin खाते बंद किंवा Staff करता येत नाही.' },
+        { error: 'SELF_LOCKOUT', message: 'You cannot disable or demote your own logged-in Admin account.' },
         { status: 400 }
       );
     }
 
     const updated = await store.updateUser(params.id, patch);
     if (!updated) {
-      return NextResponse.json({ error: 'NOT_FOUND', message: 'User सापडला नाही.' }, { status: 404 });
+      return NextResponse.json({ error: 'NOT_FOUND', message: 'User not found.' }, { status: 404 });
     }
     invalidateUserCache(params.id);
     return NextResponse.json({ user: updated });
   } catch (err) {
     if (err?.code === 11000 || err?.code === 'DUPLICATE_EMAIL') {
       return NextResponse.json(
-        { error: 'DUPLICATE_EMAIL', message: 'हा Email आधीच वापरलेला आहे.' },
+        { error: 'DUPLICATE_EMAIL', message: 'This email is already in use.' },
         { status: 409 }
       );
     }
@@ -79,14 +79,14 @@ export async function DELETE(_req, { params }) {
 
     if (auth.user?.id === params.id) {
       return NextResponse.json(
-        { error: 'SELF_DELETE', message: 'सध्या लॉगिन असलेले स्वतःचे खाते काढता येत नाही.' },
+        { error: 'SELF_DELETE', message: 'You cannot delete your own logged-in account.' },
         { status: 400 }
       );
     }
 
     const ok = await store.deleteUser(params.id);
     if (!ok) {
-      return NextResponse.json({ error: 'NOT_FOUND', message: 'User सापडला नाही.' }, { status: 404 });
+      return NextResponse.json({ error: 'NOT_FOUND', message: 'User not found.' }, { status: 404 });
     }
     invalidateUserCache(params.id);
     return NextResponse.json({ ok: true });

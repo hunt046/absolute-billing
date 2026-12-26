@@ -54,15 +54,16 @@ export const getDue = (member) =>
 export const buildWhatsAppText = (member, trainerName) => {
   const paid = getPaid(member);
   const due = getDue(member);
+  const monthsCount = Number(member.months) || 1;
   const lines = [
     '*ABSOLUTE FITNESS CLUB*',
-    `नाव: ${member.name}`,
-    `${member.type === 'PT' ? 'Personal Training (PT)' : 'Gym'} Package: ${member.months} महिने`,
+    `Name: ${member.name}`,
+    `${member.type === 'PT' ? 'Personal Training (PT)' : 'Gym'} Package: ${monthsCount} ${monthsCount === 1 ? 'Month' : 'Months'}`,
     ...(member.type === 'PT' ? [`Allocated Trainer: ${trainerName || 'Not Assigned'}`] : []),
-    `कालावधी: ${formatDate(member.start)} ते ${formatDate(member.end)}`,
-    `एकूण फी: ${formatMoney(member.fee)}`,
-    `जमा रक्कम: ${formatMoney(paid)}`,
-    `बाकी रक्कम: ${formatMoney(due)}`
+    `Validity: ${formatDate(member.start)} to ${formatDate(member.end)}`,
+    `Total Fee: ${formatMoney(member.fee)}`,
+    `Paid Amount: ${formatMoney(paid)}`,
+    `Balance Due: ${formatMoney(due)}`
   ];
   return lines.join('\n');
 };
@@ -74,17 +75,28 @@ export const buildWhatsAppUrl = (member, trainerName) => {
 };
 
 export const EXPENSE_CATEGORIES = [
-  'Staff salary',
-  'PT salary',
-  'भाडे (Rent)',
-  'लाईट बिल',
-  'Water jar',
+  'Staff Salary',
+  'PT Salary',
+  'Rent',
+  'Electricity Bill',
+  'Water Jar',
   'Miscellaneous'
 ];
 
+export const normalizeExpenseCategory = (cat) => {
+  const map = {
+    'Staff salary': 'Staff Salary',
+    'PT salary': 'PT Salary',
+    '\u092d\u093e\u0921\u0947 (Rent)': 'Rent',
+    '\u0932\u093e\u0908\u091f \u092c\u093f\u0932': 'Electricity Bill',
+    'Water jar': 'Water Jar'
+  };
+  return map[cat] || cat || 'Miscellaneous';
+};
+
 export const PACKAGE_DURATIONS = [
-  { value: 1, label: '1 महिना', short: '1M' },
-  { value: 3, label: '3 महिने', short: '3M' },
-  { value: 6, label: '6 महिने', short: '6M' },
-  { value: 12, label: '1 वर्ष', short: '1Y' }
+  { value: 1, label: '1 Month', short: '1M' },
+  { value: 3, label: '3 Months', short: '3M' },
+  { value: 6, label: '6 Months', short: '6M' },
+  { value: 12, label: '1 Year', short: '1Y' }
 ];

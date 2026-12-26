@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Input, Label, Select } from '@/components/ui/input';
+import { Input, Label, Select, Textarea } from '@/components/ui/input';
 import {
   calcEndDate,
   formatDate,
@@ -19,6 +19,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
   const [form, setForm] = useState({
     name: '',
     mob: '',
+    dob: '',
+    emergencyContact: '',
+    address: '',
     type: 'Gym',
     months: 1,
     tr: '',
@@ -39,6 +42,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       setForm({
         name: initialMember.name || '',
         mob: initialMember.mob || '',
+        dob: initialMember.dob || '',
+        emergencyContact: initialMember.emergencyContact || '',
+        address: initialMember.address || '',
         type: initialMember.type || 'Gym',
         months: Number(initialMember.months || 1),
         tr: validTr,
@@ -59,6 +65,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       setForm({
         name: initialMember.name || '',
         mob: initialMember.mob || '',
+        dob: initialMember.dob || '',
+        emergencyContact: initialMember.emergencyContact || '',
+        address: initialMember.address || '',
         type: initialMember.type || 'Gym',
         months,
         tr: validTr,
@@ -73,6 +82,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       setForm({
         name: '',
         mob: '',
+        dob: '',
+        emergencyContact: '',
+        address: '',
         type: 'Gym',
         months: 1,
         tr: '',
@@ -83,7 +95,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         sessionsTotal: ''
       });
     }
-  }, [open, mode, initialMember, rates]);
+  }, [open, mode, initialMember, rates, trainers]);
 
   const computedEnd = form.start ? calcEndDate(form.start, form.months) : '';
 
@@ -101,11 +113,11 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
     setError('');
     const fee = Number(form.fee || 0);
     const now = Number(form.now || 0);
-    if (!form.name.trim()) return setError('नाव आवश्यक आहे.');
-    if (fee < 0) return setError('फी योग्य भरा.');
-    if (mode !== 'edit' && now > fee) return setError('आज जमा रक्कम एकूण फी पेक्षा जास्त असू शकत नाही.');
+    if (!form.name.trim()) return setError('Member name is required.');
+    if (fee < 0) return setError('Please enter a valid fee amount.');
+    if (mode !== 'edit' && now > fee) return setError('Paid amount cannot exceed the total fee.');
     if (form.type === 'PT' && trainers.length > 0 && !form.tr) {
-      return setError('PT साठी ट्रेनर निवडा.');
+      return setError('Please select a trainer for Personal Training.');
     }
 
     setSaving(true);
@@ -113,6 +125,9 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       await onSubmit({
         name: form.name.trim(),
         mob: form.mob.trim(),
+        dob: form.dob,
+        emergencyContact: form.emergencyContact.trim(),
+        address: form.address.trim(),
         type: form.type,
         months: Number(form.months),
         tr: form.type === 'PT' ? form.tr : '',
@@ -125,21 +140,21 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       });
       onClose();
     } catch (err) {
-      setError(err.message || 'सेव्ह करताना त्रुटी आली.');
+      setError(err.message || 'Unable to save member.');
     } finally {
       setSaving(false);
     }
   };
 
   const title =
-    mode === 'edit' ? 'Member Edit करा' : mode === 'renew' ? 'Package Renew करा' : 'नवीन Member / PT';
+    mode === 'edit' ? 'Edit Member' : mode === 'renew' ? 'Renew Package' : 'New Member / PT';
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
       title={title}
-      subtitle={computedEnd ? `End date आपोआप: ${formatDate(computedEnd)}` : undefined}
+      subtitle={computedEnd ? `Auto End Date: ${formatDate(computedEnd)}` : undefined}
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
         {error && (
@@ -149,18 +164,18 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         )}
 
         <div>
-          <Label>नाव *</Label>
+          <Label>Full Name *</Label>
           <Input
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="उदा. रोहित पाटील"
+            placeholder="e.g. Rohit Patil"
             required
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <div>
-            <Label>मोबाईल</Label>
+            <Label>Mobile</Label>
             <Input
               type="tel"
               value={form.mob}
@@ -169,7 +184,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
             />
           </div>
           <div>
-            <Label>Package प्रकार</Label>
+            <Label>Package Type</Label>
             <Select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
               <option value="Gym">Gym</option>
               <option value="PT">Personal Training</option>
@@ -179,7 +194,38 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
 
         <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <div>
-            <Label>कालावधी</Label>
+            <Label>Date of Birth (DOB)</Label>
+            <Input
+              type="date"
+              value={form.dob}
+              max={today()}
+              onChange={(e) => setForm({ ...form, dob: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label>Emergency Contact</Label>
+            <Input
+              type="tel"
+              value={form.emergencyContact}
+              onChange={(e) => setForm({ ...form, emergencyContact: e.target.value })}
+              placeholder="98XXXXXXXX / Name"
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label>Address</Label>
+          <Textarea
+            className="min-h-[64px]"
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+            placeholder="Street, Area, City"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+          <div>
+            <Label>Duration</Label>
             <Select value={form.months} onChange={(e) => handleMonthsChange(e.target.value)}>
               {PACKAGE_DURATIONS.map((d) => (
                 <option key={d.value} value={d.value}>
@@ -205,7 +251,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
               <div>
                 <Label>Allocated Trainer {trainers.length > 0 ? '*' : ''}</Label>
                 <Select value={form.tr} onChange={(e) => setForm({ ...form, tr: e.target.value })}>
-                  <option value="">निवडा</option>
+                  <option value="">Select trainer</option>
                   {trainers.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.name}
@@ -214,20 +260,20 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
                 </Select>
               </div>
               <div>
-                <Label>PT Sessions (ऐच्छिक)</Label>
+                <Label>PT Sessions (Optional)</Label>
                 <Input
                   type="number"
                   min="0"
                   value={form.sessionsTotal}
                   onChange={(e) => setForm({ ...form, sessionsTotal: e.target.value })}
-                  placeholder="उदा. 24"
+                  placeholder="e.g. 24"
                 />
               </div>
             </div>
 
             {Number(form.fee) > 0 && (
               <div className="rounded-xl border border-blue-500/20 bg-background/75 px-3 py-2 text-xs">
-                <div className="flex items-center justify-between font-semibold text-primary">
+                <div className="flex flex-wrap items-center justify-between gap-1 font-semibold text-primary">
                   <span>PT 50% / 50% Share</span>
                   <span className="font-mono">
                     Gym {formatMoney(getPtShare(form.fee).gym)} · Trainer {formatMoney(getPtShare(form.fee).trainer)}
@@ -235,7 +281,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
                 </div>
                 {mode !== 'edit' && Number(form.now) > 0 && (
                   <p className="mt-1 text-[11px] text-muted-foreground">
-                    आज जमा ({formatMoney(form.now)}): Gym{' '}
+                    Paid Today ({formatMoney(form.now)}): Gym{' '}
                     <b className="font-mono text-foreground">{formatMoney(getPtShare(form.now).gym)}</b> · Trainer{' '}
                     <b className="font-mono text-primary">{formatMoney(getPtShare(form.now).trainer)}</b>
                   </p>
@@ -247,7 +293,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
 
         <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <div>
-            <Label>एकूण फी ₹ *</Label>
+            <Label>Total Fee ₹ *</Label>
             <Input
               type="number"
               min="0"
@@ -260,7 +306,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           </div>
           {mode !== 'edit' && (
             <div>
-              <Label>आज जमा ₹</Label>
+              <Label>Paid Today ₹</Label>
               <Input
                 type="number"
                 min="0"
@@ -275,7 +321,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
 
         {mode !== 'edit' && Number(form.now) > 0 && (
           <div>
-            <Label>पैसे कसे मिळाले</Label>
+            <Label>Payment Mode</Label>
             <Select value={form.payMode} onChange={(e) => setForm({ ...form, payMode: e.target.value })}>
               <option value="Cash">Cash</option>
               <option value="UPI">UPI</option>
@@ -287,10 +333,10 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
 
         <div className="grid grid-cols-2 gap-2.5 pt-2">
           <Button type="button" variant="outline" className="w-full" onClick={onClose}>
-            रद्द
+            Cancel
           </Button>
           <Button type="submit" className="w-full" disabled={saving}>
-            {saving ? 'सेव्ह होत आहे...' : 'सेव्ह करा'}
+            {saving ? 'Saving...' : 'Save Member'}
           </Button>
         </div>
       </form>
@@ -318,14 +364,14 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
     e.preventDefault();
     const val = Number(amount);
     if (!Number.isFinite(val) || val <= 0 || val > due + 0.001) {
-      return setError(`रक्कम ₹1 ते ${formatMoney(due)} दरम्यान असावी.`);
+      return setError(`Amount must be between ₹1 and ${formatMoney(due)}.`);
     }
     setSaving(true);
     try {
       await onSubmit(member.id, { a: val, d: date, mode });
       onClose();
     } catch (err) {
-      setError(err.message || 'पेमेंट सेव्ह झाले नाही.');
+      setError(err.message || 'Unable to record payment.');
     } finally {
       setSaving(false);
     }
@@ -335,8 +381,8 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
     <Sheet
       open={open}
       onClose={onClose}
-      title={member ? `${member.name} · पैसे जमा` : 'पैसे जमा'}
-      subtitle={`एकूण बाकी: ${formatMoney(due)}`}
+      title={member ? `${member.name} · Collect Payment` : 'Collect Payment'}
+      subtitle={`Total Due: ${formatMoney(due)}`}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -347,7 +393,7 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
 
         <div className="grid grid-cols-2 gap-2">
           <Button type="button" size="sm" variant="secondary" className="w-full" onClick={() => setAmount(String(due))}>
-            पूर्ण {formatMoney(due)}
+            Full {formatMoney(due)}
           </Button>
           {due >= 2 && (
             <Button
@@ -357,13 +403,13 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
               className="w-full"
               onClick={() => setAmount(String(Math.round(due / 2)))}
             >
-              अर्धे {formatMoney(Math.round(due / 2))}
+              Half {formatMoney(Math.round(due / 2))}
             </Button>
           )}
         </div>
 
         <div>
-          <Label>जमा रक्कम ₹ *</Label>
+          <Label>Amount ₹ *</Label>
           <Input
             type="number"
             min="0.01"
@@ -377,11 +423,11 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
 
         <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <div>
-            <Label>तारीख</Label>
+            <Label>Date</Label>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
           </div>
           <div>
-            <Label>पद्धत</Label>
+            <Label>Mode</Label>
             <Select value={mode} onChange={(e) => setMode(e.target.value)}>
               <option value="Cash">Cash</option>
               <option value="UPI">UPI</option>
@@ -393,10 +439,10 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
 
         <div className="grid grid-cols-2 gap-2.5 pt-1">
           <Button type="button" variant="outline" className="w-full" onClick={onClose}>
-            रद्द
+            Cancel
           </Button>
           <Button type="submit" className="w-full" disabled={saving}>
-            {saving ? 'जमा होत आहे...' : 'जमा करा'}
+            {saving ? 'Recording...' : 'Record Payment'}
           </Button>
         </div>
       </form>

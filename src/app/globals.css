@@ -59,10 +59,13 @@
     transition: none !important;
   }
 
-  html,
+  html {
+    overflow-x: clip;
+  }
+
   body {
+    overflow-x: clip;
     overscroll-behavior-y: contain;
-    overflow-x: hidden;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 }

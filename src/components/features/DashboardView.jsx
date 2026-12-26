@@ -8,6 +8,7 @@ import {
   IndianRupee,
   Plus,
   TrendingUp,
+  UserCheck,
   Users,
   Wallet
 } from 'lucide-react';
@@ -125,12 +126,12 @@ export function DashboardView({
         </div>
       </SpotlightCard>
 
-      {/* Responsive KPI Grid: 2x2 on mobile, 4 cols on tablet/desktop */}
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+      {/* Responsive KPI Grid: 2 cols on mobile (5th full-width), 5 cols on desktop */}
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5 md:gap-3">
         <Card className="border-emerald-500/25 bg-emerald-500/[0.05]">
           <CardContent className="p-3.5">
-            <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400">
-              <span className="text-xs font-semibold">एकूण जमा</span>
+            <div className="flex items-center justify-between gap-1 text-emerald-600 dark:text-emerald-400">
+              <span className="truncate text-xs font-semibold">एकूण जमा</span>
               <ArrowUpRight className="h-4 w-4 shrink-0" />
             </div>
             <div className="mt-1 truncate font-display text-2xl font-bold tabular-nums text-foreground">
@@ -139,10 +140,22 @@ export function DashboardView({
           </CardContent>
         </Card>
 
+        <Card className="border-sky-500/25 bg-sky-500/[0.06]">
+          <CardContent className="p-3.5">
+            <div className="flex items-center justify-between gap-1 text-sky-600 dark:text-sky-400">
+              <span className="truncate text-xs font-semibold">PT Collection</span>
+              <UserCheck className="h-4 w-4 shrink-0" />
+            </div>
+            <div className="mt-1 truncate font-display text-2xl font-bold tabular-nums text-foreground">
+              <NumberTicker value={ptIncome} />
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="border-orange-500/25 bg-orange-500/[0.05]">
           <CardContent className="p-3.5">
-            <div className="flex items-center justify-between text-orange-600 dark:text-orange-400">
-              <span className="text-xs font-semibold">एकूण खर्च</span>
+            <div className="flex items-center justify-between gap-1 text-orange-600 dark:text-orange-400">
+              <span className="truncate text-xs font-semibold">एकूण खर्च</span>
               <ArrowDownRight className="h-4 w-4 shrink-0" />
             </div>
             <div className="mt-1 truncate font-display text-2xl font-bold tabular-nums text-foreground">
@@ -153,8 +166,8 @@ export function DashboardView({
 
         <Card className="border-red-500/25 bg-red-500/[0.05]">
           <CardContent className="p-3.5">
-            <div className="flex items-center justify-between text-red-600 dark:text-red-400">
-              <span className="text-xs font-semibold">एकूण बाकी</span>
+            <div className="flex items-center justify-between gap-1 text-red-600 dark:text-red-400">
+              <span className="truncate text-xs font-semibold">एकूण बाकी</span>
               <Wallet className="h-4 w-4 shrink-0" />
             </div>
             <div className="mt-1 truncate font-display text-2xl font-bold tabular-nums text-red-600 dark:text-red-400">
@@ -163,10 +176,10 @@ export function DashboardView({
           </CardContent>
         </Card>
 
-        <Card className="border-blue-500/25 bg-blue-500/[0.06]">
+        <Card className="col-span-2 border-blue-500/25 bg-blue-500/[0.06] md:col-span-1">
           <CardContent className="p-3.5">
-            <div className="flex items-center justify-between text-primary">
-              <span className="text-xs font-semibold">Active Members</span>
+            <div className="flex items-center justify-between gap-1 text-primary">
+              <span className="truncate text-xs font-semibold">Active Members</span>
               <Users className="h-4 w-4 shrink-0" />
             </div>
             <div className="mt-1 truncate font-display text-2xl font-bold tabular-nums text-foreground">

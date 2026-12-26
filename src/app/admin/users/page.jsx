@@ -601,7 +601,7 @@ export default function AdminUsersPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
             <div>
               <Label>Mobile</Label>
               <Input

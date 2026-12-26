@@ -10,7 +10,7 @@ import { Sheet } from '@/components/ui/sheet';
 import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
 import { MemberCard } from './MemberCard';
-import { formatMoney, getDue, getPaid, getPtShare } from '@/lib/utils';
+import { formatMoney, getDue, getPaid, getPtShare, isPtMember } from '@/lib/utils';
 
 const TRAINERS_PAGE_SIZE = 6;
 const PT_ROSTER_PAGE_SIZE = 4;
@@ -213,7 +213,7 @@ export function TrainersView({
               <TrainerItem
                 key={t.id}
                 trainer={t}
-                ptMembers={members.filter((m) => m.type === 'PT' && m.tr === t.id)}
+                ptMembers={members.filter((m) => isPtMember(m) && m.tr === t.id)}
                 onDeleteTrainer={onDeleteTrainer}
                 onPay={onPay}
                 onRenew={onRenew}

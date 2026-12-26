@@ -13,6 +13,7 @@ import {
   EXPENSE_CATEGORIES,
   formatDate,
   formatMoney,
+  matchesMonth,
   normalizeExpenseCategory,
   today
 } from '@/lib/utils';
@@ -34,7 +35,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
   const monthRows = useMemo(
     () =>
       expenses
-        .filter((e) => e.d?.startsWith(month))
+        .filter((e) => matchesMonth(e.d, month))
         .slice()
         .sort((a, b) => String(b.d).localeCompare(String(a.d))),
     [expenses, month]
@@ -112,7 +113,8 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
         type="month"
         value={month}
         onChange={(e) => e.target.value && onMonthChange(e.target.value)}
-        className="h-10 rounded-xl bg-card font-mono text-xs"
+        aria-label="Select expense month"
+        className="h-10 w-[172px] max-w-full rounded-xl bg-card px-2.5 font-mono text-xs sm:w-[190px]"
       />
 
       {/* Responsive 2-col layout on desktop */}
@@ -209,7 +211,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
               placeholder="e.g. Akash Salary / Electricity"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
             <div>
               <Label>Amount ₹ *</Label>
               <Input

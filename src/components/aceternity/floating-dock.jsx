@@ -17,7 +17,8 @@ export function FloatingDock({ items, active, onSelect }) {
           const Icon = item.icon;
           const isActive = active === item.id;
           const classes = cn(
-            'relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 text-[10.5px] sm:text-[11px] font-semibold transition-colors active:scale-95',
+            'relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 font-semibold transition-colors active:scale-95',
+            items.length > 4 ? 'text-[9.5px] sm:text-[11px]' : 'text-[10.5px] sm:text-[11px]',
             isActive ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
           );
 

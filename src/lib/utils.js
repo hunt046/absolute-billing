@@ -45,6 +45,23 @@ export const getPtShare = (amount) => {
   return { gym, trainer };
 };
 
+export const isPtMember = (member) => {
+  const t = String(member?.type || '').trim().toUpperCase();
+  return t === 'PT' || t.includes('PERSONAL');
+};
+
+export const matchesMonth = (dateStr, month) => {
+  if (!dateStr || !month) return false;
+  const s = String(dateStr).trim();
+  if (s.startsWith(month)) return true;
+  const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+  if (dmy) {
+    const ym = `${dmy[3]}-${dmy[2].padStart(2, '0')}`;
+    return ym === month;
+  }
+  return false;
+};
+
 export const getPaid = (member) =>
   (member?.pays || []).reduce((sum, p) => sum + Number(p.a || 0), 0);
 

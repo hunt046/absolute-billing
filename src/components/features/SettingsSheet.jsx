@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Copy, Database, Download, Moon, Sun, Upload } from 'lucide-react';
+import Link from 'next/link';
+import { Check, Copy, Database, Download, LogOut, Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui/input';
@@ -12,11 +13,13 @@ export function SettingsSheet({
   open,
   onClose,
   db,
+  currentUser,
   storageMode,
   theme,
   onToggleTheme,
   onSaveRates,
-  onRestoreBackup
+  onRestoreBackup,
+  onLogout
 }) {
   const [rates, setRates] = useState({ 1: 0, 3: 0, 6: 0, 12: 0 });
   const [copied, setCopied] = useState(false);
@@ -91,6 +94,37 @@ export function SettingsSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Settings & Backup">
       <div className="space-y-5">
+        {/* Account & Admin Panel */}
+        {currentUser && (
+          <div className="space-y-2.5 rounded-2xl border border-blue-500/25 bg-blue-500/[0.06] p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold">{currentUser.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{currentUser.email}</p>
+              </div>
+              <Badge variant={currentUser.role === 'admin' ? 'brand' : 'outline'}>
+                {currentUser.role === 'admin' ? 'Admin' : 'Staff'}
+              </Badge>
+            </div>
+            <div className={`grid gap-2 ${currentUser.role === 'admin' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {currentUser.role === 'admin' && (
+                <Link
+                  href="/admin/users"
+                  onClick={onClose}
+                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm active:scale-95"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                  Manage Users
+                </Link>
+              )}
+              <Button variant="outline" size="sm" className="w-full" onClick={onLogout}>
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
+                Logout
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Status & Theme */}
         <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-secondary/50 p-3.5">
           <div className="min-w-0 space-y-1">

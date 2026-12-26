@@ -4,12 +4,19 @@ import Member from '@/lib/models/Member';
 import Trainer from '@/lib/models/Trainer';
 import Expense from '@/lib/models/Expense';
 import Setting from '@/lib/models/Setting';
+import User from '@/lib/models/User';
 import { connectDb } from '@/lib/db';
 
 const LOCAL_DB_PATH = path.join(process.cwd(), 'data', 'local-db.json');
 
 const DEFAULT_RATES = { 1: 0, 3: 0, 6: 0, 12: 0 };
-const emptyDb = () => ({ mem: [], tr: [], ex: [], rates: { ...DEFAULT_RATES } });
+const emptyDb = () => ({ mem: [], tr: [], ex: [], users: [], rates: { ...DEFAULT_RATES } });
+
+export const sanitizeUser = (doc) => {
+  if (!doc) return null;
+  const { _id, __v, passwordHash, ...rest } = doc;
+  return rest;
+};
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -21,6 +28,7 @@ async function readLocalDb() {
       mem: Array.isArray(parsed.mem) ? parsed.mem : [],
       tr: Array.isArray(parsed.tr) ? parsed.tr : [],
       ex: Array.isArray(parsed.ex) ? parsed.ex : [],
+      users: Array.isArray(parsed.users) ? parsed.users : [],
       rates: parsed.rates || { ...DEFAULT_RATES }
     };
   } catch {
@@ -254,8 +262,114 @@ export const store = {
       return this.getBootstrap();
     }
 
-    const next = { mem, tr, ex, rates };
+    const next = { ...(await readLocalDb()), mem, tr, ex, rates };
     await writeLocalDb(next);
     return { mode, ...next };
+  },
+
+  async listUsers() {
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const rows = await User.find().sort({ createdAt: -1 }).lean();
+      return rows.map(sanitizeUser);
+    }
+    const db = await readLocalDb();
+    return db.users.map(sanitizeUser);
+  },
+
+  async findUserByEmail(email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return null;
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const doc = await User.findOne({ email: cleanEmail }).lean();
+      if (!doc) return null;
+      const { _id, __v, ...rest } = doc;
+      return rest;
+    }
+    const db = await readLocalDb();
+    return db.users.find((u) => u.email === cleanEmail) || null;
+  },
+
+  async findUserById(id) {
+    if (!id) return null;
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const doc = await User.findOne({ id }).lean();
+      return sanitizeUser(doc);
+    }
+    const db = await readLocalDb();
+    return sanitizeUser(db.users.find((u) => u.id === id) || null);
+  },
+
+  async createUser(payload) {
+    const mode = await resolveBackend();
+    const doc = {
+      id: payload.id || uid(),
+      name: String(payload.name || '').trim(),
+      email: String(payload.email || '').trim().toLowerCase(),
+      mob: String(payload.mob || '').trim(),
+      passwordHash: String(payload.passwordHash),
+      role: payload.role === 'admin' ? 'admin' : 'staff',
+      active: payload.active !== false,
+      lastLoginAt: null
+    };
+    if (mode === 'mongodb') {
+      const created = await User.create(doc);
+      return created.toJSON();
+    }
+    const db = await readLocalDb();
+    if (db.users.some((u) => u.email === doc.email)) {
+      const err = new Error('Email already exists.');
+      err.status = 409;
+      err.code = 'DUPLICATE_EMAIL';
+      throw err;
+    }
+    const stamped = { ...doc, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    db.users.unshift(stamped);
+    await writeLocalDb(db);
+    return sanitizeUser(stamped);
+  },
+
+  async updateUser(id, patch) {
+    const mode = await resolveBackend();
+    const update = {};
+    if (patch.name !== undefined) update.name = String(patch.name).trim();
+    if (patch.email !== undefined) update.email = String(patch.email).trim().toLowerCase();
+    if (patch.mob !== undefined) update.mob = String(patch.mob).trim();
+    if (patch.role !== undefined) update.role = patch.role === 'admin' ? 'admin' : 'staff';
+    if (patch.active !== undefined) update.active = Boolean(patch.active);
+    if (patch.passwordHash !== undefined) update.passwordHash = String(patch.passwordHash);
+    if (patch.lastLoginAt !== undefined) update.lastLoginAt = patch.lastLoginAt;
+
+    if (mode === 'mongodb') {
+      const updated = await User.findOneAndUpdate({ id }, { $set: update }, { new: true });
+      return updated ? updated.toJSON() : null;
+    }
+    const db = await readLocalDb();
+    const idx = db.users.findIndex((u) => u.id === id);
+    if (idx === -1) return null;
+    if (update.email && db.users.some((u, i) => i !== idx && u.email === update.email)) {
+      const err = new Error('Email already exists.');
+      err.status = 409;
+      err.code = 'DUPLICATE_EMAIL';
+      throw err;
+    }
+    db.users[idx] = { ...db.users[idx], ...update, updatedAt: new Date().toISOString() };
+    await writeLocalDb(db);
+    return sanitizeUser(db.users[idx]);
+  },
+
+  async deleteUser(id) {
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const res = await User.deleteOne({ id });
+      return res.deletedCount > 0;
+    }
+    const db = await readLocalDb();
+    const before = db.users.length;
+    db.users = db.users.filter((u) => u.id !== id);
+    await writeLocalDb(db);
+    return db.users.length < before;
   }
 };

@@ -1,12 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard,
+  LogOut,
   Moon,
   Receipt,
   Settings,
+  ShieldCheck,
   Sun,
   UserCheck,
   Users
@@ -24,7 +28,9 @@ import { api } from '@/lib/api';
 import { daysRemaining, today } from '@/lib/utils';
 
 export default function BillingApp() {
+  const router = useRouter();
   const [db, setDb] = useState({ mem: [], tr: [], ex: [], rates: { 1: 0, 3: 0, 6: 0, 12: 0 } });
+  const [currentUser, setCurrentUser] = useState(null);
   const [storageMode, setStorageMode] = useState('mongodb');
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('home');
@@ -74,13 +80,24 @@ export default function BillingApp() {
         ex: data.ex || [],
         rates: data.rates || { 1: 0, 3: 0, 6: 0, 12: 0 }
       });
+      setCurrentUser(data.user || null);
       setStorageMode(data.mode || 'mongodb');
     } catch (err) {
+      if (err?.status === 401) {
+        router.replace('/login');
+        return;
+      }
       notify(err.message || 'डेटा लोड करताना त्रुटी आली.', 'error');
     } finally {
       setLoading(false);
     }
-  }, [notify]);
+  }, [notify, router]);
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.replace('/login');
+    router.refresh();
+  };
 
   useEffect(() => {
     loadAll();
@@ -216,6 +233,17 @@ export default function BillingApp() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              {currentUser?.role === 'admin' && (
+                <Link
+                  href="/admin/users"
+                  className="flex h-9 items-center gap-1 rounded-xl border border-blue-500/30 bg-blue-500/10 px-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
+                  aria-label="Admin User Management"
+                  title="User Management Dashboard"
+                >
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span className="hidden xs:inline">Users</span>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -232,6 +260,15 @@ export default function BillingApp() {
                 aria-label="Settings and Backup"
               >
                 <Settings className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background/80 text-muted-foreground transition-colors hover:text-red-500 active:scale-95"
+                aria-label="Logout"
+                title="Logout"
+              >
+                <LogOut className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -356,11 +393,13 @@ export default function BillingApp() {
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         db={db}
+        currentUser={currentUser}
         storageMode={storageMode}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onSaveRates={handleSaveRates}
         onRestoreBackup={handleRestoreBackup}
+        onLogout={handleLogout}
       />
     </div>
   );

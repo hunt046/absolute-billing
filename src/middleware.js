@@ -1,0 +1,55 @@
+import { NextResponse } from 'next/server';
+import { AUTH_COOKIE, verifyToken } from '@/lib/auth-edge';
+
+const PUBLIC_PATHS = ['/login', '/api/auth/login', '/api/auth/logout', '/api/auth/me', '/api/health'];
+
+export async function middleware(req) {
+  const { pathname } = req.nextUrl;
+
+  if (
+    pathname.startsWith('/_next') ||
+    pathname === '/logo.jpg' ||
+    pathname === '/favicon.ico'
+  ) {
+    return NextResponse.next();
+  }
+
+  const token = req.cookies.get(AUTH_COOKIE)?.value;
+  const session = await verifyToken(token);
+
+  if (pathname === '/login') {
+    if (session?.sub) {
+      return NextResponse.redirect(new URL('/', req.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (PUBLIC_PATHS.includes(pathname)) {
+    return NextResponse.next();
+  }
+
+  if (pathname.startsWith('/api/')) {
+    if (!session?.sub) {
+      return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Authentication required.' }, { status: 401 });
+    }
+    if (pathname.startsWith('/api/users') && session.role !== 'admin') {
+      return NextResponse.json({ error: 'FORBIDDEN', message: 'Admin access required.' }, { status: 403 });
+    }
+    return NextResponse.next();
+  }
+
+  if (!session?.sub) {
+    const loginUrl = new URL('/login', req.url);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (pathname.startsWith('/admin') && session.role !== 'admin') {
+    return NextResponse.redirect(new URL('/', req.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|logo.jpg).*)']
+};

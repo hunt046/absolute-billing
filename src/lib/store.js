@@ -146,13 +146,27 @@ export const store = {
       a: Number(payment.a),
       mode: String(payment.mode || 'Cash')
     };
+    const assertNotOverpaid = (memberDoc) => {
+      const paid = (memberDoc.pays || []).reduce((s, p) => s + Number(p.a || 0), 0);
+      const due = Math.max(0, Number(memberDoc.fee || 0) - paid);
+      if (entry.a > due + 0.001) {
+        const err = new Error('Payment amount exceeds remaining due.');
+        err.status = 400;
+        err.code = 'OVERPAYMENT';
+        throw err;
+      }
+    };
     if (mode === 'mongodb') {
+      const existing = await Member.findOne({ id }).lean();
+      if (!existing) return null;
+      assertNotOverpaid(existing);
       const updated = await Member.findOneAndUpdate({ id }, { $push: { pays: entry } }, { new: true });
       return updated ? updated.toJSON() : null;
     }
     const db = await readLocalDb();
     const member = db.mem.find((m) => m.id === id);
     if (!member) return null;
+    assertNotOverpaid(member);
     member.pays = Array.isArray(member.pays) ? member.pays : [];
     member.pays.push(entry);
     await writeLocalDb(db);

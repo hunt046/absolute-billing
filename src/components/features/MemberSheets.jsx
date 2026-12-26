@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
-import { calcEndDate, formatDate, formatMoney, getDue, PACKAGE_DURATIONS, today } from '@/lib/utils';
+import { calcEndDate, formatDate, formatMoney, getDue, PACKAGE_DURATIONS, today, toIsoDate } from '@/lib/utils';
 
 export function MemberFormSheet({ open, mode, initialMember, trainers, rates, onClose, onSubmit }) {
   const [form, setForm] = useState({
@@ -26,12 +26,13 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
     if (!open) return;
     setError('');
     if (mode === 'edit' && initialMember) {
+      const validTr = trainers.some((t) => t.id === initialMember.tr) ? initialMember.tr : '';
       setForm({
         name: initialMember.name || '',
         mob: initialMember.mob || '',
         type: initialMember.type || 'Gym',
         months: Number(initialMember.months || 1),
-        tr: initialMember.tr || '',
+        tr: validTr,
         start: initialMember.start || today(),
         fee: String(initialMember.fee ?? ''),
         now: '',
@@ -39,18 +40,19 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         sessionsTotal: initialMember.sessionsTotal ? String(initialMember.sessionsTotal) : ''
       });
     } else if (mode === 'renew' && initialMember) {
-      const nextDay = new Date(`${initialMember.end}T00:00:00`);
+      const nextDay = new Date(`${initialMember.end}T12:00:00`);
       nextDay.setDate(nextDay.getDate() + 1);
-      const nextIso = nextDay.toISOString().slice(0, 10);
+      const nextIso = toIsoDate(nextDay);
       const start = nextIso > today() ? nextIso : today();
       const months = Number(initialMember.months || 1);
       const preset = rates?.[months] > 0 ? String(rates[months]) : String(initialMember.fee ?? '');
+      const validTr = trainers.some((t) => t.id === initialMember.tr) ? initialMember.tr : '';
       setForm({
         name: initialMember.name || '',
         mob: initialMember.mob || '',
         type: initialMember.type || 'Gym',
         months,
-        tr: initialMember.tr || '',
+        tr: validTr,
         start,
         fee: preset,
         now: '',

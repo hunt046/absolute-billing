@@ -26,7 +26,7 @@ export async function POST(req) {
     const password = String(body?.password || '');
     const role = body?.role === 'admin' ? 'admin' : 'staff';
 
-    if (!name || !email || password.length < 6) {
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
       return NextResponse.json(
         { error: 'VALIDATION_ERROR', message: 'नाव, वैध Email आणि किमान 6 अक्षरांचा Password आवश्यक आहे.' },
         { status: 400 }

@@ -16,6 +16,14 @@ export async function POST(req) {
         { status: 400 }
       );
     }
+    const fee = Number(body.fee ?? 0);
+    const paidSum = Array.isArray(body.pays) ? body.pays.reduce((s, p) => s + Number(p.a || 0), 0) : 0;
+    if (!Number.isFinite(fee) || fee < 0 || paidSum > fee + 0.001) {
+      return NextResponse.json(
+        { error: 'VALIDATION_ERROR', message: 'Fee must be non-negative and initial payment cannot exceed fee.' },
+        { status: 400 }
+      );
+    }
     const created = await store.createMember(body);
     return NextResponse.json(created, { status: 201 });
   } catch (err) {

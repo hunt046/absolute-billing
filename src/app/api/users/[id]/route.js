@@ -23,8 +23,8 @@ export async function PUT(req, { params }) {
 
     if (body?.email !== undefined) {
       const em = String(body.email).trim().toLowerCase();
-      if (!em) {
-        return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'Email आवश्यक आहे.' }, { status: 400 });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+        return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'वैध Email आवश्यक आहे.' }, { status: 400 });
       }
       const envEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
       if (em === envEmail) {
@@ -46,6 +46,13 @@ export async function PUT(req, { params }) {
         );
       }
       patch.passwordHash = await hashPassword(pass);
+    }
+
+    if (auth.user?.id === params.id && (patch.active === false || patch.role === 'staff')) {
+      return NextResponse.json(
+        { error: 'SELF_LOCKOUT', message: 'सध्या लॉगिन असलेले स्वतःचे Admin खाते बंद किंवा Staff करता येत नाही.' },
+        { status: 400 }
+      );
     }
 
     const updated = await store.updateUser(params.id, patch);

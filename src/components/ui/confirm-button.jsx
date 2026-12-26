@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 export function ConfirmDeleteButton({
   onConfirm,
   label = 'Delete',
-  confirmLabel = 'नक्की?',
+  confirmLabel = 'Confirm?',
   size = 'sm',
   className
 }) {

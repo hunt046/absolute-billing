@@ -25,7 +25,7 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem('afc_theme')
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="mr" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

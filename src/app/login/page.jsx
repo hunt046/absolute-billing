@@ -43,14 +43,14 @@ export default function LoginPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.message || 'Login अयशस्वी. माहिती तपासा.');
+        setError(data.message || 'Login failed. Please check your credentials.');
         setShakeKey((k) => k + 1);
         return;
       }
       router.replace('/');
       router.refresh();
     } catch {
-      setError('सर्व्हरशी संपर्क होऊ शकला नाही.');
+      setError('Unable to reach server. Please try again.');
       setShakeKey((k) => k + 1);
     } finally {
       setLoading(false);
@@ -205,7 +205,7 @@ export default function LoginPage() {
         </motion.div>
 
         <p className="text-center text-[11px] text-muted-foreground">
-          नवीन Staff लॉगिनसाठी Club Admin च्या User Management मधून खाते तयार करा.
+          Contact the Club Admin to create or reset staff login accounts.
         </p>
       </motion.div>
     </div>

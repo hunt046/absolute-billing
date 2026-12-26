@@ -149,6 +149,15 @@ export function DashboardView({
             <div className="mt-1 truncate font-display text-2xl font-bold tabular-nums text-foreground">
               <NumberTicker value={ptIncome} />
             </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] font-semibold text-muted-foreground">
+              <span>
+                Gym: <b className="font-mono text-emerald-600 dark:text-emerald-400">{formatMoney(ptSplit.gym)}</b>
+              </span>
+              <span>·</span>
+              <span>
+                PT: <b className="font-mono text-primary">{formatMoney(ptSplit.trainer)}</b>
+              </span>
+            </div>
           </CardContent>
         </Card>
 

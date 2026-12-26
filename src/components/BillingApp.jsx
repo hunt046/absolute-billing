@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Dumbbell,
   LayoutDashboard,
   Moon,
   Receipt,
@@ -24,13 +23,13 @@ import { SettingsSheet } from '@/components/features/SettingsSheet';
 import { api } from '@/lib/api';
 import { daysRemaining, today } from '@/lib/utils';
 
-export default function App() {
+export default function BillingApp() {
   const [db, setDb] = useState({ mem: [], tr: [], ex: [], rates: { 1: 0, 3: 0, 6: 0, 12: 0 } });
   const [storageMode, setStorageMode] = useState('mongodb');
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('home');
   const [month, setMonth] = useState(() => today().slice(0, 7));
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState('light');
   const [themeReady, setThemeReady] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -40,7 +39,13 @@ export default function App() {
 
   useEffect(() => {
     const saved = localStorage.getItem('afc_theme');
-    if (saved === 'light' || saved === 'dark') setTheme(saved);
+    if (saved === 'light' || saved === 'dark') {
+      setTheme(saved);
+    } else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+      setTheme('dark');
+    } else {
+      setTheme('light');
+    }
     setThemeReady(true);
   }, []);
 
@@ -185,42 +190,45 @@ export default function App() {
       <BackgroundBeams />
 
       {/* Mobile-App Frame Container */}
-      <div className="relative z-10 mx-auto flex min-h-dvh max-w-md flex-col sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:overflow-hidden sm:rounded-[34px] sm:border sm:border-border/80 sm:bg-background/70 sm:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.6)] sm:backdrop-blur-2xl">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:overflow-hidden sm:rounded-[34px] sm:border sm:border-border/90 sm:bg-background/80 sm:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] sm:backdrop-blur-2xl dark:sm:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
         {/* Sticky Top App Bar */}
-        <header className="safe-top sticky top-0 z-30 border-b border-border/70 bg-background/80 px-4 pb-3 backdrop-blur-xl">
+        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[0_6px_20px_-4px_rgba(250,204,21,0.6)]">
-                <Dumbbell className="h-5 w-5" strokeWidth={2.5} />
-              </div>
-              <div>
-                <h1 className="font-display text-lg font-extrabold uppercase leading-none tracking-wider">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <img
+                src="/logo.jpg"
+                alt="Absolute Fitness Logo"
+                className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-primary/35 shadow-[0_4px_14px_-2px_rgba(37,99,235,0.4)]"
+              />
+              <div className="min-w-0">
+                <h1 className="truncate font-display text-lg font-extrabold uppercase leading-none tracking-wider">
                   ABSOLUTE FITNESS
                 </h1>
                 <div className="mt-1 flex items-center gap-1.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                  <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                     Club Billing
                   </span>
-                  <Badge variant={storageMode === 'mongodb' ? 'success' : 'gold'} className="px-1.5 py-0 text-[9px]">
+                  <Badge variant={storageMode === 'mongodb' ? 'success' : 'brand'} className="px-1.5 py-0 text-[9px]">
                     {storageMode === 'mongodb' ? 'MongoDB' : storageMode === 'local-file' ? 'Local API' : 'Offline'}
                   </Badge>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
-                aria-label="Toggle theme"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background/80 text-muted-foreground transition-colors hover:text-primary active:scale-95"
+                aria-label="Toggle day/night theme"
+                title={theme === 'dark' ? 'Switch to Day Blue theme' : 'Switch to Night Black theme'}
               >
-                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {theme === 'dark' ? <Sun className="h-4 w-4 text-blue-400" /> : <Moon className="h-4 w-4 text-blue-600" />}
               </button>
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border/80 bg-card/70 text-muted-foreground hover:text-foreground"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background/80 text-muted-foreground transition-colors hover:text-primary active:scale-95"
                 aria-label="Settings and Backup"
               >
                 <Settings className="h-4 w-4" />
@@ -237,10 +245,10 @@ export default function App() {
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
-              className={`fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-full border px-4 py-1.5 text-xs font-semibold shadow-lg backdrop-blur-xl ${
+              className={`fixed inset-x-4 top-16 z-50 mx-auto w-fit max-w-[calc(100vw-2rem)] rounded-full border px-4 py-1.5 text-center text-xs font-semibold shadow-lg backdrop-blur-xl ${
                 toast.tone === 'error'
-                  ? 'border-red-500/40 bg-red-950/90 text-red-200'
-                  : 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200'
+                  ? 'border-red-500/40 bg-red-600 text-white'
+                  : 'border-blue-500/35 bg-primary text-primary-foreground'
               }`}
             >
               {toast.text}
@@ -249,16 +257,17 @@ export default function App() {
         </AnimatePresence>
 
         {/* Main Scroll Area */}
-        <main className="flex-1 px-4 pb-28 pt-4">
+        <main className="flex-1 px-3.5 pb-28 pt-4 sm:px-4">
           {loading ? (
             <div className="space-y-3">
-              <div className="h-36 animate-pulse rounded-2xl bg-card/70" />
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="h-20 animate-pulse rounded-2xl bg-card/70" />
-                <div className="h-20 animate-pulse rounded-2xl bg-card/70" />
-                <div className="h-20 animate-pulse rounded-2xl bg-card/70" />
+              <div className="h-36 animate-pulse rounded-2xl bg-card/80" />
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="h-20 animate-pulse rounded-2xl bg-card/80" />
+                <div className="h-20 animate-pulse rounded-2xl bg-card/80" />
+                <div className="h-20 animate-pulse rounded-2xl bg-card/80" />
+                <div className="h-20 animate-pulse rounded-2xl bg-card/80" />
               </div>
-              <div className="h-32 animate-pulse rounded-2xl bg-card/70" />
+              <div className="h-32 animate-pulse rounded-2xl bg-card/80" />
             </div>
           ) : (
             <AnimatePresence mode="wait">

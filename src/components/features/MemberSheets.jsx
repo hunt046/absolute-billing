@@ -147,7 +147,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <div>
             <Label>मोबाईल</Label>
             <Input
@@ -166,7 +166,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <div>
             <Label>कालावधी</Label>
             <Select value={form.months} onChange={(e) => handleMonthsChange(e.target.value)}>
@@ -189,7 +189,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         </div>
 
         {form.type === 'PT' && (
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/5 p-3">
+          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-blue-500/25 bg-blue-500/[0.06] p-3 [&>*]:min-w-0">
             <div>
               <Label>ट्रेनर निवडा</Label>
               <Select value={form.tr} onChange={(e) => setForm({ ...form, tr: e.target.value })}>
@@ -214,7 +214,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <div>
             <Label>एकूण फी ₹ *</Label>
             <Input
@@ -254,11 +254,11 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           </div>
         )}
 
-        <div className="flex gap-2 pt-2">
-          <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+        <div className="grid grid-cols-2 gap-2.5 pt-2">
+          <Button type="button" variant="outline" className="w-full" onClick={onClose}>
             रद्द
           </Button>
-          <Button type="submit" className="flex-1" disabled={saving}>
+          <Button type="submit" className="w-full" disabled={saving}>
             {saving ? 'सेव्ह होत आहे...' : 'सेव्ह करा'}
           </Button>
         </div>
@@ -314,8 +314,8 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
           </div>
         )}
 
-        <div className="flex gap-2">
-          <Button type="button" size="sm" variant="secondary" onClick={() => setAmount(String(due))}>
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" size="sm" variant="secondary" className="w-full" onClick={() => setAmount(String(due))}>
             पूर्ण {formatMoney(due)}
           </Button>
           {due >= 2 && (
@@ -323,6 +323,7 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
               type="button"
               size="sm"
               variant="outline"
+              className="w-full"
               onClick={() => setAmount(String(Math.round(due / 2)))}
             >
               अर्धे {formatMoney(Math.round(due / 2))}
@@ -343,7 +344,7 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <div>
             <Label>तारीख</Label>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
@@ -359,11 +360,11 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
           </div>
         </div>
 
-        <div className="flex gap-2 pt-1">
-          <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+        <div className="grid grid-cols-2 gap-2.5 pt-1">
+          <Button type="button" variant="outline" className="w-full" onClick={onClose}>
             रद्द
           </Button>
-          <Button type="submit" className="flex-1" disabled={saving}>
+          <Button type="submit" className="w-full" disabled={saving}>
             {saving ? 'जमा होत आहे...' : 'जमा करा'}
           </Button>
         </div>

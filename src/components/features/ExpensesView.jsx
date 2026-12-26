@@ -70,14 +70,16 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="font-display text-xl font-bold uppercase tracking-wide">जिम खर्च (Expenses)</h2>
+        <div className="min-w-0">
+          <h2 className="truncate font-display text-xl font-bold uppercase tracking-wide">
+            जिम खर्च (Expenses)
+          </h2>
           <p className="text-xs text-muted-foreground">
             एकूण खर्च: <b className="font-mono text-foreground">{formatMoney(total)}</b>
           </p>
         </div>
-        <Button onClick={() => setOpenAdd(true)}>
-          <Plus className="h-4 w-4" />
+        <Button className="shrink-0" onClick={() => setOpenAdd(true)}>
+          <Plus className="h-4 w-4 shrink-0" />
           खर्च जोडा
         </Button>
       </div>
@@ -86,7 +88,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
         type="month"
         value={month}
         onChange={(e) => e.target.value && onMonthChange(e.target.value)}
-        className="h-10 rounded-xl bg-card/80 font-mono text-xs"
+        className="h-10 rounded-xl bg-card font-mono text-xs"
       />
 
       {/* Category breakdown */}
@@ -105,7 +107,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
                   <div
-                    className="h-full rounded-full bg-amber-400 transition-all duration-500"
+                    className="h-full rounded-full bg-primary transition-all duration-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -128,15 +130,17 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
           {monthRows.map((e) => (
             <Card key={e.id}>
               <CardContent className="flex items-center justify-between gap-3 p-3.5">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline">{e.cat}</Badge>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="brand">{e.cat}</Badge>
                     <span className="font-mono text-xs text-muted-foreground">{formatDate(e.d)}</span>
                   </div>
                   {e.note && <p className="mt-1 truncate text-xs text-muted-foreground">{e.note}</p>}
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-orange-500">{formatMoney(e.a)}</span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="font-mono text-sm font-bold text-orange-600 dark:text-orange-400">
+                    {formatMoney(e.a)}
+                  </span>
                   <ConfirmDeleteButton label="" onConfirm={() => onDeleteExpense(e.id)} />
                 </div>
               </CardContent>
@@ -165,7 +169,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
               placeholder="उदा. आकाश पगार / महावितरण"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
             <div>
               <Label>रक्कम ₹ *</Label>
               <Input
@@ -195,11 +199,11 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
               <option value="Bank">Bank</option>
             </Select>
           </div>
-          <div className="flex gap-2 pt-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => setOpenAdd(false)}>
+          <div className="grid grid-cols-2 gap-2.5 pt-2">
+            <Button type="button" variant="outline" className="w-full" onClick={() => setOpenAdd(false)}>
               रद्द
             </Button>
-            <Button type="submit" className="flex-1" disabled={saving}>
+            <Button type="submit" className="w-full" disabled={saving}>
               {saving ? 'सेव्ह होत आहे...' : 'खर्च सेव्ह करा'}
             </Button>
           </div>

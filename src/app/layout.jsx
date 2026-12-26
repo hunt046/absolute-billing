@@ -21,7 +21,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata = {
   title: 'Absolute Fitness Club · Billing',
-  description: 'Mobile-first Next.js & MongoDB gym billing app for Absolute Fitness Club.'
+  description: 'Mobile-first Next.js & MongoDB gym billing app for Absolute Fitness Club.',
+  icons: {
+    icon: '/logo.jpg',
+    apple: '/logo.jpg'
+  }
 };
 
 export const viewport = {
@@ -30,17 +34,20 @@ export const viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#090B10'
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F5F9FF' },
+    { media: '(prefers-color-scheme: dark)', color: '#05070B' }
+  ]
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="mr"
-      className={`dark ${barlow.variable} ${mukta.variable} ${jetbrainsMono.variable}`}
+      className={`${barlow.variable} ${mukta.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="bg-background font-sans text-foreground antialiased selection:bg-amber-400/30 selection:text-amber-200">
+      <body className="bg-background font-sans text-foreground antialiased selection:bg-blue-500/25 selection:text-blue-700 dark:selection:text-blue-200">
         {children}
       </body>
     </html>

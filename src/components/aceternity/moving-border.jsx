@@ -15,7 +15,7 @@ export function MovingBorderButton({
       type={type}
       onClick={onClick}
       className={cn(
-        'group relative inline-flex overflow-hidden rounded-2xl p-[1.5px] active:scale-[0.97] transition-transform',
+        'group relative inline-flex shrink-0 overflow-hidden rounded-xl p-[1.5px] whitespace-nowrap active:scale-[0.97] transition-transform',
         containerClassName
       )}
     >
@@ -23,11 +23,11 @@ export function MovingBorderButton({
         aria-hidden="true"
         animate={{ rotate: 360 }}
         transition={{ duration: 4.5, repeat: Infinity, ease: 'linear' }}
-        className="absolute inset-[-120%] bg-[conic-gradient(from_90deg_at_50%_50%,#FACC15_0%,#111827_35%,#F59E0B_50%,#111827_80%,#FACC15_100%)]"
+        className="absolute inset-[-120%] bg-[conic-gradient(from_90deg_at_50%_50%,#60A5FA_0%,#1E3A8A_35%,#38BDF8_50%,#1E3A8A_80%,#60A5FA_100%)]"
       />
       <span
         className={cn(
-          'relative inline-flex h-full w-full items-center justify-center gap-2 rounded-[14.5px] bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-inner',
+          'relative inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[10.5px] bg-primary px-3.5 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm',
           className
         )}
       >

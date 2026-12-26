@@ -54,13 +54,15 @@ export function MembersView({
   return (
     <div className="space-y-3.5">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="font-display text-xl font-bold uppercase tracking-wide">Members & PT</h2>
+        <div className="min-w-0">
+          <h2 className="truncate font-display text-xl font-bold uppercase tracking-wide">
+            Members & PT
+          </h2>
           <p className="text-xs text-muted-foreground">एकूण {members.length} नोंदी</p>
         </div>
         <MovingBorderButton onClick={onNewMember}>
-          <Plus className="h-4 w-4" />
-          नवीन Member
+          <Plus className="h-4 w-4 shrink-0" />
+          <span>नवीन Member</span>
         </MovingBorderButton>
       </div>
 

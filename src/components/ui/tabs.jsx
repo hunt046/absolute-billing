@@ -7,7 +7,7 @@ export function PillTabs({ items, value, onChange, layoutId = 'pill-tab', classN
   return (
     <div
       className={cn(
-        'inline-flex w-full items-center gap-1 rounded-2xl border border-border/80 bg-secondary/70 p-1 backdrop-blur-sm',
+        'grid w-full grid-cols-4 gap-1 rounded-2xl border border-border/80 bg-secondary/70 p-1 backdrop-blur-sm',
         className
       )}
     >
@@ -19,7 +19,7 @@ export function PillTabs({ items, value, onChange, layoutId = 'pill-tab', classN
             type="button"
             onClick={() => onChange(item.value)}
             className={cn(
-              'relative flex-1 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors',
+              'relative min-w-0 rounded-xl px-1.5 py-2 text-[11px] font-semibold transition-colors active:scale-95',
               active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -30,14 +30,13 @@ export function PillTabs({ items, value, onChange, layoutId = 'pill-tab', classN
                 className="absolute inset-0 rounded-xl bg-primary shadow-sm"
               />
             )}
-            <span className="relative z-10 flex items-center justify-center gap-1.5">
-              {item.icon}
-              {item.label}
+            <span className="relative z-10 flex items-center justify-center gap-1 truncate">
+              <span className="truncate">{item.label}</span>
               {item.count !== undefined && (
                 <span
                   className={cn(
-                    'rounded-full px-1.5 py-0.2 text-[10px]',
-                    active ? 'bg-black/15 text-primary-foreground' : 'bg-background/60 text-muted-foreground'
+                    'shrink-0 rounded-full px-1.5 py-0.2 text-[10px]',
+                    active ? 'bg-white/20 text-white' : 'bg-background/70 text-muted-foreground'
                   )}
                 >
                   {item.count}

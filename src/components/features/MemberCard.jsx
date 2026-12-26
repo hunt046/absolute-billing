@@ -48,9 +48,9 @@ export function MemberCard({
 
   const statusBadge =
     dLeft < 0 ? (
-      <Badge variant="destructive">संपले ({Math.abs(dLeft)}d ago)</Badge>
+      <Badge variant="destructive">संपले ({Math.abs(dLeft)}d)</Badge>
     ) : dLeft <= 7 ? (
-      <Badge variant="warning">{dLeft === 0 ? 'आज शेवटचा दिवस' : `${dLeft} दिवस बाकी`}</Badge>
+      <Badge variant="warning">{dLeft === 0 ? 'आज शेवटचा' : `${dLeft} दिवस बाकी`}</Badge>
     ) : (
       <Badge variant="success">Active</Badge>
     );
@@ -58,36 +58,34 @@ export function MemberCard({
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.22, delay: Math.min(index * 0.03, 0.2) }}
+      transition={{ duration: 0.2, delay: Math.min(index * 0.03, 0.18) }}
     >
-      <Card className="overflow-hidden border-border/80 transition-shadow hover:shadow-md">
+      <Card className="overflow-hidden border-border/90 transition-shadow hover:shadow-md">
         <CardContent className="p-4">
           {/* Header row */}
           <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <h4 className="truncate text-base font-bold tracking-tight text-foreground">
                   {member.name}
                 </h4>
-                <Badge variant={member.type === 'PT' ? 'gold' : 'outline'}>
+                <Badge variant={member.type === 'PT' ? 'brand' : 'outline'}>
                   {member.type === 'PT' ? <UserCheck className="h-3 w-3" /> : <Dumbbell className="h-3 w-3" />}
                   {member.type} · {member.months}M
                 </Badge>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                 {member.mob && (
-                  <a href={`tel:${member.mob}`} className="inline-flex items-center gap-1 hover:text-foreground">
+                  <a href={`tel:${member.mob}`} className="inline-flex items-center gap-1 hover:text-primary">
                     <Phone className="h-3 w-3" />
                     {member.mob}
                   </a>
                 )}
                 {member.type === 'PT' && trainerName && (
-                  <span className="text-amber-500 dark:text-amber-300 font-medium">
-                    Trainer: {trainerName}
-                  </span>
+                  <span className="font-semibold text-primary">Trainer: {trainerName}</span>
                 )}
               </div>
             </div>
@@ -95,11 +93,13 @@ export function MemberCard({
           </div>
 
           {/* Dates & PT Sessions */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-secondary/55 px-3 py-2 text-xs">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-secondary/70 px-3 py-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
-              <Calendar className="h-3.5 w-3.5 text-primary" />
-              {formatDate(member.start)} →{' '}
-              <b className={dLeft < 0 ? 'text-red-500' : 'text-foreground'}>{formatDate(member.end)}</b>
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-primary" />
+              <span>
+                {formatDate(member.start)} →{' '}
+                <b className={dLeft < 0 ? 'text-red-500' : 'text-foreground'}>{formatDate(member.end)}</b>
+              </span>
             </span>
 
             {member.type === 'PT' && Number(member.sessionsTotal) > 0 && (
@@ -111,7 +111,7 @@ export function MemberCard({
                   <button
                     type="button"
                     onClick={() => onIncrementSession(member)}
-                    className="inline-flex items-center gap-0.5 rounded-lg bg-primary/20 px-2 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-300 hover:bg-primary/30"
+                    className="inline-flex items-center gap-0.5 rounded-lg bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary hover:bg-primary/25 active:scale-95"
                   >
                     <Plus className="h-3 w-3" /> 1
                   </button>
@@ -122,19 +122,23 @@ export function MemberCard({
 
           {/* Fee progress */}
           <div className="mt-3">
-            <div className="mb-1.5 flex items-center justify-between text-xs">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 text-xs">
               <span className="text-muted-foreground">
                 फी <b className="font-mono text-foreground">{formatMoney(fee)}</b> · जमा{' '}
-                <b className="font-mono text-emerald-500">{formatMoney(paid)}</b>
+                <b className="font-mono text-emerald-600 dark:text-emerald-400">{formatMoney(paid)}</b>
               </span>
-              <span className={`font-mono font-bold ${due > 0 ? 'text-red-500' : 'text-emerald-500'}`}>
+              <span
+                className={`font-mono font-bold ${
+                  due > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
                 {due > 0 ? `बाकी ${formatMoney(due)}` : 'पूर्ण जमा'}
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  due > 0 ? 'bg-amber-400' : 'bg-emerald-500'
+                  due > 0 ? 'bg-primary' : 'bg-emerald-500'
                 }`}
                 style={{ width: `${pct}%` }}
               />
@@ -153,13 +157,15 @@ export function MemberCard({
                 Payment history ({member.pays.length})
               </button>
               {showHistory && (
-                <div className="mt-1.5 space-y-1 rounded-xl border border-border/60 bg-background/50 p-2">
+                <div className="mt-1.5 space-y-1 rounded-xl border border-border/70 bg-background/60 p-2.5">
                   {member.pays.map((p, idx) => (
                     <div key={p.id || idx} className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">
                         {formatDate(p.d)} · {p.mode}
                       </span>
-                      <span className="font-mono font-semibold text-emerald-500">{formatMoney(p.a)}</span>
+                      <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                        {formatMoney(p.a)}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -167,35 +173,40 @@ export function MemberCard({
             </div>
           )}
 
-          {/* Action bar */}
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">
-            {due > 0 && (
-              <Button size="sm" onClick={() => onPay(member)}>
-                <IndianRupee className="h-3.5 w-3.5" />
-                पैसे जमा
+          {/* Symmetric Mobile-First Action Grid */}
+          <div className="mt-3 space-y-2 border-t border-border/70 pt-3">
+            {(due > 0 || waUrl) && (
+              <div className={`grid gap-2 ${due > 0 && waUrl ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {due > 0 && (
+                  <Button size="sm" className="w-full" onClick={() => onPay(member)}>
+                    <IndianRupee className="h-3.5 w-3.5 shrink-0" />
+                    पैसे जमा
+                  </Button>
+                )}
+                {waUrl && (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-3 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500 hover:text-white active:scale-[0.97] dark:text-emerald-400"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{due > 0 ? 'WhatsApp' : 'WhatsApp बिल'}</span>
+                  </a>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-2">
+              <Button size="sm" variant="secondary" className="w-full" onClick={() => onRenew(member)}>
+                <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+                Renew
               </Button>
-            )}
-            <Button size="sm" variant="secondary" onClick={() => onRenew(member)}>
-              <RefreshCw className="h-3.5 w-3.5" />
-              Renew
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => onEdit(member)}>
-              <Edit3 className="h-3.5 w-3.5" />
-              Edit
-            </Button>
-            {waUrl && (
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-600 transition-colors hover:bg-emerald-500 hover:text-white dark:text-emerald-400"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                WhatsApp
-              </a>
-            )}
-            <div className="ml-auto">
-              <ConfirmDeleteButton onConfirm={() => onDelete(member.id)} label="Delete" />
+              <Button size="sm" variant="outline" className="w-full" onClick={() => onEdit(member)}>
+                <Edit3 className="h-3.5 w-3.5 shrink-0" />
+                Edit
+              </Button>
+              <ConfirmDeleteButton className="w-full" onConfirm={() => onDelete(member.id)} label="Delete" />
             </div>
           </div>
         </CardContent>

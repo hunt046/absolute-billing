@@ -83,7 +83,7 @@ export function SettingsSheet({
     storageMode === 'mongodb' ? (
       <Badge variant="success">MongoDB Cloud Connected</Badge>
     ) : storageMode === 'local-file' ? (
-      <Badge variant="gold">Express Local DB</Badge>
+      <Badge variant="brand">Next.js Local DB</Badge>
     ) : (
       <Badge variant="warning">Browser Local Mode</Badge>
     );
@@ -92,28 +92,28 @@ export function SettingsSheet({
     <Sheet open={open} onClose={onClose} title="Settings & Backup">
       <div className="space-y-5">
         {/* Status & Theme */}
-        <div className="flex items-center justify-between rounded-2xl border border-border bg-secondary/40 p-3.5">
-          <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-secondary/50 p-3.5">
+          <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Database className="h-3.5 w-3.5" />
+              <Database className="h-3.5 w-3.5 shrink-0" />
               Storage Status
             </div>
             {modeBadge}
           </div>
-          <Button variant="outline" size="sm" onClick={onToggleTheme}>
+          <Button variant="outline" size="sm" className="shrink-0" onClick={onToggleTheme}>
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            {theme === 'dark' ? 'Light' : 'Dark'}
+            {theme === 'dark' ? 'Day Blue' : 'Night Black'}
           </Button>
         </div>
 
         {storageMode === 'browser-local' && (
-          <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-600 dark:text-amber-300">
+          <p className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-700 dark:text-blue-300">
             Vercel वर <b>MONGODB_URI</b> सेट केल्यानंतर सर्व डेटा थेट MongoDB Cloud मध्ये सिंक होईल. सध्या डेटा या ब्राउझरमध्ये जतन होत आहे.
           </p>
         )}
 
         {statusMsg && (
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-500">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             {statusMsg}
           </div>
         )}
@@ -123,7 +123,7 @@ export function SettingsSheet({
           <h3 className="font-display text-base font-bold uppercase tracking-wide">
             Default Package Rates (₹)
           </h3>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 [&>*]:min-w-0">
             {PACKAGE_DURATIONS.map((d) => (
               <div key={d.value}>
                 <Label>{d.label}</Label>
@@ -145,12 +145,12 @@ export function SettingsSheet({
         <div className="space-y-3 rounded-2xl border border-border p-3.5">
           <h3 className="font-display text-base font-bold uppercase tracking-wide">Backup & Restore</h3>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" size="sm" onClick={handleDownloadBackup}>
-              <Download className="h-3.5 w-3.5" />
+            <Button variant="secondary" size="sm" className="w-full" onClick={handleDownloadBackup}>
+              <Download className="h-3.5 w-3.5 shrink-0" />
               JSON Download
             </Button>
-            <Button variant="outline" size="sm" onClick={handleCopyBackup}>
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+            <Button variant="outline" size="sm" className="w-full" onClick={handleCopyBackup}>
+              {copied ? <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" /> : <Copy className="h-3.5 w-3.5 shrink-0" />}
               {copied ? 'कॉपी झाले' : 'Backup कॉपी'}
             </Button>
           </div>

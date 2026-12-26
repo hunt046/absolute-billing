@@ -4,15 +4,16 @@ import { cva } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide transition-colors',
+  'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide transition-colors',
   {
     variants: {
       variant: {
         default: 'border-border bg-secondary text-secondary-foreground',
-        gold: 'border-amber-400/35 bg-amber-400/15 text-amber-600 dark:text-amber-300',
-        success: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-        warning: 'border-orange-500/35 bg-orange-500/15 text-orange-600 dark:text-orange-300',
-        destructive: 'border-red-500/35 bg-red-500/15 text-red-600 dark:text-red-400',
+        brand: 'border-blue-500/30 bg-blue-500/12 text-blue-700 dark:text-blue-300',
+        gold: 'border-blue-500/30 bg-blue-500/12 text-blue-700 dark:text-blue-300',
+        success: 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400',
+        warning: 'border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+        destructive: 'border-red-500/35 bg-red-500/12 text-red-700 dark:text-red-400',
         outline: 'border-border text-muted-foreground'
       }
     },

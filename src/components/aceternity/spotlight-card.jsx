@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = 'rgba(250, 204, 21, 0.14)'
+  spotlightColor = 'rgba(37, 99, 235, 0.16)'
 }) {
   const ref = useRef(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -25,7 +25,7 @@ export function SpotlightCard({
       onMouseEnter={() => setOpacity(1)}
       onMouseLeave={() => setOpacity(0)}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-border/80 bg-card/90 shadow-lg backdrop-blur-xl transition-colors',
+        'relative overflow-hidden rounded-2xl border border-border/90 bg-card/95 shadow-[0_12px_32px_-16px_rgba(29,78,216,0.22)] backdrop-blur-xl transition-colors dark:shadow-[0_16px_40px_-16px_rgba(0,0,0,0.8)]',
         className
       )}
     >

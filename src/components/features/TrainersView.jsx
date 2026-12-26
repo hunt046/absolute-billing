@@ -46,12 +46,14 @@ export function TrainersView({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <h2 className="font-display text-xl font-bold uppercase tracking-wide">Trainers & PT</h2>
+        <div className="min-w-0">
+          <h2 className="truncate font-display text-xl font-bold uppercase tracking-wide">
+            Trainers & PT
+          </h2>
           <p className="text-xs text-muted-foreground">एकूण {trainers.length} ट्रेनर्स</p>
         </div>
-        <Button onClick={() => setOpenAdd(true)}>
-          <Plus className="h-4 w-4" />
+        <Button className="shrink-0" onClick={() => setOpenAdd(true)}>
+          <Plus className="h-4 w-4 shrink-0" />
           ट्रेनर जोडा
         </Button>
       </div>
@@ -73,19 +75,19 @@ export function TrainersView({
 
             return (
               <div key={t.id} className="space-y-2.5">
-                <Card className="border-amber-400/20">
+                <Card className="border-blue-500/25">
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <CardTitle className="flex items-center gap-2 text-lg">
-                          {t.name}
-                          <Badge variant="gold">
+                      <div className="min-w-0">
+                        <CardTitle className="flex flex-wrap items-center gap-2 text-lg">
+                          <span className="truncate">{t.name}</span>
+                          <Badge variant="brand">
                             <Users className="h-3 w-3" /> {ptMembers.length} PT
                           </Badge>
                         </CardTitle>
                         <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                           {t.mob && (
-                            <a href={`tel:${t.mob}`} className="inline-flex items-center gap-1 hover:text-foreground">
+                            <a href={`tel:${t.mob}`} className="inline-flex items-center gap-1 hover:text-primary">
                               <Phone className="h-3 w-3" />
                               {t.mob}
                             </a>
@@ -95,23 +97,27 @@ export function TrainersView({
                           </span>
                         </div>
                       </div>
-                      <ConfirmDeleteButton onConfirm={() => onDeleteTrainer(t.id)} />
+                      <ConfirmDeleteButton className="shrink-0" onConfirm={() => onDeleteTrainer(t.id)} />
                     </div>
                   </CardHeader>
                   <CardContent className="grid grid-cols-2 gap-2 pt-1">
                     <div className="rounded-xl bg-emerald-500/10 px-3 py-2">
                       <span className="text-[11px] text-muted-foreground">PT जमा</span>
-                      <p className="font-mono text-sm font-bold text-emerald-500">{formatMoney(ptPaid)}</p>
+                      <p className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatMoney(ptPaid)}
+                      </p>
                     </div>
                     <div className="rounded-xl bg-red-500/10 px-3 py-2">
                       <span className="text-[11px] text-muted-foreground">PT बाकी</span>
-                      <p className="font-mono text-sm font-bold text-red-500">{formatMoney(ptDue)}</p>
+                      <p className="font-mono text-sm font-bold text-red-600 dark:text-red-400">
+                        {formatMoney(ptDue)}
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
 
                 {ptMembers.length > 0 && (
-                  <div className="space-y-2 pl-2 border-l-2 border-amber-400/30">
+                  <div className="space-y-2 border-l-2 border-primary/35 pl-2.5">
                     {ptMembers.map((m, idx) => (
                       <MemberCard
                         key={m.id}
@@ -163,11 +169,11 @@ export function TrainersView({
               placeholder="12000"
             />
           </div>
-          <div className="flex gap-2 pt-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => setOpenAdd(false)}>
+          <div className="grid grid-cols-2 gap-2.5 pt-2">
+            <Button type="button" variant="outline" className="w-full" onClick={() => setOpenAdd(false)}>
               रद्द
             </Button>
-            <Button type="submit" className="flex-1" disabled={saving}>
+            <Button type="submit" className="w-full" disabled={saving}>
               {saving ? 'जतन होत आहे...' : 'ट्रेनर जोडा'}
             </Button>
           </div>

@@ -46,6 +46,8 @@ export default function BillingApp() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t && ['home', 'mem', 'tr', 'ex'].includes(t)) setTab(t);
     const saved = localStorage.getItem('afc_theme');
     if (saved === 'light' || saved === 'dark') {
       setTheme(saved);
@@ -201,7 +203,10 @@ export default function BillingApp() {
     { id: 'home', label: 'हिशोब', icon: LayoutDashboard, badge: expiringCount },
     { id: 'mem', label: 'Members', icon: Users },
     { id: 'tr', label: 'Trainers', icon: UserCheck },
-    { id: 'ex', label: 'खर्च', icon: Receipt }
+    { id: 'ex', label: 'खर्च', icon: Receipt },
+    ...(currentUser?.role === 'admin'
+      ? [{ id: 'users', label: 'Users', icon: ShieldCheck, href: '/admin/users' }]
+      : [])
   ];
 
   return (

@@ -10,11 +10,13 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  LayoutDashboard,
   LogOut,
   Mail,
   Moon,
   Phone,
   Plus,
+  Receipt,
   Search,
   Shield,
   ShieldCheck,
@@ -24,6 +26,7 @@ import {
   Users
 } from 'lucide-react';
 import { BackgroundBeams } from '@/components/aceternity/background-beams';
+import { FloatingDock } from '@/components/aceternity/floating-dock';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -339,7 +342,7 @@ export default function AdminUsersPage() {
         </AnimatePresence>
 
         {/* Body */}
-        <main className="flex-1 space-y-4 px-3.5 pb-10 pt-4 sm:px-6 sm:pt-6">
+        <main className="flex-1 space-y-4 px-3.5 pb-28 pt-4 sm:px-6 sm:pt-6">
           {/* Header Action Row */}
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -708,6 +711,17 @@ export default function AdminUsersPage() {
           </div>
         </form>
       </Sheet>
+
+      <FloatingDock
+        active="users"
+        items={[
+          { id: 'home', label: 'हिशोब', icon: LayoutDashboard, href: '/?tab=home' },
+          { id: 'mem', label: 'Members', icon: Users, href: '/?tab=mem' },
+          { id: 'tr', label: 'Trainers', icon: UserCheck, href: '/?tab=tr' },
+          { id: 'ex', label: 'खर्च', icon: Receipt, href: '/?tab=ex' },
+          { id: 'users', label: 'Users', icon: ShieldCheck, href: '/admin/users' }
+        ]}
+      />
     </div>
   );
 }

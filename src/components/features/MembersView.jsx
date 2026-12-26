@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Plus, Search, Users } from 'lucide-react';
+import { ChevronDown, Plus, Search, Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { PillTabs } from '@/components/ui/tabs';
 import { Pagination } from '@/components/ui/pagination';
@@ -26,6 +26,7 @@ export function MembersView({
 }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
+  const [paymentFilter, setPaymentFilter] = useState('all');
   const [page, setPage] = useState(1);
 
   const trainerMap = useMemo(
@@ -38,7 +39,8 @@ export function MembersView({
       all: members.length,
       Gym: members.filter((m) => !isPtMember(m)).length,
       PT: members.filter(isPtMember).length,
-      due: members.filter((m) => getDue(m) > 0).length
+      due: members.filter((m) => getDue(m) > 0).length,
+      paid: members.filter((m) => getDue(m) <= 0).length
     }),
     [members]
   );
@@ -52,22 +54,26 @@ export function MembersView({
           `${m.name} ${m.mob} ${m.emergencyContact || ''} ${m.address || ''}`
             .toLowerCase()
             .includes(q);
+        const due = getDue(m);
         const matchesFilter =
           filter === 'all' ||
           (filter === 'due'
-            ? getDue(m) > 0
+            ? due > 0
             : filter === 'PT'
               ? isPtMember(m)
               : !isPtMember(m));
-        return matchesQuery && matchesFilter;
+        const matchesPayment =
+          paymentFilter === 'all' ||
+          (paymentFilter === 'paid' ? due <= 0 : due > 0);
+        return matchesQuery && matchesFilter && matchesPayment;
       })
       .slice()
       .reverse();
-  }, [members, query, filter]);
+  }, [members, query, filter, paymentFilter]);
 
   useEffect(() => {
     setPage(1);
-  }, [query, filter]);
+  }, [query, filter, paymentFilter]);
 
   useEffect(() => {
     const maxPages = Math.max(1, Math.ceil(filtered.length / MEMBERS_PAGE_SIZE));
@@ -95,15 +101,31 @@ export function MembersView({
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_360px] md:items-center">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, mobile, or address..."
-            className="pl-10"
-          />
+      <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+          <div className="relative min-w-[200px] flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, mobile, address..."
+              className="pl-10"
+            />
+          </div>
+
+          <div className="relative w-fit max-w-full shrink-0">
+            <select
+              value={paymentFilter}
+              onChange={(e) => setPaymentFilter(e.target.value)}
+              aria-label="Filter by payment status"
+              className="h-10 cursor-pointer appearance-none rounded-xl border border-input bg-card pl-3 pr-8 text-xs font-semibold text-foreground ring-offset-background transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-11"
+            >
+              <option value="all">All ({counts.all})</option>
+              <option value="paid">Full Paid ({counts.paid})</option>
+              <option value="pending">Pending ({counts.due})</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          </div>
         </div>
 
         <PillTabs

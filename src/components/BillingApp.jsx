@@ -27,6 +27,7 @@ import { ReceiptSheet } from '@/components/features/ReceiptSheet';
 import { SettingsSheet } from '@/components/features/SettingsSheet';
 import { api } from '@/lib/api';
 import { daysRemaining, today, uid } from '@/lib/utils';
+import { useTheme } from '@/lib/use-theme';
 
 export default function BillingApp() {
   const router = useRouter();
@@ -36,8 +37,7 @@ export default function BillingApp() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('home');
   const [month, setMonth] = useState(() => today().slice(0, 7));
-  const [theme, setTheme] = useState('light');
-  const [themeReady, setThemeReady] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const [toast, setToast] = useState(null);
 
   const [memberSheet, setMemberSheet] = useState({ open: false, mode: 'new', member: null });
@@ -48,22 +48,7 @@ export default function BillingApp() {
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
     if (t && ['home', 'mem', 'tr', 'ex'].includes(t)) setTab(t);
-    const saved = localStorage.getItem('afc_theme');
-    if (saved === 'light' || saved === 'dark') {
-      setTheme(saved);
-    } else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-      setTheme('dark');
-    } else {
-      setTheme('light');
-    }
-    setThemeReady(true);
   }, []);
-
-  useEffect(() => {
-    if (!themeReady) return;
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('afc_theme', theme);
-  }, [theme, themeReady]);
 
   const notify = useCallback((text, tone = 'success') => {
     setToast({ text, tone, id: Date.now() });
@@ -256,12 +241,12 @@ export default function BillingApp() {
                   title="User Management Dashboard"
                 >
                   <ShieldCheck className="h-4 w-4 shrink-0" />
-                  <span className="hidden xs:inline">Users</span>
+                  <span className="hidden sm:inline">Users</span>
                 </Link>
               )}
               <button
                 type="button"
-                onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+                onClick={toggleTheme}
                 className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background/80 text-muted-foreground transition-colors hover:text-primary active:scale-95"
                 aria-label="Toggle day/night theme"
                 title={theme === 'dark' ? 'Switch to Day Blue theme' : 'Switch to Night Black theme'}
@@ -422,7 +407,7 @@ export default function BillingApp() {
         currentUser={currentUser}
         storageMode={storageMode}
         theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={toggleTheme}
         onSaveRates={handleSaveRates}
         onRestoreBackup={handleRestoreBackup}
         onLogout={handleLogout}

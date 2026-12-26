@@ -35,6 +35,7 @@ import { Input, Label, Select } from '@/components/ui/input';
 import { PillTabs } from '@/components/ui/tabs';
 import { Sheet } from '@/components/ui/sheet';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
+import { useTheme } from '@/lib/use-theme';
 
 export default function AdminUsersPage() {
   const router = useRouter();
@@ -43,8 +44,7 @@ export default function AdminUsersPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [toast, setToast] = useState(null);
-  const [theme, setTheme] = useState('light');
-  const [themeReady, setThemeReady] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   const [userSheet, setUserSheet] = useState({ open: false, mode: 'create', user: null });
   const [passSheet, setPassSheet] = useState({ open: false, user: null });
@@ -65,22 +65,6 @@ export default function AdminUsersPage() {
   const [confirmPass, setConfirmPass] = useState('');
   const [showNewPass, setShowNewPass] = useState(false);
   const [passError, setPassError] = useState('');
-
-  useEffect(() => {
-    const saved = localStorage.getItem('afc_theme');
-    if (saved === 'light' || saved === 'dark') {
-      setTheme(saved);
-    } else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-      setTheme('dark');
-    }
-    setThemeReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!themeReady) return;
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('afc_theme', theme);
-  }, [theme, themeReady]);
 
   const notify = useCallback((text, tone = 'success') => {
     setToast({ text, tone, id: Date.now() });
@@ -304,7 +288,7 @@ export default function AdminUsersPage() {
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+                onClick={toggleTheme}
                 className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background/80 text-muted-foreground hover:text-primary active:scale-95"
                 aria-label="Toggle theme"
               >

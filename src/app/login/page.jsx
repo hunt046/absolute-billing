@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -19,6 +19,7 @@ import { SpotlightCard } from '@/components/aceternity/spotlight-card';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { Input, Label } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { useTheme } from '@/lib/use-theme';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,24 +29,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [theme, setTheme] = useState('light');
-  const [themeReady, setThemeReady] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('afc_theme');
-    if (saved === 'light' || saved === 'dark') {
-      setTheme(saved);
-    } else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-      setTheme('dark');
-    }
-    setThemeReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!themeReady) return;
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('afc_theme', theme);
-  }, [theme, themeReady]);
+  const { theme, toggleTheme } = useTheme();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -81,7 +65,7 @@ export default function LoginPage() {
       <div className="safe-top fixed right-4 top-4 z-30">
         <button
           type="button"
-          onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onClick={toggleTheme}
           className="flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card/85 text-muted-foreground shadow-sm backdrop-blur-xl transition-colors hover:text-primary active:scale-95"
           aria-label="Toggle theme"
         >

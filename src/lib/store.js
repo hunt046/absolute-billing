@@ -20,6 +20,16 @@ export const sanitizeUser = (doc) => {
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+const normalizePays = (pays) =>
+  Array.isArray(pays)
+    ? pays.map((p) => ({
+        id: p.id || uid(),
+        d: String(p.d),
+        a: Number(p.a) || 0,
+        mode: String(p.mode || 'Cash')
+      }))
+    : [];
+
 async function readLocalDb() {
   try {
     const raw = await fs.readFile(LOCAL_DB_PATH, 'utf8');
@@ -95,7 +105,7 @@ export const store = {
       fee: Number(payload.fee) || 0,
       sessionsTotal: Number(payload.sessionsTotal) || 0,
       sessionsDone: Number(payload.sessionsDone) || 0,
-      pays: Array.isArray(payload.pays) ? payload.pays : []
+      pays: normalizePays(payload.pays)
     };
     if (mode === 'mongodb') {
       const created = await Member.create(doc);
@@ -112,7 +122,9 @@ export const store = {
     const allowed = ['name', 'mob', 'type', 'months', 'tr', 'start', 'end', 'fee', 'sessionsTotal', 'sessionsDone', 'pays'];
     const update = {};
     for (const k of allowed) {
-      if (patch[k] !== undefined) update[k] = patch[k];
+      if (patch[k] !== undefined) {
+        update[k] = k === 'pays' ? normalizePays(patch[k]) : patch[k];
+      }
     }
     if (mode === 'mongodb') {
       const updated = await Member.findOneAndUpdate({ id }, { $set: update }, { new: true });
@@ -255,7 +267,11 @@ export const store = {
 
     if (mode === 'mongodb') {
       await Promise.all([Member.deleteMany({}), Trainer.deleteMany({}), Expense.deleteMany({})]);
-      if (mem.length) await Member.insertMany(mem.map((m) => ({ ...m, id: m.id || uid() })));
+      if (mem.length) {
+        await Member.insertMany(
+          mem.map((m) => ({ ...m, id: m.id || uid(), pays: normalizePays(m.pays) }))
+        );
+      }
       if (tr.length) await Trainer.insertMany(tr.map((t) => ({ ...t, id: t.id || uid() })));
       if (ex.length) await Expense.insertMany(ex.map((e) => ({ ...e, id: e.id || uid() })));
       await Setting.findOneAndUpdate({ key: 'default' }, { $set: { rates } }, { upsert: true });

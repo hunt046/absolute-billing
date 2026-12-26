@@ -2,7 +2,10 @@ import mongoose from 'mongoose';
 
 const PaymentSchema = new mongoose.Schema(
   {
-    id: { type: String, required: true },
+    id: {
+      type: String,
+      default: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+    },
     d: { type: String, required: true },
     a: { type: Number, required: true, min: 0 },
     mode: { type: String, default: 'Cash' }

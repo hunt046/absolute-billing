@@ -26,7 +26,7 @@ import { MemberFormSheet, PaymentFormSheet } from '@/components/features/MemberS
 import { ReceiptSheet } from '@/components/features/ReceiptSheet';
 import { SettingsSheet } from '@/components/features/SettingsSheet';
 import { api } from '@/lib/api';
-import { daysRemaining, today } from '@/lib/utils';
+import { daysRemaining, today, uid } from '@/lib/utils';
 
 export default function BillingApp() {
   const router = useRouter();
@@ -117,7 +117,7 @@ export default function BillingApp() {
       return;
     }
 
-    const initialPays = now > 0 ? [{ d: today(), a: now, mode: payMode }] : [];
+    const initialPays = now > 0 ? [{ id: uid(), d: today(), a: now, mode: payMode }] : [];
     const created = await api.createMember({ ...fields, pays: initialPays }, storageMode);
     setDb((prev) => ({ ...prev, mem: [...prev.mem, created] }));
     notify(memberSheet.mode === 'renew' ? 'Package Renew झाले.' : 'नवीन Member सेव्ह झाला.');

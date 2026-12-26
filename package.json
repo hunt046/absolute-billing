@@ -1,23 +1,29 @@
 {
   "name": "absolute-billing",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "type": "module",
-  "description": "Absolute Fitness Club — Premium Mobile-First MERN Billing & Gym Management App",
+  "description": "Absolute Fitness Club — Mobile-First Next.js + MongoDB Billing App",
   "scripts": {
-    "dev": "concurrently -n API,WEB -c yellow,cyan \"node server/index.js\" \"npm --prefix client run dev\"",
-    "server": "node server/index.js",
-    "client": "npm --prefix client run dev",
-    "build": "npm --prefix client install && npm --prefix client run build",
-    "install:all": "npm install && npm --prefix client install"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.1",
-    "mongoose": "^8.8.1"
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "framer-motion": "^11.11.17",
+    "lucide-react": "^0.460.0",
+    "mongoose": "^8.8.1",
+    "next": "^14.2.18",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.5.4",
+    "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16"
   }
 }

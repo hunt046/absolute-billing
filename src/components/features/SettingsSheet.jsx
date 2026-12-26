@@ -42,7 +42,7 @@ export function SettingsSheet({
   const handleSaveRates = async (e) => {
     e.preventDefault();
     await onSaveRates(rates);
-    setStatusMsg('Package rates सेव्ह झाले.');
+    setStatusMsg('Package rates saved.');
   };
 
   const handleCopyBackup = async () => {
@@ -76,9 +76,9 @@ export function SettingsSheet({
       await onRestoreBackup(parsed);
       setPasteText('');
       setArmedRestore(false);
-      setStatusMsg('Backup यशस्वीरीत्या restore झाले.');
+      setStatusMsg('Backup restored successfully.');
     } catch {
-      setStatusMsg('Backup चुकीचा आहे. वैध JSON फाइल किंवा मजकूर वापरा.');
+      setStatusMsg('Invalid backup file or JSON text.');
     }
   };
 
@@ -143,7 +143,7 @@ export function SettingsSheet({
 
         {storageMode === 'browser-local' && (
           <p className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-700 dark:text-blue-300">
-            Vercel वर <b>MONGODB_URI</b> सेट केल्यानंतर सर्व डेटा थेट MongoDB Cloud मध्ये सिंक होईल. सध्या डेटा या ब्राउझरमध्ये जतन होत आहे.
+            Configure <b>MONGODB_URI</b> in Vercel Environment Variables to sync all data to MongoDB Cloud. Currently running in browser-local mode.
           </p>
         )}
 
@@ -172,7 +172,7 @@ export function SettingsSheet({
             ))}
           </div>
           <Button type="submit" size="sm" className="w-full">
-            Rates सेव्ह करा
+            Save Rates
           </Button>
         </form>
 
@@ -186,15 +186,15 @@ export function SettingsSheet({
             </Button>
             <Button variant="outline" size="sm" className="w-full" onClick={handleCopyBackup}>
               {copied ? <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" /> : <Copy className="h-3.5 w-3.5 shrink-0" />}
-              {copied ? 'कॉपी झाले' : 'Backup कॉपी'}
+              {copied ? 'Copied' : 'Copy Backup'}
             </Button>
           </div>
 
           <div>
-            <Label>JSON फाइलमधून Restore करा</Label>
+            <Label>Restore from JSON File</Label>
             <label className="flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-secondary/40 text-xs font-semibold hover:bg-secondary">
               <Upload className="h-3.5 w-3.5" />
-              JSON फाइल निवडा
+              Choose JSON File
               <input
                 type="file"
                 accept=".json,application/json"
@@ -213,7 +213,7 @@ export function SettingsSheet({
               rows={3}
               value={pasteText}
               onChange={(e) => setPasteText(e.target.value)}
-              placeholder="किंवा कॉपी केलेला backup मजकूर इथे पेस्ट करा..."
+              placeholder="Or paste copied backup JSON text here..."
             />
             <Button
               size="sm"
@@ -228,7 +228,7 @@ export function SettingsSheet({
                 restorePayload(pasteText);
               }}
             >
-              {armedRestore ? 'जुना डेटा बदलेल — नक्की Restore करा' : 'Paste मधून Restore करा'}
+              {armedRestore ? 'Replaces Existing Data — Click to Confirm' : 'Restore from Paste'}
             </Button>
           </div>
         </div>

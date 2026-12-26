@@ -18,7 +18,7 @@ export async function POST(req) {
 
     if (!email || !password) {
       return NextResponse.json(
-        { error: 'VALIDATION_ERROR', message: 'Email आणि Password आवश्यक आहे.' },
+        { error: 'VALIDATION_ERROR', message: 'Email and password are required.' },
         { status: 400 }
       );
     }
@@ -41,14 +41,14 @@ export async function POST(req) {
     const dbUser = await store.findUserByEmail(email);
     if (!dbUser || !(await verifyPassword(password, dbUser.passwordHash))) {
       return NextResponse.json(
-        { error: 'INVALID_CREDENTIALS', message: 'Email किंवा Password चुकीचा आहे.' },
+        { error: 'INVALID_CREDENTIALS', message: 'Invalid email or password.' },
         { status: 401 }
       );
     }
 
     if (dbUser.active === false) {
       return NextResponse.json(
-        { error: 'ACCOUNT_DISABLED', message: 'तुमचे खाते Admin ने तात्पुरते बंद केले आहे.' },
+        { error: 'ACCOUNT_DISABLED', message: 'Your account has been disabled by the Admin.' },
         { status: 403 }
       );
     }

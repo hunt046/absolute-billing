@@ -187,16 +187,16 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
     try {
       const result = await shareReceiptToWhatsApp(member, trainerName);
       if (result.method === 'shared') {
-        onNotify?.('Printed Bill image WhatsApp वर शेअर केले.');
+        onNotify?.('Printed bill image shared to WhatsApp.');
       } else if (result.method === 'downloaded') {
         onNotify?.(
           result.hasWhatsApp
-            ? 'Bill PNG डाउनलोड झाले आणि WhatsApp उघडले — फोटो attach करा.'
-            : 'Bill PNG डाउनलोड झाले.'
+            ? 'Bill PNG downloaded and WhatsApp opened — attach the image in chat.'
+            : 'Bill PNG downloaded.'
         );
       }
     } catch {
-      onNotify?.('Bill तयार करताना त्रुटी आली.', 'error');
+      onNotify?.('Failed to generate bill image.', 'error');
     } finally {
       setBusy(false);
     }
@@ -207,7 +207,7 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
     try {
       const { blob, fileName } = await generateReceiptPng(member, trainerName);
       triggerBlobDownload(blob, fileName);
-      onNotify?.('Printed Bill PNG डाउनलोड झाले.');
+      onNotify?.('Printed bill PNG downloaded.');
     } finally {
       setBusy(false);
     }
@@ -217,9 +217,9 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
     setBusy(true);
     try {
       await downloadReceiptPdf(member, trainerName);
-      onNotify?.('PDF बिल डाउनलोड झाले.');
+      onNotify?.('PDF bill downloaded.');
     } catch {
-      onNotify?.('PDF तयार करताना त्रुटी आली.', 'error');
+      onNotify?.('Failed to generate PDF bill.', 'error');
     } finally {
       setBusy(false);
     }
@@ -283,7 +283,7 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
           </div>
 
           <p className="text-center text-[11px] text-muted-foreground">
-            मोबाईलवर Share मधून थेट WhatsApp वर PNG बिल जाते; Desktop वर PNG डाउनलोड होऊन WhatsApp उघडते.
+            On mobile, Share attaches the PNG bill directly in WhatsApp. On desktop, the PNG downloads and opens WhatsApp chat.
           </p>
         </div>
       </Sheet>

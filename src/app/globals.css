@@ -68,6 +68,13 @@
     overscroll-behavior-y: contain;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
+
+  input[type='date'],
+  input[type='month'] {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 .app-grid-bg {

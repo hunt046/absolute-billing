@@ -9,7 +9,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { Card, CardContent } from '@/components/ui/card';
 import { MemberCard } from './MemberCard';
-import { getDue } from '@/lib/utils';
+import { getDue, isPtMember } from '@/lib/utils';
 
 const MEMBERS_PAGE_SIZE = 8;
 
@@ -36,8 +36,8 @@ export function MembersView({
   const counts = useMemo(
     () => ({
       all: members.length,
-      Gym: members.filter((m) => m.type === 'Gym').length,
-      PT: members.filter((m) => m.type === 'PT').length,
+      Gym: members.filter((m) => !isPtMember(m)).length,
+      PT: members.filter(isPtMember).length,
       due: members.filter((m) => getDue(m) > 0).length
     }),
     [members]
@@ -53,7 +53,12 @@ export function MembersView({
             .toLowerCase()
             .includes(q);
         const matchesFilter =
-          filter === 'all' || (filter === 'due' ? getDue(m) > 0 : m.type === filter);
+          filter === 'all' ||
+          (filter === 'due'
+            ? getDue(m) > 0
+            : filter === 'PT'
+              ? isPtMember(m)
+              : !isPtMember(m));
         return matchesQuery && matchesFilter;
       })
       .slice()

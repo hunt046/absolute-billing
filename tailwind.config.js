@@ -5,9 +5,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-mono)', 'monospace']
+        display: ['"Barlow Condensed"', 'Mukta', 'sans-serif'],
+        sans: ['Mukta', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace']
       },
       colors: {
         border: 'hsl(var(--border))',

@@ -1,23 +1,4 @@
-import { Barlow_Condensed, JetBrains_Mono, Mukta } from 'next/font/google';
 import './globals.css';
-
-const barlow = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-display'
-});
-
-const mukta = Mukta({
-  subsets: ['latin', 'devanagari'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans'
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-mono'
-});
 
 export const metadata = {
   title: 'Absolute Fitness Club · Billing',
@@ -42,11 +23,15 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="mr"
-      className={`${barlow.variable} ${mukta.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="mr" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Mukta:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="bg-background font-sans text-foreground antialiased selection:bg-blue-500/25 selection:text-blue-700 dark:selection:text-blue-200">
         {children}
       </body>

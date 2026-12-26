@@ -4,7 +4,7 @@
   "private": true,
   "description": "Absolute Fitness Club — Mobile-First Next.js + MongoDB Billing App",
   "scripts": {
-    "dev": "next dev",
+    "dev": "rm -rf .next && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

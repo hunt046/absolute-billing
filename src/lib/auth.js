@@ -68,6 +68,13 @@ export function clearAuthCookie(res) {
   });
 }
 
+const userCache = globalThis.__afcUserCache || new Map();
+globalThis.__afcUserCache = userCache;
+
+export function invalidateUserCache(id) {
+  if (id) userCache.delete(id);
+}
+
 export async function getCurrentSession() {
   const cookieStore = cookies();
   const token = cookieStore.get(AUTH_COOKIE)?.value;
@@ -86,8 +93,14 @@ export async function getCurrentSession() {
     };
   }
 
+  const cached = userCache.get(payload.sub);
+  if (cached && cached.exp > Date.now()) {
+    return cached.user && cached.user.active !== false ? cached.user : null;
+  }
+
   try {
     const user = await store.findUserById(payload.sub);
+    userCache.set(payload.sub, { user, exp: Date.now() + 30_000 });
     if (!user || user.active === false) return null;
     return user;
   } catch {

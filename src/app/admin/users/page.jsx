@@ -264,6 +264,7 @@ export default function AdminUsersPage() {
             <div className="flex min-w-0 items-center gap-2.5">
               <Link
                 href="/"
+                prefetch={false}
                 className="flex h-9 items-center gap-1.5 rounded-xl border border-border bg-background/80 px-2.5 text-xs font-semibold text-muted-foreground hover:text-primary active:scale-95"
                 aria-label="Back to Billing"
               >

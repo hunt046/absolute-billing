@@ -110,6 +110,7 @@ export function SettingsSheet({
               {currentUser.role === 'admin' && (
                 <Link
                   href="/admin/users"
+                  prefetch={false}
                   onClick={onClose}
                   className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm active:scale-95"
                 >

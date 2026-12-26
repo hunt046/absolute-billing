@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { hashPassword, requireAdmin } from '@/lib/auth';
+import { hashPassword, invalidateUserCache, requireAdmin } from '@/lib/auth';
 import { store } from '@/lib/store';
 import { jsonError } from '@/lib/api-response';
 
@@ -59,6 +59,7 @@ export async function PUT(req, { params }) {
     if (!updated) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'User सापडला नाही.' }, { status: 404 });
     }
+    invalidateUserCache(params.id);
     return NextResponse.json({ user: updated });
   } catch (err) {
     if (err?.code === 11000 || err?.code === 'DUPLICATE_EMAIL') {
@@ -87,6 +88,7 @@ export async function DELETE(_req, { params }) {
     if (!ok) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'User सापडला नाही.' }, { status: 404 });
     }
+    invalidateUserCache(params.id);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return jsonError(err);

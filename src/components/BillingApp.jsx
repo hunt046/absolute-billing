@@ -236,6 +236,7 @@ export default function BillingApp() {
               {currentUser?.role === 'admin' && (
                 <Link
                   href="/admin/users"
+                  prefetch={false}
                   className="flex h-9 items-center gap-1 rounded-xl border border-blue-500/30 bg-blue-500/10 px-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
                   aria-label="Admin User Management"
                   title="User Management Dashboard"

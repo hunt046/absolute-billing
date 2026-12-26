@@ -40,7 +40,7 @@ export function FloatingDock({ items, active, onSelect }) {
 
           if (item.href) {
             return (
-              <Link key={item.id} href={item.href} className={classes}>
+              <Link key={item.id} href={item.href} prefetch={false} className={classes}>
                 {inner}
               </Link>
             );

@@ -70,8 +70,8 @@ function TrainerItem({
             <ConfirmDeleteButton className="shrink-0" onConfirm={() => onDeleteTrainer(trainer.id)} />
           </div>
         </CardHeader>
-        <CardContent className="space-y-2.5 pt-1">
-          <div className="grid grid-cols-2 gap-2">
+        <CardContent className="space-y-3 pt-1">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="rounded-xl bg-blue-500/10 px-3 py-2">
               <span className="text-[11px] text-muted-foreground">Trainer Share (50%)</span>
               <p className="font-mono text-sm font-bold text-primary">{formatMoney(ptSplit.trainer)}</p>
@@ -108,21 +108,23 @@ function TrainerItem({
       </Card>
 
       {expanded && ptMembers.length > 0 && (
-        <div className="space-y-2.5 border-l-2 border-primary/35 pl-2.5">
-          {pagedPt.map((m, idx) => (
-            <MemberCard
-              key={m.id}
-              member={m}
-              trainerName={trainer.name}
-              onPay={onPay}
-              onRenew={onRenew}
-              onEdit={onEdit}
-              onDelete={onDeleteMember}
-              onReceipt={onReceipt}
-              onIncrementSession={onIncrementSession}
-              index={idx}
-            />
-          ))}
+        <div className="space-y-3 border-l-2 border-primary/35 pl-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {pagedPt.map((m, idx) => (
+              <MemberCard
+                key={m.id}
+                member={m}
+                trainerName={trainer.name}
+                onPay={onPay}
+                onRenew={onRenew}
+                onEdit={onEdit}
+                onDelete={onDeleteMember}
+                onReceipt={onReceipt}
+                onIncrementSession={onIncrementSession}
+                index={idx}
+              />
+            ))}
+          </div>
           <Pagination
             page={rosterPage}
             totalItems={ptMembers.length}
@@ -205,8 +207,8 @@ export function TrainersView({
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+        <div className="space-y-5">
+          <div className="space-y-5">
             {pagedTrainers.map((t) => (
               <TrainerItem
                 key={t.id}

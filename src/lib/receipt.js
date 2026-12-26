@@ -182,9 +182,14 @@ async function renderReceiptCanvas(member, trainerName = '') {
   ctx.fillStyle = '#475569';
   ctx.font = '600 17px system-ui, sans-serif';
   ctx.fillText(member.mob ? `Mob: ${member.mob}` : 'Mob: —', infoX + 24, infoY + 98);
-  if (member.type === 'PT' && trainerName) {
+  if (member.type === 'PT') {
     ctx.fillStyle = '#1D4ED8';
-    ctx.fillText(fitText(ctx, `Trainer: ${trainerName}`, infoW / 2 - 36), infoX + 24, infoY + 126);
+    ctx.font = '700 16px system-ui, sans-serif';
+    ctx.fillText(
+      fitText(ctx, `Allocated Trainer: ${trainerName || 'Not Assigned'}`, infoW / 2 - 36),
+      infoX + 24,
+      infoY + 128
+    );
   }
 
   ctx.fillStyle = '#0F172A';

@@ -68,8 +68,10 @@ function ReceiptDocument({ member, trainerName }) {
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Member Details</p>
             <p className="mt-0.5 text-base font-bold text-slate-900">{member.name}</p>
             <p className="text-xs text-slate-600">{member.mob ? `Mob: ${member.mob}` : 'Mob: —'}</p>
-            {member.type === 'PT' && trainerName && (
-              <p className="mt-0.5 text-xs font-semibold text-blue-700">Trainer: {trainerName}</p>
+            {member.type === 'PT' && (
+              <p className="mt-1 inline-block rounded-md bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">
+                Allocated Trainer: {trainerName || 'Not Assigned'}
+              </p>
             )}
           </div>
           <div>

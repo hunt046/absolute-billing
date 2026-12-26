@@ -18,7 +18,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { MemberCard } from './MemberCard';
-import { daysRemaining, formatMoney, getDue, today } from '@/lib/utils';
+import { daysRemaining, formatMoney, getDue, getPtShare, today } from '@/lib/utils';
 
 export function DashboardView({
   db,
@@ -44,12 +44,15 @@ export function DashboardView({
   const ptIncome = monthPayments
     .filter((p) => p.memberType === 'PT')
     .reduce((s, p) => s + Number(p.a || 0), 0);
+  const ptSplit = getPtShare(ptIncome);
+  const gymRevenue = gymIncome + ptSplit.gym;
   const expenses = monthExpenses.reduce((s, e) => s + Number(e.a || 0), 0);
-  const profit = income - expenses;
+  const profit = gymRevenue - expenses;
   const totalPending = db.mem.reduce((s, m) => s + getDue(m), 0);
   const activeCount = db.mem.filter((m) => m.start <= today() && m.end >= today()).length;
 
   const gymPct = income > 0 ? Math.round((gymIncome / income) * 100) : 50;
+  const ptGymPct = income > 0 ? Math.round((ptSplit.gym / income) * 100) : 25;
 
   const expiringSoon = db.mem.filter((x) => {
     const d = daysRemaining(x.end);
@@ -101,18 +104,22 @@ export function DashboardView({
           </Badge>
         </div>
 
-        {/* Gym vs PT collection split */}
-        <div className="mt-4 space-y-1.5">
-          <div className="flex justify-between text-xs">
+        {/* Gym vs PT 50/50 collection split */}
+        <div className="mt-4 space-y-2">
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs">
             <span className="text-muted-foreground">
-              Gym: <b className="font-mono text-foreground">{formatMoney(gymIncome)}</b>
+              Gym (100%): <b className="font-mono text-foreground">{formatMoney(gymIncome)}</b>
             </span>
             <span className="text-muted-foreground">
-              PT: <b className="font-mono text-primary">{formatMoney(ptIncome)}</b>
+              PT Gym (50%): <b className="font-mono text-emerald-600 dark:text-emerald-400">{formatMoney(ptSplit.gym)}</b>
+            </span>
+            <span className="text-muted-foreground">
+              PT Trainer (50%): <b className="font-mono text-primary">{formatMoney(ptSplit.trainer)}</b>
             </span>
           </div>
           <div className="flex h-2 w-full overflow-hidden rounded-full bg-secondary">
             <div className="h-full bg-primary transition-all duration-500" style={{ width: `${gymPct}%` }} />
+            <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${ptGymPct}%` }} />
             <div className="h-full flex-1 bg-sky-400" />
           </div>
         </div>

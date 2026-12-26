@@ -36,6 +36,15 @@ export const formatDate = (isoStr) => {
   return isoStr.split('-').reverse().join('/');
 };
 
+export const round2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+
+export const getPtShare = (amount) => {
+  const total = round2(amount);
+  const trainer = round2(total * 0.5);
+  const gym = round2(total - trainer);
+  return { gym, trainer };
+};
+
 export const getPaid = (member) =>
   (member?.pays || []).reduce((sum, p) => sum + Number(p.a || 0), 0);
 
@@ -45,15 +54,17 @@ export const getDue = (member) =>
 export const buildWhatsAppText = (member, trainerName) => {
   const paid = getPaid(member);
   const due = getDue(member);
-  return [
+  const lines = [
     '*ABSOLUTE FITNESS CLUB*',
     `नाव: ${member.name}`,
-    `${member.type} Package: ${member.months} महिने${member.type === 'PT' && trainerName ? ` (${trainerName})` : ''}`,
+    `${member.type === 'PT' ? 'Personal Training (PT)' : 'Gym'} Package: ${member.months} महिने`,
+    ...(member.type === 'PT' ? [`Allocated Trainer: ${trainerName || 'Not Assigned'}`] : []),
     `कालावधी: ${formatDate(member.start)} ते ${formatDate(member.end)}`,
     `एकूण फी: ${formatMoney(member.fee)}`,
     `जमा रक्कम: ${formatMoney(paid)}`,
     `बाकी रक्कम: ${formatMoney(due)}`
-  ].join('\n');
+  ];
+  return lines.join('\n');
 };
 
 export const buildWhatsAppUrl = (member, trainerName) => {

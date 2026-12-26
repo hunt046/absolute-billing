@@ -4,7 +4,16 @@ import { useEffect, useState } from 'react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
-import { calcEndDate, formatDate, formatMoney, getDue, PACKAGE_DURATIONS, today, toIsoDate } from '@/lib/utils';
+import {
+  calcEndDate,
+  formatDate,
+  formatMoney,
+  getDue,
+  getPtShare,
+  PACKAGE_DURATIONS,
+  today,
+  toIsoDate
+} from '@/lib/utils';
 
 export function MemberFormSheet({ open, mode, initialMember, trainers, rates, onClose, onSubmit }) {
   const [form, setForm] = useState({
@@ -191,28 +200,48 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         </div>
 
         {form.type === 'PT' && (
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-blue-500/25 bg-blue-500/[0.06] p-3 [&>*]:min-w-0">
-            <div>
-              <Label>ट्रेनर निवडा</Label>
-              <Select value={form.tr} onChange={(e) => setForm({ ...form, tr: e.target.value })}>
-                <option value="">निवडा</option>
-                {trainers.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </Select>
+          <div className="space-y-3 rounded-2xl border border-blue-500/25 bg-blue-500/[0.06] p-3">
+            <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+              <div>
+                <Label>Allocated Trainer {trainers.length > 0 ? '*' : ''}</Label>
+                <Select value={form.tr} onChange={(e) => setForm({ ...form, tr: e.target.value })}>
+                  <option value="">निवडा</option>
+                  {trainers.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <Label>PT Sessions (ऐच्छिक)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  value={form.sessionsTotal}
+                  onChange={(e) => setForm({ ...form, sessionsTotal: e.target.value })}
+                  placeholder="उदा. 24"
+                />
+              </div>
             </div>
-            <div>
-              <Label>PT Sessions (ऐच्छिक)</Label>
-              <Input
-                type="number"
-                min="0"
-                value={form.sessionsTotal}
-                onChange={(e) => setForm({ ...form, sessionsTotal: e.target.value })}
-                placeholder="उदा. 24"
-              />
-            </div>
+
+            {Number(form.fee) > 0 && (
+              <div className="rounded-xl border border-blue-500/20 bg-background/75 px-3 py-2 text-xs">
+                <div className="flex items-center justify-between font-semibold text-primary">
+                  <span>PT 50% / 50% Share</span>
+                  <span className="font-mono">
+                    Gym {formatMoney(getPtShare(form.fee).gym)} · Trainer {formatMoney(getPtShare(form.fee).trainer)}
+                  </span>
+                </div>
+                {mode !== 'edit' && Number(form.now) > 0 && (
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    आज जमा ({formatMoney(form.now)}): Gym{' '}
+                    <b className="font-mono text-foreground">{formatMoney(getPtShare(form.now).gym)}</b> · Trainer{' '}
+                    <b className="font-mono text-primary">{formatMoney(getPtShare(form.now).trainer)}</b>
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
 

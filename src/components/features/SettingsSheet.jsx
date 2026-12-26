@@ -127,7 +127,7 @@ export function SettingsSheet({
         )}
 
         {/* Status & Theme */}
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-secondary/50 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-secondary/50 p-3.5">
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Database className="h-3.5 w-3.5 shrink-0" />
@@ -179,7 +179,7 @@ export function SettingsSheet({
         {/* Backup & Restore */}
         <div className="space-y-3 rounded-2xl border border-border p-3.5">
           <h3 className="font-display text-base font-bold uppercase tracking-wide">Backup & Restore</h3>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button variant="secondary" size="sm" className="w-full" onClick={handleDownloadBackup}>
               <Download className="h-3.5 w-3.5 shrink-0" />
               JSON Download

@@ -93,7 +93,7 @@ export default function LoginPage() {
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
               src="/logo.jpg"
               alt="Absolute Fitness Club Logo"
-              className="relative h-24 w-24 rounded-full object-cover ring-4 ring-primary/35 shadow-[0_12px_36px_-6px_rgba(37,99,235,0.55)]"
+              className="relative h-20 w-20 rounded-full object-cover ring-4 ring-primary/35 shadow-[0_12px_36px_-6px_rgba(37,99,235,0.55)] sm:h-24 sm:w-24"
             />
           </div>
 
@@ -107,7 +107,7 @@ export default function LoginPage() {
               <Sparkles className="h-3 w-3" />
               Club Access Portal
             </Badge>
-            <h1 className="font-display text-4xl font-extrabold uppercase tracking-wider">
+            <h1 className="font-display text-3xl font-extrabold uppercase tracking-wider sm:text-4xl">
               ABSOLUTE FITNESS
             </h1>
             <p className="text-xs font-medium text-muted-foreground">

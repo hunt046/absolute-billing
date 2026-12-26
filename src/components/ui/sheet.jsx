@@ -1,10 +1,17 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 
 export function Sheet({ open, onClose, title, subtitle, children }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -18,10 +25,12 @@ export function Sheet({ open, onClose, title, subtitle, children }) {
     };
   }, [open, onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -39,24 +48,27 @@ export function Sheet({ open, onClose, title, subtitle, children }) {
             <div className="flex justify-center pt-2.5 sm:hidden">
               <div className="h-1.5 w-11 rounded-full bg-muted-foreground/30" />
             </div>
-            <div className="flex items-start justify-between gap-3 border-b border-border/70 px-5 py-3.5">
-              <div>
-                <h2 className="font-display text-xl font-bold uppercase tracking-wide">{title}</h2>
-                {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
+            <div className="flex items-start justify-between gap-3 border-b border-border/70 px-4 py-3.5 sm:px-5">
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate font-display text-lg font-bold uppercase tracking-wide sm:text-xl">{title}</h2>
+                {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground hover:text-foreground"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground hover:text-foreground"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="safe-bottom overflow-y-auto px-5 py-4">{children}</div>
+            <div className="safe-bottom overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-4 sm:px-5">
+              {children}
+            </div>
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

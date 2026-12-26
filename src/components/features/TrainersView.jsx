@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Sheet } from '@/components/ui/sheet';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
 import { MemberCard } from './MemberCard';
-import { formatMoney, getDue, getPaid } from '@/lib/utils';
+import { formatMoney, getDue, getPaid, getPtShare } from '@/lib/utils';
 
 export function TrainersView({
   trainers,
@@ -73,6 +73,7 @@ export function TrainersView({
             const ptMembers = members.filter((m) => m.type === 'PT' && m.tr === t.id);
             const ptPaid = ptMembers.reduce((s, m) => s + getPaid(m), 0);
             const ptDue = ptMembers.reduce((s, m) => s + getDue(m), 0);
+            const ptSplit = getPtShare(ptPaid);
 
             return (
               <div key={t.id} className="space-y-2.5">
@@ -102,9 +103,21 @@ export function TrainersView({
                     </div>
                   </CardHeader>
                   <CardContent className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="rounded-xl bg-blue-500/10 px-3 py-2">
+                      <span className="text-[11px] text-muted-foreground">Trainer Share (50%)</span>
+                      <p className="font-mono text-sm font-bold text-primary">
+                        {formatMoney(ptSplit.trainer)}
+                      </p>
+                    </div>
                     <div className="rounded-xl bg-emerald-500/10 px-3 py-2">
-                      <span className="text-[11px] text-muted-foreground">PT जमा</span>
+                      <span className="text-[11px] text-muted-foreground">Gym Share (50%)</span>
                       <p className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                        {formatMoney(ptSplit.gym)}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-secondary/70 px-3 py-2">
+                      <span className="text-[11px] text-muted-foreground">एकूण PT जमा</span>
+                      <p className="font-mono text-sm font-bold text-foreground">
                         {formatMoney(ptPaid)}
                       </p>
                     </div>

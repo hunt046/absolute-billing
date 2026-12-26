@@ -23,7 +23,8 @@ import {
   formatDate,
   formatMoney,
   getDue,
-  getPaid
+  getPaid,
+  getPtShare
 } from '@/lib/utils';
 
 export function MemberCard({
@@ -44,6 +45,7 @@ export function MemberCard({
   const dLeft = daysRemaining(member.end);
   const fee = Number(member.fee || 0);
   const pct = fee > 0 ? Math.min(100, Math.round((paid / fee) * 100)) : 100;
+  const ptPaidSplit = member.type === 'PT' ? getPtShare(paid > 0 ? paid : fee) : null;
 
   const statusBadge =
     dLeft < 0 ? (
@@ -83,8 +85,10 @@ export function MemberCard({
                     {member.mob}
                   </a>
                 )}
-                {member.type === 'PT' && trainerName && (
-                  <span className="font-semibold text-primary">Trainer: {trainerName}</span>
+                {member.type === 'PT' && (
+                  <span className="font-semibold text-primary">
+                    Trainer: {trainerName || 'Not Assigned'}
+                  </span>
                 )}
               </div>
             </div>
@@ -142,6 +146,13 @@ export function MemberCard({
                 style={{ width: `${pct}%` }}
               />
             </div>
+            {ptPaidSplit && (
+              <p className="mt-1.5 text-[11px] font-medium text-muted-foreground">
+                PT 50/50 ({paid > 0 ? 'जमा' : 'फी'}): Gym{' '}
+                <b className="font-mono text-foreground">{formatMoney(ptPaidSplit.gym)}</b> · Trainer{' '}
+                <b className="font-mono text-primary">{formatMoney(ptPaidSplit.trainer)}</b>
+              </p>
+            )}
           </div>
 
           {/* Payment history toggle */}

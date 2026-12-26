@@ -21,7 +21,16 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { MemberCard } from './MemberCard';
-import { daysRemaining, formatMoney, getDue, getPtShare, today } from '@/lib/utils';
+import {
+  daysRemaining,
+  formatMoney,
+  getDue,
+  getPaid,
+  getPtShare,
+  isPtMember,
+  matchesMonth,
+  today
+} from '@/lib/utils';
 
 const PENDING_PAGE_SIZE = 5;
 const EXPIRING_PAGE_SIZE = 6;
@@ -42,18 +51,24 @@ export function DashboardView({
   const [expiringPage, setExpiringPage] = useState(1);
 
   const monthPayments = db.mem.flatMap((m) =>
-    (m.pays || []).filter((p) => p.d?.startsWith(month)).map((p) => ({ ...p, memberType: m.type }))
+    (m.pays || [])
+      .filter((p) => matchesMonth(p.d, month))
+      .map((p) => ({ ...p, isPt: isPtMember(m) }))
   );
-  const monthExpenses = db.ex.filter((e) => e.d?.startsWith(month));
+  const monthExpenses = db.ex.filter((e) => matchesMonth(e.d, month));
 
   const income = monthPayments.reduce((s, p) => s + Number(p.a || 0), 0);
   const gymIncome = monthPayments
-    .filter((p) => p.memberType === 'Gym')
+    .filter((p) => !p.isPt)
     .reduce((s, p) => s + Number(p.a || 0), 0);
   const ptIncome = monthPayments
-    .filter((p) => p.memberType === 'PT')
+    .filter((p) => p.isPt)
     .reduce((s, p) => s + Number(p.a || 0), 0);
   const ptSplit = getPtShare(ptIncome);
+  const ptMembers = db.mem.filter(isPtMember);
+  const ptPaidAllTime = ptMembers.reduce((s, m) => s + getPaid(m), 0);
+  const ptPending = ptMembers.reduce((s, m) => s + getDue(m), 0);
+  const ptPendingSplit = getPtShare(ptPending);
   const gymRevenue = gymIncome + ptSplit.gym;
   const expenses = monthExpenses.reduce((s, e) => s + Number(e.a || 0), 0);
   const profit = gymRevenue - expenses;
@@ -96,15 +111,15 @@ export function DashboardView({
   return (
     <div className="space-y-4">
       {/* Month Bar & Quick CTA */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Input
           type="month"
           value={month}
           onChange={(e) => e.target.value && onMonthChange(e.target.value)}
           aria-label="Select month"
-          className="h-10 rounded-xl bg-card font-mono text-xs"
+          className="h-10 w-[146px] max-w-full shrink-0 overflow-hidden rounded-xl bg-card px-2.5 font-mono text-xs sm:w-[176px]"
         />
-        <MovingBorderButton onClick={onNewMember}>
+        <MovingBorderButton onClick={onNewMember} className="h-10 px-3 text-xs sm:px-3.5 sm:text-sm">
           <Plus className="h-4 w-4 shrink-0" />
           <span>New Member</span>
         </MovingBorderButton>
@@ -151,6 +166,22 @@ export function DashboardView({
             <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${ptGymPct}%` }} />
             <div className="h-full flex-1 bg-sky-400" />
           </div>
+          {(ptPending > 0 || (ptIncome === 0 && ptPaidAllTime > 0)) && (
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-0.5 text-[11px] text-muted-foreground">
+              {ptPending > 0 && (
+                <span>
+                  PT Pending Due: <b className="font-mono text-amber-600 dark:text-amber-400">{formatMoney(ptPending)}</b>{' '}
+                  (On collection: Gym <b className="font-mono text-foreground">{formatMoney(ptPendingSplit.gym)}</b> ·
+                  Trainer <b className="font-mono text-primary">{formatMoney(ptPendingSplit.trainer)}</b>)
+                </span>
+              )}
+              {ptIncome === 0 && ptPaidAllTime > 0 && (
+                <span>
+                  All-Time PT Paid: <b className="font-mono text-foreground">{formatMoney(ptPaidAllTime)}</b>
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </SpotlightCard>
 
@@ -185,6 +216,14 @@ export function DashboardView({
               <span>
                 PT: <b className="font-mono text-primary">{formatMoney(ptSplit.trainer)}</b>
               </span>
+              {ptPending > 0 && (
+                <>
+                  <span>·</span>
+                  <span>
+                    Due: <b className="font-mono text-amber-600 dark:text-amber-400">{formatMoney(ptPending)}</b>
+                  </span>
+                </>
+              )}
             </div>
           </CardContent>
         </Card>

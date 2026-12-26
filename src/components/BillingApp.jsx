@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  FileSpreadsheet,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -234,16 +235,28 @@ export default function BillingApp() {
 
             <div className="flex shrink-0 items-center gap-1.5">
               {currentUser?.role === 'admin' && (
-                <Link
-                  href="/admin/users"
-                  prefetch={false}
-                  className="flex h-9 items-center gap-1 rounded-xl border border-blue-500/30 bg-blue-500/10 px-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
-                  aria-label="Admin User Management"
-                  title="User Management Dashboard"
-                >
-                  <ShieldCheck className="h-4 w-4 shrink-0" />
-                  <span className="hidden sm:inline">Users</span>
-                </Link>
+                <>
+                  <Link
+                    href="/admin/reports"
+                    prefetch={false}
+                    className="hidden h-9 items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white active:scale-95 dark:text-emerald-400 sm:flex"
+                    aria-label="Excel Reports"
+                    title="Excel Reports (Daily, Monthly, Custom, All)"
+                  >
+                    <FileSpreadsheet className="h-4 w-4 shrink-0" />
+                    <span>Reports</span>
+                  </Link>
+                  <Link
+                    href="/admin/users"
+                    prefetch={false}
+                    className="flex h-9 items-center gap-1 rounded-xl border border-blue-500/30 bg-blue-500/10 px-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
+                    aria-label="Admin User Management"
+                    title="User Management Dashboard"
+                  >
+                    <ShieldCheck className="h-4 w-4 shrink-0" />
+                    <span className="hidden sm:inline">Users</span>
+                  </Link>
+                </>
               )}
               <button
                 type="button"

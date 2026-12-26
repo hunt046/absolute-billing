@@ -23,6 +23,7 @@ import { MembersView } from '@/components/features/MembersView';
 import { TrainersView } from '@/components/features/TrainersView';
 import { ExpensesView } from '@/components/features/ExpensesView';
 import { MemberFormSheet, PaymentFormSheet } from '@/components/features/MemberSheets';
+import { ReceiptSheet } from '@/components/features/ReceiptSheet';
 import { SettingsSheet } from '@/components/features/SettingsSheet';
 import { api } from '@/lib/api';
 import { daysRemaining, today } from '@/lib/utils';
@@ -41,6 +42,7 @@ export default function BillingApp() {
 
   const [memberSheet, setMemberSheet] = useState({ open: false, mode: 'new', member: null });
   const [paySheet, setPaySheet] = useState({ open: false, member: null });
+  const [receiptSheet, setReceiptSheet] = useState({ open: false, member: null });
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
@@ -333,6 +335,7 @@ export default function BillingApp() {
                     onRenew={(m) => setMemberSheet({ open: true, mode: 'renew', member: m })}
                     onEdit={(m) => setMemberSheet({ open: true, mode: 'edit', member: m })}
                     onDeleteMember={handleDeleteMember}
+                    onReceipt={(m) => setReceiptSheet({ open: true, member: m })}
                     onIncrementSession={handleIncrementSession}
                   />
                 )}
@@ -345,6 +348,7 @@ export default function BillingApp() {
                     onRenew={(m) => setMemberSheet({ open: true, mode: 'renew', member: m })}
                     onEdit={(m) => setMemberSheet({ open: true, mode: 'edit', member: m })}
                     onDeleteMember={handleDeleteMember}
+                    onReceipt={(m) => setReceiptSheet({ open: true, member: m })}
                     onIncrementSession={handleIncrementSession}
                   />
                 )}
@@ -358,6 +362,7 @@ export default function BillingApp() {
                     onRenew={(m) => setMemberSheet({ open: true, mode: 'renew', member: m })}
                     onEdit={(m) => setMemberSheet({ open: true, mode: 'edit', member: m })}
                     onDeleteMember={handleDeleteMember}
+                    onReceipt={(m) => setReceiptSheet({ open: true, member: m })}
                     onIncrementSession={handleIncrementSession}
                   />
                 )}
@@ -395,6 +400,14 @@ export default function BillingApp() {
         member={paySheet.member}
         onClose={() => setPaySheet({ open: false, member: null })}
         onSubmit={handleAddPayment}
+      />
+
+      <ReceiptSheet
+        open={receiptSheet.open}
+        member={receiptSheet.member}
+        trainerName={db.tr.find((t) => t.id === receiptSheet.member?.tr)?.name || ''}
+        onClose={() => setReceiptSheet({ open: false, member: null })}
+        onNotify={notify}
       />
 
       <SettingsSheet

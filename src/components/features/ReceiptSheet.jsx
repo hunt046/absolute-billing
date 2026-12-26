@@ -1,0 +1,274 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Download, MessageCircle, Printer, Share2 } from 'lucide-react';
+import { Sheet } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { MovingBorderButton } from '@/components/aceternity/moving-border';
+import {
+  buildWhatsAppUrl,
+  formatDate,
+  formatMoney,
+  getDue,
+  getPaid,
+  today
+} from '@/lib/utils';
+import {
+  generateReceiptPng,
+  getReceiptNumber,
+  shareReceiptToWhatsApp,
+  triggerBlobDownload
+} from '@/lib/receipt';
+
+function ReceiptDocument({ member, trainerName }) {
+  const paid = getPaid(member);
+  const due = getDue(member);
+  const isPaid = due <= 0;
+  const pays = Array.isArray(member?.pays) ? member.pays : [];
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-blue-200 bg-white text-slate-900 shadow-sm">
+      {/* Blue Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-600 px-4 py-4 text-white">
+        <div className="flex items-center gap-3">
+          <img
+            src="/logo.jpg"
+            alt="Absolute Fitness Logo"
+            className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white/40"
+          />
+          <div>
+            <h3 className="font-display text-xl font-extrabold uppercase leading-none tracking-wider">
+              ABSOLUTE FITNESS CLUB
+            </h3>
+            <p className="mt-1 text-[11px] font-semibold tracking-wider text-blue-100">
+              OFFICIAL BILLING RECEIPT
+            </p>
+            <p className="mt-0.5 font-mono text-[10px] text-blue-100/90">
+              {getReceiptNumber(member)} · {formatDate(today())}
+            </p>
+          </div>
+        </div>
+
+        <span
+          className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white ${
+            isPaid ? 'bg-emerald-500' : 'bg-red-500'
+          }`}
+        >
+          {isPaid ? 'Paid in Full' : 'Balance Due'}
+        </span>
+      </div>
+
+      {/* Body */}
+      <div className="space-y-4 p-4">
+        {/* Member & Package Info */}
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-3 sm:grid-cols-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Member Details</p>
+            <p className="mt-0.5 text-base font-bold text-slate-900">{member.name}</p>
+            <p className="text-xs text-slate-600">{member.mob ? `Mob: ${member.mob}` : 'Mob: —'}</p>
+            {member.type === 'PT' && trainerName && (
+              <p className="mt-0.5 text-xs font-semibold text-blue-700">Trainer: {trainerName}</p>
+            )}
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Membership & Validity
+            </p>
+            <p className="mt-0.5 text-sm font-bold text-slate-900">
+              {member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · {member.months}M
+            </p>
+            <p className="text-xs text-slate-600">
+              {formatDate(member.start)} → {formatDate(member.end)}
+            </p>
+            {member.type === 'PT' && Number(member.sessionsTotal) > 0 && (
+              <p className="mt-0.5 text-xs font-semibold text-blue-700">
+                Sessions: {member.sessionsDone || 0} / {member.sessionsTotal}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* 3-Col Totals */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+            <p className="text-[10px] font-bold uppercase text-slate-500">Total Fee</p>
+            <p className="mt-0.5 font-mono text-sm font-extrabold text-slate-900">{formatMoney(member.fee)}</p>
+          </div>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
+            <p className="text-[10px] font-bold uppercase text-emerald-700">Paid</p>
+            <p className="mt-0.5 font-mono text-sm font-extrabold text-emerald-700">{formatMoney(paid)}</p>
+          </div>
+          <div
+            className={`rounded-xl border p-2.5 ${
+              isPaid ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'
+            }`}
+          >
+            <p className={`text-[10px] font-bold uppercase ${isPaid ? 'text-emerald-700' : 'text-red-600'}`}>
+              Due
+            </p>
+            <p
+              className={`mt-0.5 font-mono text-sm font-extrabold ${
+                isPaid ? 'text-emerald-700' : 'text-red-600'
+              }`}
+            >
+              {formatMoney(due)}
+            </p>
+          </div>
+        </div>
+
+        {/* Payment Table */}
+        <div>
+          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+            Payment Breakdown
+          </p>
+          <div className="overflow-hidden rounded-xl border border-slate-200">
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr className="bg-blue-50 text-left text-[10px] font-bold uppercase text-blue-900">
+                  <th className="px-3 py-2">Date</th>
+                  <th className="px-3 py-2">Mode</th>
+                  <th className="px-3 py-2 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pays.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="px-3 py-3 text-center text-slate-500">
+                      No payments recorded yet.
+                    </td>
+                  </tr>
+                ) : (
+                  pays.map((p, idx) => (
+                    <tr key={p.id || idx} className="border-t border-slate-100 even:bg-slate-50/60">
+                      <td className="px-3 py-2 font-mono text-slate-700">{formatDate(p.d)}</td>
+                      <td className="px-3 py-2 font-medium text-slate-700">{p.mode || 'Cash'}</td>
+                      <td className="px-3 py-2 text-right font-mono font-bold text-emerald-700">
+                        {formatMoney(p.a)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between border-t border-slate-200 pt-2.5 text-[11px] text-slate-500">
+          <span>Thank you for training with us!</span>
+          <span className="font-semibold text-blue-700">Official Digital Bill</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
+  const [busy, setBusy] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!member) return null;
+
+  const waUrl = buildWhatsAppUrl(member, trainerName);
+
+  const handleShareWhatsApp = async () => {
+    setBusy(true);
+    try {
+      const result = await shareReceiptToWhatsApp(member, trainerName);
+      if (result.method === 'shared') {
+        onNotify?.('Printed Bill image WhatsApp वर शेअर केले.');
+      } else if (result.method === 'downloaded') {
+        onNotify?.(
+          result.hasWhatsApp
+            ? 'Bill PNG डाउनलोड झाले आणि WhatsApp उघडले — फोटो attach करा.'
+            : 'Bill PNG डाउनलोड झाले.'
+        );
+      }
+    } catch {
+      onNotify?.('Bill तयार करताना त्रुटी आली.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDownloadPng = async () => {
+    setBusy(true);
+    try {
+      const { blob, fileName } = await generateReceiptPng(member, trainerName);
+      triggerBlobDownload(blob, fileName);
+      onNotify?.('Printed Bill PNG डाउनलोड झाले.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <>
+      <Sheet
+        open={open}
+        onClose={onClose}
+        title="Printed Bill & Receipt"
+        subtitle={`${member.name} · ${getReceiptNumber(member)}`}
+      >
+        <div className="space-y-4">
+          <ReceiptDocument member={member} trainerName={trainerName} />
+
+          {/* Primary WhatsApp Image Share */}
+          <MovingBorderButton
+            onClick={handleShareWhatsApp}
+            containerClassName="w-full"
+            className="h-11 w-full text-xs sm:text-sm"
+          >
+            <Share2 className="h-4 w-4 shrink-0" />
+            <span>{busy ? 'Generating Bill Image...' : 'Send Printed Bill on WhatsApp'}</span>
+          </MovingBorderButton>
+
+          {/* Secondary Print / Download / Text */}
+          <div className={`grid gap-2 ${waUrl ? 'grid-cols-3' : 'grid-cols-2'}`}>
+            <Button size="sm" variant="secondary" className="w-full" onClick={handlePrint}>
+              <Printer className="h-3.5 w-3.5 shrink-0" />
+              Print / PDF
+            </Button>
+            <Button size="sm" variant="outline" className="w-full" onClick={handleDownloadPng} disabled={busy}>
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              Save PNG
+            </Button>
+            {waUrl && (
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 w-full items-center justify-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-500 hover:text-white active:scale-95 dark:text-emerald-400"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                Text Bill
+              </a>
+            )}
+          </div>
+
+          <p className="text-center text-[11px] text-muted-foreground">
+            मोबाईलवर Share मधून थेट WhatsApp वर PNG बिल जाते; Desktop वर PNG डाउनलोड होऊन WhatsApp उघडते.
+          </p>
+        </div>
+      </Sheet>
+
+      {mounted &&
+        open &&
+        createPortal(
+          <div id="afc-print-receipt">
+            <ReceiptDocument member={member} trainerName={trainerName} />
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}

@@ -90,3 +90,34 @@
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
 }
+
+#afc-print-receipt {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body > *:not(#afc-print-receipt) {
+    display: none !important;
+  }
+
+  #afc-print-receipt {
+    display: block !important;
+    width: 100% !important;
+    max-width: 720px !important;
+    margin: 0 auto !important;
+  }
+}

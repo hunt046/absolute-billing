@@ -20,6 +20,7 @@ export function TrainersView({
   onRenew,
   onEdit,
   onDeleteMember,
+  onReceipt,
   onIncrementSession
 }) {
   const [openAdd, setOpenAdd] = useState(false);
@@ -127,6 +128,7 @@ export function TrainersView({
                         onRenew={onRenew}
                         onEdit={onEdit}
                         onDelete={onDeleteMember}
+                        onReceipt={onReceipt}
                         onIncrementSession={onIncrementSession}
                         index={idx}
                       />

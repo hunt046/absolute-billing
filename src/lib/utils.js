@@ -42,12 +42,10 @@ export const getPaid = (member) =>
 export const getDue = (member) =>
   Math.max(0, Math.round((Number(member?.fee || 0) - getPaid(member)) * 100) / 100);
 
-export const buildWhatsAppUrl = (member, trainerName) => {
-  const digits = String(member.mob || '').replace(/\D/g, '').slice(-10);
-  if (digits.length !== 10) return null;
+export const buildWhatsAppText = (member, trainerName) => {
   const paid = getPaid(member);
   const due = getDue(member);
-  const lines = [
+  return [
     '*ABSOLUTE FITNESS CLUB*',
     `नाव: ${member.name}`,
     `${member.type} Package: ${member.months} महिने${member.type === 'PT' && trainerName ? ` (${trainerName})` : ''}`,
@@ -55,8 +53,13 @@ export const buildWhatsAppUrl = (member, trainerName) => {
     `एकूण फी: ${formatMoney(member.fee)}`,
     `जमा रक्कम: ${formatMoney(paid)}`,
     `बाकी रक्कम: ${formatMoney(due)}`
-  ];
-  return `https://wa.me/91${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+  ].join('\n');
+};
+
+export const buildWhatsAppUrl = (member, trainerName) => {
+  const digits = String(member.mob || '').replace(/\D/g, '').slice(-10);
+  if (digits.length !== 10) return null;
+  return `https://wa.me/91${digits}?text=${encodeURIComponent(buildWhatsAppText(member, trainerName))}`;
 };
 
 export const EXPENSE_CATEGORIES = [

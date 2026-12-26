@@ -29,6 +29,7 @@ export function DashboardView({
   onRenew,
   onEdit,
   onDeleteMember,
+  onReceipt,
   onIncrementSession
 }) {
   const monthPayments = db.mem.flatMap((m) =>
@@ -234,6 +235,7 @@ export function DashboardView({
                   onRenew={onRenew}
                   onEdit={onEdit}
                   onDelete={onDeleteMember}
+                  onReceipt={onReceipt}
                   onIncrementSession={onIncrementSession}
                   index={idx}
                 />

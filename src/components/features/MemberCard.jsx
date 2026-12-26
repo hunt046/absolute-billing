@@ -7,8 +7,8 @@ import {
   ChevronDown,
   Dumbbell,
   Edit3,
+  FileText,
   IndianRupee,
-  MessageCircle,
   Phone,
   Plus,
   RefreshCw,
@@ -19,7 +19,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
 import {
-  buildWhatsAppUrl,
   daysRemaining,
   formatDate,
   formatMoney,
@@ -34,6 +33,7 @@ export function MemberCard({
   onRenew,
   onEdit,
   onDelete,
+  onReceipt,
   onIncrementSession,
   index = 0
 }) {
@@ -44,7 +44,6 @@ export function MemberCard({
   const dLeft = daysRemaining(member.end);
   const fee = Number(member.fee || 0);
   const pct = fee > 0 ? Math.min(100, Math.round((paid / fee) * 100)) : 100;
-  const waUrl = buildWhatsAppUrl(member, trainerName);
 
   const statusBadge =
     dLeft < 0 ? (
@@ -175,27 +174,23 @@ export function MemberCard({
 
           {/* Symmetric Mobile-First Action Grid */}
           <div className="mt-3 space-y-2 border-t border-border/70 pt-3">
-            {(due > 0 || waUrl) && (
-              <div className={`grid gap-2 ${due > 0 && waUrl ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                {due > 0 && (
-                  <Button size="sm" className="w-full" onClick={() => onPay(member)}>
-                    <IndianRupee className="h-3.5 w-3.5 shrink-0" />
-                    पैसे जमा
-                  </Button>
-                )}
-                {waUrl && (
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-3 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500 hover:text-white active:scale-[0.97] dark:text-emerald-400"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                    <span>{due > 0 ? 'WhatsApp' : 'WhatsApp बिल'}</span>
-                  </a>
-                )}
-              </div>
-            )}
+            <div className={`grid gap-2 ${due > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {due > 0 && (
+                <Button size="sm" className="w-full" onClick={() => onPay(member)}>
+                  <IndianRupee className="h-3.5 w-3.5 shrink-0" />
+                  पैसे जमा
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="whatsapp"
+                className="w-full"
+                onClick={() => onReceipt?.(member)}
+              >
+                <FileText className="h-3.5 w-3.5 shrink-0" />
+                <span>{due > 0 ? 'Bill / Print' : 'Bill / WhatsApp'}</span>
+              </Button>
+            </div>
 
             <div className="grid grid-cols-3 gap-2">
               <Button size="sm" variant="secondary" className="w-full" onClick={() => onRenew(member)}>

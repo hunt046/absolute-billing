@@ -18,6 +18,7 @@ export function MembersView({
   onRenew,
   onEdit,
   onDeleteMember,
+  onReceipt,
   onIncrementSession
 }) {
   const [query, setQuery] = useState('');
@@ -112,6 +113,7 @@ export function MembersView({
                 onRenew={onRenew}
                 onEdit={onEdit}
                 onDelete={onDeleteMember}
+                onReceipt={onReceipt}
                 onIncrementSession={onIncrementSession}
                 index={idx}
               />

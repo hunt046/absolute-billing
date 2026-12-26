@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Plus, Search, Users } from 'lucide-react';
-import { Input, Select } from '@/components/ui/input';
+import { ChevronDown, Plus, Search, Users } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { PillTabs } from '@/components/ui/tabs';
 import { Pagination } from '@/components/ui/pagination';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
@@ -102,27 +102,30 @@ export function MembersView({
 
       {/* Search & Filter Toolbar */}
       <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="relative min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+          <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name, mobile, or address..."
+              placeholder="Search name, mobile, address..."
               className="pl-10"
             />
           </div>
 
-          <Select
-            value={paymentFilter}
-            onChange={(e) => setPaymentFilter(e.target.value)}
-            aria-label="Filter by payment status"
-            className="h-11 w-[134px] shrink-0 rounded-xl bg-card px-2.5 pr-6 text-xs font-semibold sm:w-[152px]"
-          >
-            <option value="all">All ({counts.all})</option>
-            <option value="paid">Full Paid ({counts.paid})</option>
-            <option value="pending">Pending ({counts.due})</option>
-          </Select>
+          <div className="relative w-fit max-w-full shrink-0">
+            <select
+              value={paymentFilter}
+              onChange={(e) => setPaymentFilter(e.target.value)}
+              aria-label="Filter by payment status"
+              className="h-10 cursor-pointer appearance-none rounded-xl border border-input bg-card pl-3 pr-8 text-xs font-semibold text-foreground ring-offset-background transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-11"
+            >
+              <option value="all">All ({counts.all})</option>
+              <option value="paid">Full Paid ({counts.paid})</option>
+              <option value="pending">Pending ({counts.due})</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          </div>
         </div>
 
         <PillTabs

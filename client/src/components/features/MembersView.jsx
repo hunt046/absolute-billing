@@ -1,0 +1,119 @@
+import { useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { Plus, Search, Users } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { PillTabs } from '@/components/ui/tabs';
+import { MovingBorderButton } from '@/components/aceternity/moving-border';
+import { Card, CardContent } from '@/components/ui/card';
+import { MemberCard } from './MemberCard';
+import { getDue } from '@/lib/utils';
+
+export function MembersView({
+  members,
+  trainers,
+  onNewMember,
+  onPay,
+  onRenew,
+  onEdit,
+  onDeleteMember,
+  onIncrementSession
+}) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+
+  const trainerMap = useMemo(
+    () => Object.fromEntries(trainers.map((t) => [t.id, t.name])),
+    [trainers]
+  );
+
+  const counts = useMemo(
+    () => ({
+      all: members.length,
+      Gym: members.filter((m) => m.type === 'Gym').length,
+      PT: members.filter((m) => m.type === 'PT').length,
+      due: members.filter((m) => getDue(m) > 0).length
+    }),
+    [members]
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return members
+      .filter((m) => {
+        const matchesQuery = !q || `${m.name} ${m.mob}`.toLowerCase().includes(q);
+        const matchesFilter =
+          filter === 'all' || (filter === 'due' ? getDue(m) > 0 : m.type === filter);
+        return matchesQuery && matchesFilter;
+      })
+      .slice()
+      .reverse();
+  }, [members, query, filter]);
+
+  return (
+    <div className="space-y-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <h2 className="font-display text-xl font-bold uppercase tracking-wide">Members & PT</h2>
+          <p className="text-xs text-muted-foreground">एकूण {members.length} नोंदी</p>
+        </div>
+        <MovingBorderButton onClick={onNewMember}>
+          <Plus className="h-4 w-4" />
+          नवीन Member
+        </MovingBorderButton>
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="नाव किंवा मोबाईल शोधा..."
+          className="pl-10"
+        />
+      </div>
+
+      {/* Filter Pills */}
+      <PillTabs
+        layoutId="member-filter"
+        value={filter}
+        onChange={setFilter}
+        items={[
+          { value: 'all', label: 'सर्व', count: counts.all },
+          { value: 'Gym', label: 'Gym', count: counts.Gym },
+          { value: 'PT', label: 'PT', count: counts.PT },
+          { value: 'due', label: 'बाकी', count: counts.due }
+        ]}
+      />
+
+      {/* List */}
+      {filtered.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
+            <Users className="h-8 w-8 text-muted-foreground/60" />
+            <p className="text-sm font-semibold">Member सापडला नाही</p>
+            <p className="text-xs text-muted-foreground">नवीन नोंद जोडण्यासाठी वरील बटण दाबा.</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((member, idx) => (
+              <MemberCard
+                key={member.id}
+                member={member}
+                trainerName={trainerMap[member.tr] || ''}
+                onPay={onPay}
+                onRenew={onRenew}
+                onEdit={onEdit}
+                onDelete={onDeleteMember}
+                onIncrementSession={onIncrementSession}
+                index={idx}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowRight,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -221,13 +222,21 @@ export default function BillingApp() {
                 <h1 className="truncate font-display text-lg font-extrabold uppercase leading-none tracking-wider">
                   ABSOLUTE FITNESS
                 </h1>
-                <div className="mt-1 flex items-center gap-1.5">
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                     Club Billing
                   </span>
                   <Badge variant={storageMode === 'mongodb' ? 'success' : 'brand'} className="px-1.5 py-0 text-[9px]">
                     {storageMode === 'mongodb' ? 'MongoDB' : storageMode === 'local-file' ? 'Local API' : 'Offline'}
                   </Badge>
+                  {currentUser && (
+                    <Badge
+                      variant={currentUser.role === 'admin' ? 'brand' : 'outline'}
+                      className="px-1.5 py-0 text-[9px] uppercase"
+                    >
+                      {currentUser.role === 'admin' ? 'Admin' : 'Staff'}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
@@ -295,6 +304,41 @@ export default function BillingApp() {
 
         {/* Main Scroll Area */}
         <main className="flex-1 px-3.5 pb-28 pt-4 sm:px-4">
+          {!loading && currentUser && (
+            <div className="mb-3.5 flex items-center justify-between gap-2 rounded-2xl border border-blue-500/25 bg-blue-500/[0.07] px-3.5 py-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  {currentUser.role === 'admin' ? (
+                    <ShieldCheck className="h-4 w-4" />
+                  ) : (
+                    <UserCheck className="h-4 w-4" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-extrabold uppercase tracking-wide text-primary">
+                      {currentUser.role === 'admin' ? 'Admin Login' : 'Staff Login'}
+                    </span>
+                    <span className="truncate text-[11px] font-semibold text-foreground">
+                      · {currentUser.name}
+                    </span>
+                  </div>
+                  <p className="truncate text-[10px] text-muted-foreground">{currentUser.email}</p>
+                </div>
+              </div>
+
+              {currentUser.role === 'admin' && (
+                <Link
+                  href="/admin/users"
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl bg-primary px-2.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-transform active:scale-95"
+                >
+                  <span>Users</span>
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              )}
+            </div>
+          )}
+
           {loading ? (
             <div className="space-y-3">
               <div className="h-36 animate-pulse rounded-2xl bg-card/80" />

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Database, Download, LogOut, Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
+import { Check, Copy, Database, Download, FileSpreadsheet, LogOut, Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui/input';
@@ -106,17 +106,28 @@ export function SettingsSheet({
                 {currentUser.role === 'admin' ? 'Admin' : 'Staff'}
               </Badge>
             </div>
-            <div className={`grid gap-2 ${currentUser.role === 'admin' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div className={`grid gap-2 ${currentUser.role === 'admin' ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}>
               {currentUser.role === 'admin' && (
-                <Link
-                  href="/admin/users"
-                  prefetch={false}
-                  onClick={onClose}
-                  className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm active:scale-95"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-                  Manage Users
-                </Link>
+                <>
+                  <Link
+                    href="/admin/reports"
+                    prefetch={false}
+                    onClick={onClose}
+                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-3 text-xs font-semibold text-emerald-700 shadow-sm hover:bg-emerald-600 hover:text-white active:scale-95 dark:text-emerald-400"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                    Excel Reports
+                  </Link>
+                  <Link
+                    href="/admin/users"
+                    prefetch={false}
+                    onClick={onClose}
+                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm active:scale-95"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                    Manage Users
+                  </Link>
+                </>
               )}
               <Button variant="outline" size="sm" className="w-full" onClick={onLogout}>
                 <LogOut className="h-3.5 w-3.5 shrink-0" />

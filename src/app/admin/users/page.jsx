@@ -9,6 +9,7 @@ import {
   Edit3,
   Eye,
   EyeOff,
+  FileSpreadsheet,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -305,6 +306,15 @@ export default function AdminUsersPage() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              <Link
+                href="/admin/reports"
+                prefetch={false}
+                className="flex h-9 items-center gap-1 rounded-xl border border-blue-500/30 bg-blue-500/10 px-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
+                aria-label="Excel Reports"
+              >
+                <FileSpreadsheet className="h-4 w-4 shrink-0" />
+                <span className="hidden sm:inline">Reports</span>
+              </Link>
               <button
                 type="button"
                 onClick={toggleTheme}

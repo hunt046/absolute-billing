@@ -173,7 +173,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
           <div>
             <Label>Mobile</Label>
             <Input
@@ -192,7 +192,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
           <div>
             <Label>Date of Birth (DOB)</Label>
             <Input
@@ -223,7 +223,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
           <div>
             <Label>Duration</Label>
             <Select value={form.months} onChange={(e) => handleMonthsChange(e.target.value)}>
@@ -247,7 +247,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
 
         {form.type === 'PT' && (
           <div className="space-y-3 rounded-2xl border border-blue-500/25 bg-blue-500/[0.06] p-3">
-            <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
               <div>
                 <Label>Allocated Trainer {trainers.length > 0 ? '*' : ''}</Label>
                 <Select value={form.tr} onChange={(e) => setForm({ ...form, tr: e.target.value })}>
@@ -421,7 +421,7 @@ export function PaymentFormSheet({ open, member, onClose, onSubmit }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
           <div>
             <Label>Date</Label>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />

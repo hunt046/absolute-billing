@@ -96,17 +96,17 @@ function ReceiptDocument({ member, trainerName }) {
         </div>
 
         {/* 3-Col Totals */}
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 [&>*]:min-w-0">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-2 sm:p-2.5">
             <p className="text-[10px] font-bold uppercase text-slate-500">Total Fee</p>
-            <p className="mt-0.5 font-mono text-sm font-extrabold text-slate-900">{formatMoney(member.fee)}</p>
+            <p className="mt-0.5 truncate font-mono text-xs font-extrabold text-slate-900 sm:text-sm">{formatMoney(member.fee)}</p>
           </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2 sm:p-2.5">
             <p className="text-[10px] font-bold uppercase text-emerald-700">Paid</p>
-            <p className="mt-0.5 font-mono text-sm font-extrabold text-emerald-700">{formatMoney(paid)}</p>
+            <p className="mt-0.5 truncate font-mono text-xs font-extrabold text-emerald-700 sm:text-sm">{formatMoney(paid)}</p>
           </div>
           <div
-            className={`rounded-xl border p-2.5 ${
+            className={`rounded-xl border p-2 sm:p-2.5 ${
               isPaid ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'
             }`}
           >
@@ -114,7 +114,7 @@ function ReceiptDocument({ member, trainerName }) {
               Due
             </p>
             <p
-              className={`mt-0.5 font-mono text-sm font-extrabold ${
+              className={`mt-0.5 truncate font-mono text-xs font-extrabold sm:text-sm ${
                 isPaid ? 'text-emerald-700' : 'text-red-600'
               }`}
             >
@@ -161,7 +161,7 @@ function ReceiptDocument({ member, trainerName }) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-200 pt-2.5 text-[11px] text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-1 border-t border-slate-200 pt-2.5 text-[11px] text-slate-500">
           <span>Thank you for training with us!</span>
           <span className="font-semibold text-blue-700">Official Digital Bill</span>
         </div>

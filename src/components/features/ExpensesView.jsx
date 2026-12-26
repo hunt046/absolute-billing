@@ -114,7 +114,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
         value={month}
         onChange={(e) => e.target.value && onMonthChange(e.target.value)}
         aria-label="Select expense month"
-        className="h-10 w-[160px] max-w-full overflow-hidden rounded-xl bg-card px-2.5 font-mono text-xs sm:w-[180px]"
+        className="h-10 w-[172px] max-w-full rounded-xl bg-card px-2.5 font-mono text-xs sm:w-[190px]"
       />
 
       {/* Responsive 2-col layout on desktop */}
@@ -211,7 +211,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
               placeholder="e.g. Akash Salary / Electricity"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
             <div>
               <Label>Amount ₹ *</Label>
               <Input

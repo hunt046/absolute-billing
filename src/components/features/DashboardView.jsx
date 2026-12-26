@@ -117,7 +117,7 @@ export function DashboardView({
           value={month}
           onChange={(e) => e.target.value && onMonthChange(e.target.value)}
           aria-label="Select month"
-          className="h-10 w-[146px] max-w-full shrink-0 overflow-hidden rounded-xl bg-card px-2.5 font-mono text-xs sm:w-[176px]"
+          className="h-10 w-[172px] max-w-full shrink-0 rounded-xl bg-card px-2.5 font-mono text-xs sm:w-[190px]"
         />
         <MovingBorderButton onClick={onNewMember} className="h-10 px-3 text-xs sm:px-3.5 sm:text-sm">
           <Plus className="h-4 w-4 shrink-0" />

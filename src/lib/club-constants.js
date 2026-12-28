@@ -1,3 +1,5 @@
+import { normalizeClubFeatures } from '@/lib/feature-modules';
+
 export const DEFAULT_CLUB_ID = 'absolute-fitness';
 
 export const SITE_URL = (
@@ -46,7 +48,8 @@ export const DEFAULT_CLUB = {
   phone: '',
   address: '',
   status: 'active',
-  planExpiry: ''
+  planExpiry: '',
+  features: {}
 };
 
 export function normalizeReceiptPrefix(raw, fallbackName = '') {
@@ -79,6 +82,7 @@ export function normalizeClub(club) {
     address: String(club.address || '').trim(),
     status: club.status === 'suspended' ? 'suspended' : 'active',
     planExpiry: String(club.planExpiry || '').trim(),
-    notes: String(club.notes || '').trim()
+    notes: String(club.notes || '').trim(),
+    features: normalizeClubFeatures(club.features)
   };
 }

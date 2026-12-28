@@ -1,12 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select, Textarea } from '@/components/ui/input';
+import { hasClubFeature } from '@/lib/feature-modules';
+import {
+  getOfferEffectiveMonths,
+  normalizeMemberOffer,
+  OFFER_KINDS
+} from '@/lib/promo-offers';
 import {
   calcEndDate,
   formatDate,
+  formatDuration,
   formatMoney,
   getDue,
   getPtShare,
@@ -16,7 +23,17 @@ import {
   toIsoDate
 } from '@/lib/utils';
 
-export function MemberFormSheet({ open, mode, initialMember, trainers, rates, onClose, onSubmit }) {
+export function MemberFormSheet({
+  open,
+  mode,
+  initialMember,
+  trainers,
+  rates,
+  club,
+  offers = [],
+  onClose,
+  onSubmit
+}) {
   const [form, setForm] = useState({
     name: '',
     mob: '',
@@ -25,6 +42,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
     address: '',
     type: 'Gym',
     months: 1,
+    offerId: '',
     interestedType: 'Gym',
     tr: '',
     start: today(),
@@ -51,6 +69,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         type: initialMember.type || 'Gym',
         interestedType: initialMember.type || 'Gym',
         months: normalizeDuration(initialMember.months),
+        offerId: initialMember.offer?.id || '',
         tr: validTr,
         start: initialMember.start || today(),
         fee: String(initialMember.fee ?? ''),
@@ -97,6 +116,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         type: interested,
         interestedType: interested,
         months,
+        offerId: '',
         tr: validTr,
         start: initialMember.expectedStartDate || today(),
         fee: defaultFee,
@@ -122,6 +142,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         type: initialMember.type || 'Gym',
         interestedType: initialMember.type || 'Gym',
         months,
+        offerId: '',
         tr: validTr,
         start,
         fee: preset,
@@ -142,6 +163,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         type: isInquiryStart ? 'Inquiry' : 'Gym',
         interestedType: 'Gym',
         months: 1,
+        offerId: '',
         tr: '',
         start: today(),
         fee: preset,
@@ -153,8 +175,44 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
     }
   }, [open, mode, initialMember, rates, trainers]);
 
+  const offersEnabled = hasClubFeature(club, 'promoOffers');
+  const activeOffers = useMemo(
+    () => (offersEnabled ? (offers || []).filter((o) => o.active !== false) : []),
+    [offersEnabled, offers]
+  );
+  const selectedOfferRule = useMemo(() => {
+    if (!offersEnabled || !form.offerId) return null;
+    const fromRules = (offers || []).find((o) => o.id === form.offerId);
+    if (fromRules) return fromRules;
+    if (mode === 'edit' && initialMember?.offer?.id === form.offerId) {
+      return initialMember.offer;
+    }
+    return null;
+  }, [offersEnabled, form.offerId, offers, mode, initialMember]);
+
   const isInquiryMode = form.type === 'Inquiry';
-  const computedEnd = !isInquiryMode && form.start ? calcEndDate(form.start, form.months) : '';
+  const effectiveMonths = selectedOfferRule
+    ? getOfferEffectiveMonths(form.months, selectedOfferRule)
+    : form.months;
+  const computedEnd = !isInquiryMode && form.start ? calcEndDate(form.start, effectiveMonths) : '';
+
+  const handleOfferChange = (offerId) => {
+    if (!offerId) {
+      setForm((prev) => ({ ...prev, offerId: '' }));
+      return;
+    }
+    const rule = (offers || []).find((o) => o.id === offerId);
+    if (!rule) {
+      setForm((prev) => ({ ...prev, offerId: '' }));
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      offerId: rule.id,
+      months: normalizeDuration(rule.baseMonths || prev.months),
+      fee: Number(rule.offerFee) > 0 ? String(rule.offerFee) : prev.fee
+    }));
+  };
 
   const handleMonthsChange = (monthsVal) => {
     const m = Number(monthsVal);
@@ -206,6 +264,32 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
 
     setSaving(true);
     try {
+      const preservedDates =
+        mode === 'edit' && initialMember?.offer?.id === selectedOfferRule?.id
+          ? initialMember?.offer?.attendedDates || []
+          : [];
+      const memberOffer = selectedOfferRule
+        ? normalizeMemberOffer({
+            ...selectedOfferRule,
+            baseMonths: normalizeDuration(form.months),
+            attendedDates: preservedDates,
+            cashbackPaid:
+              mode === 'edit' && initialMember?.offer?.id === selectedOfferRule?.id
+                ? Boolean(initialMember?.offer?.cashbackPaid)
+                : false,
+            cashbackPaidDate:
+              mode === 'edit' && initialMember?.offer?.id === selectedOfferRule?.id
+                ? initialMember?.offer?.cashbackPaidDate || ''
+                : '',
+            cashbackExpenseId:
+              mode === 'edit' && initialMember?.offer?.id === selectedOfferRule?.id
+                ? initialMember?.offer?.cashbackExpenseId || ''
+                : ''
+          })
+        : mode === 'edit' && initialMember?.offer && !form.offerId
+          ? null
+          : undefined;
+
       await onSubmit({
         isInquiry: false,
         name: form.name.trim(),
@@ -221,7 +305,8 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         fee,
         sessionsTotal: form.type === 'PT' ? Number(form.sessionsTotal || 0) : 0,
         now: mode === 'edit' ? 0 : now,
-        payMode: form.payMode
+        payMode: form.payMode,
+        ...(memberOffer !== undefined ? { offer: memberOffer } : {})
       });
       onClose();
     } catch (err) {
@@ -394,6 +479,34 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
                 placeholder="e.g. Wants morning batch, will start on expected date"
               />
             </div>
+          </div>
+        )}
+
+        {!isInquiryMode && offersEnabled && (activeOffers.length > 0 || selectedOfferRule) && (
+          <div className="space-y-2 rounded-2xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3">
+            <Label>Promotional Offer (Optional)</Label>
+            <Select value={form.offerId} onChange={(e) => handleOfferChange(e.target.value)}>
+              <option value="">Regular Plan (No Offer)</option>
+              {activeOffers.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.title} (
+                  {o.kind === OFFER_KINDS.ATTENDANCE_CASHBACK
+                    ? `${o.targetDays}d -> ${formatMoney(o.cashbackAmount)} Cashback`
+                    : `${formatDuration(o.baseMonths, 'short')} + ${o.bonusMonths}M Free`}
+                  )
+                </option>
+              ))}
+              {selectedOfferRule && !activeOffers.some((o) => o.id === selectedOfferRule.id) && (
+                <option value={selectedOfferRule.id}>{selectedOfferRule.title} (Saved)</option>
+              )}
+            </Select>
+            {selectedOfferRule && (
+              <p className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+                {selectedOfferRule.kind === OFFER_KINDS.ATTENDANCE_CASHBACK
+                  ? `Challenge Active: Attend ${selectedOfferRule.targetDays} days to unlock ${formatMoney(selectedOfferRule.cashbackAmount)} cashback.`
+                  : `Includes +${selectedOfferRule.bonusMonths} Bonus Free Months -> Total validity ends ${formatDate(computedEnd)}.`}
+              </p>
+            )}
           </div>
         )}
 

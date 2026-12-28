@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { DEFAULT_CLUB } from '@/lib/club-constants';
+import { FeatureGate } from '@/components/ui/feature-gate';
+import { PromoOffersSettings } from '@/components/features/PromoOffersSettings';
 import { compressLogoFile, PACKAGE_DURATIONS, today } from '@/lib/utils';
 
 export function SettingsSheet({
@@ -21,6 +23,7 @@ export function SettingsSheet({
   onToggleTheme,
   onSaveClub,
   onSaveRates,
+  onSaveOffers,
   onRestoreBackup,
   onLogout
 }) {
@@ -309,6 +312,17 @@ export function SettingsSheet({
             Save Rates
           </Button>
         </form>
+
+        {/* Modular Add-On: Promotional Offers & Cashback (Only if toggled ON for this club) */}
+        {currentUser?.role === 'admin' && onSaveOffers && (
+          <FeatureGate club={club} feature="promoOffers">
+            <PromoOffersSettings
+              offers={db.offers || []}
+              onSaveOffers={onSaveOffers}
+              onStatus={setStatusMsg}
+            />
+          </FeatureGate>
+        )}
 
         {/* Backup & Restore */}
         <div className="space-y-3 rounded-2xl border border-border p-3.5">

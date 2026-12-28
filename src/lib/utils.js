@@ -94,10 +94,17 @@ export const buildWhatsAppText = (member, trainerName, clubName = 'ABSOLUTE FITN
   const paid = getPaid(member);
   const due = getDue(member);
   const brandHeader = String(clubName || 'ABSOLUTE FITNESS CLUB').trim().toUpperCase();
+  const bonusMonths =
+    member?.offer?.kind === 'bonus_months' ? Number(member?.offer?.bonusMonths || 0) : 0;
+  const pkgDurationText =
+    bonusMonths > 0
+      ? `${formatDuration(member.months, 'long')} + ${bonusMonths} ${bonusMonths === 1 ? 'Month' : 'Months'} Free`
+      : formatDuration(member.months, 'long');
   const lines = [
     `*${brandHeader}*`,
     `Name: ${member.name}`,
-    `${member.type === 'PT' ? 'Personal Training (PT)' : 'Gym'} Package: ${formatDuration(member.months, 'long')}`,
+    `${member.type === 'PT' ? 'Personal Training (PT)' : 'Gym'} Package: ${pkgDurationText}`,
+    ...(member?.offer?.title ? [`Offer: ${member.offer.title}`] : []),
     ...(member.type === 'PT' ? [`Allocated Trainer: ${trainerName || 'Not Assigned'}`] : []),
     `Validity: ${formatDate(member.start)} to ${formatDate(member.end)}`,
     `Total Fee: ${formatMoney(member.fee)}`,

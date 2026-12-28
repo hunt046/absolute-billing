@@ -16,13 +16,22 @@ function readBrowserDb() {
         inq: Array.isArray(parsed.inq) ? parsed.inq : [],
         tr: Array.isArray(parsed.tr) ? parsed.tr : [],
         ex: Array.isArray(parsed.ex) ? parsed.ex : [],
-        rates: parsed.rates || { ...DEFAULT_RATES }
+        rates: parsed.rates || { ...DEFAULT_RATES },
+        offers: Array.isArray(parsed.offers) ? parsed.offers : []
       };
     }
   } catch {
     // ignore storage errors
   }
-  return { club: { ...DEFAULT_CLUB }, mem: [], inq: [], tr: [], ex: [], rates: { ...DEFAULT_RATES } };
+  return {
+    club: { ...DEFAULT_CLUB },
+    mem: [],
+    inq: [],
+    tr: [],
+    ex: [],
+    rates: { ...DEFAULT_RATES },
+    offers: []
+  };
 }
 
 function writeBrowserDb(data) {
@@ -227,6 +236,66 @@ export const api = {
       return { club: db.club };
     }
     return request('/api/club', { method: 'PUT', body: JSON.stringify(patch) });
+  },
+
+  async saveOffers(offers, mode) {
+    if (mode === 'browser-local') {
+      const db = readBrowserDb();
+      db.offers = offers;
+      writeBrowserDb(db);
+      return { offers };
+    }
+    return request('/api/offers', { method: 'PUT', body: JSON.stringify({ offers }) });
+  },
+
+  async checkInOffer(memberId, { action = 'checkin', date }, mode) {
+    if (mode === 'browser-local') {
+      const db = readBrowserDb();
+      db.mem = db.mem.map((m) => {
+        if (m.id !== memberId || !m.offer) return m;
+        const dates = new Set(m.offer.attendedDates || []);
+        if (action === 'undo-checkin') dates.delete(date);
+        else dates.add(date);
+        return { ...m, offer: { ...m.offer, attendedDates: Array.from(dates).sort() } };
+      });
+      writeBrowserDb(db);
+      return { member: db.mem.find((m) => m.id === memberId) };
+    }
+    return request(`/api/members/${encodeURIComponent(memberId)}/offer`, {
+      method: 'POST',
+      body: JSON.stringify({ action, date })
+    });
+  },
+
+  async settleCashback(memberId, { recordExpense = true, payMode = 'Cash', date }, mode) {
+    if (mode === 'browser-local') {
+      const db = readBrowserDb();
+      const m = db.mem.find((x) => x.id === memberId);
+      if (!m?.offer) throw new Error('Offer not found.');
+      let expense = null;
+      if (recordExpense && Number(m.offer.cashbackAmount) > 0) {
+        expense = {
+          id: uid(),
+          cat: 'Cashback Payout',
+          note: `${m.name} · ${m.offer.title}`,
+          a: Number(m.offer.cashbackAmount),
+          d: date,
+          mode: payMode
+        };
+        db.ex.unshift(expense);
+      }
+      db.mem = db.mem.map((x) =>
+        x.id === memberId
+          ? { ...x, offer: { ...x.offer, cashbackPaid: true, cashbackPaidDate: date } }
+          : x
+      );
+      writeBrowserDb(db);
+      return { member: db.mem.find((x) => x.id === memberId), expense };
+    }
+    return request(`/api/members/${encodeURIComponent(memberId)}/offer`, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'settle-cashback', recordExpense, payMode, date })
+    });
   },
 
   async restoreBackup(payload, mode) {

@@ -164,6 +164,7 @@ export const store = {
   async listClubsWithStats() {
     const clubs = await this.listClubs();
     const mode = await resolveBackend();
+    const envFallbackEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
 
     if (mode === 'mongodb') {
       const groupByClub = (Model, extraMatch = {}) =>
@@ -183,10 +184,11 @@ export const store = {
           }
         ]);
 
-      const [memAgg, inqAgg, usrAgg] = await Promise.all([
+      const [memAgg, inqAgg, usrAgg, admins] = await Promise.all([
         groupByClub(Member),
         groupByClub(Inquiry, { status: 'open' }),
-        groupByClub(User)
+        groupByClub(User),
+        User.find({ role: 'admin' }).sort({ createdAt: 1 }).select('id clubId name email').lean()
       ]);
 
       const toMap = (rows) => Object.fromEntries(rows.map((r) => [r._id, r.count]));
@@ -194,21 +196,82 @@ export const store = {
       const inqMap = toMap(inqAgg);
       const usrMap = toMap(usrAgg);
 
-      return clubs.map((c) => ({
-        ...c,
-        membersCount: memMap[c.id] || 0,
-        openInquiriesCount: inqMap[c.id] || 0,
-        usersCount: (usrMap[c.id] || 0) + (c.id === DEFAULT_CLUB_ID ? 1 : 0)
-      }));
+      const ownerByClub = {};
+      for (const a of admins) {
+        const cid = a.clubId || DEFAULT_CLUB_ID;
+        if (!ownerByClub[cid] || a.email === envFallbackEmail) {
+          ownerByClub[cid] = { email: a.email, name: a.name, id: a.id };
+        }
+      }
+
+      return clubs.map((c) => {
+        const owner = ownerByClub[c.id] || null;
+        const usesEnvFallback = c.id === DEFAULT_CLUB_ID && !owner && Boolean(process.env.ADMIN_PASSWORD);
+        return {
+          ...c,
+          membersCount: memMap[c.id] || 0,
+          openInquiriesCount: inqMap[c.id] || 0,
+          usersCount: (usrMap[c.id] || 0) + (usesEnvFallback ? 1 : 0),
+          ownerEmail: owner?.email || (c.id === DEFAULT_CLUB_ID ? envFallbackEmail : ''),
+          ownerName: owner?.name || (c.id === DEFAULT_CLUB_ID ? 'Club Admin' : ''),
+          ownerInDb: Boolean(owner)
+        };
+      });
     }
 
     const db = await readLocalDb();
-    return clubs.map((c) => ({
-      ...c,
-      membersCount: db.mem.filter((m) => belongsToClub(m, c.id)).length,
-      openInquiriesCount: db.inq.filter((q) => belongsToClub(q, c.id) && (q.status || 'open') === 'open').length,
-      usersCount: db.users.filter((u) => belongsToClub(u, c.id)).length + (c.id === DEFAULT_CLUB_ID ? 1 : 0)
-    }));
+    return clubs.map((c) => {
+      const clubAdmins = db.users.filter((u) => belongsToClub(u, c.id) && u.role === 'admin');
+      const owner =
+        clubAdmins.find((a) => a.email === envFallbackEmail) || clubAdmins[clubAdmins.length - 1] || null;
+      const usesEnvFallback = c.id === DEFAULT_CLUB_ID && !owner && Boolean(process.env.ADMIN_PASSWORD);
+      return {
+        ...c,
+        membersCount: db.mem.filter((m) => belongsToClub(m, c.id)).length,
+        openInquiriesCount: db.inq.filter((q) => belongsToClub(q, c.id) && (q.status || 'open') === 'open').length,
+        usersCount: db.users.filter((u) => belongsToClub(u, c.id)).length + (usesEnvFallback ? 1 : 0),
+        ownerEmail: owner?.email || (c.id === DEFAULT_CLUB_ID ? envFallbackEmail : ''),
+        ownerName: owner?.name || (c.id === DEFAULT_CLUB_ID ? 'Club Admin' : ''),
+        ownerInDb: Boolean(owner)
+      };
+    });
+  },
+
+  async upsertClubOwner(clubId, { name, email, mob = '', passwordHash }) {
+    const cid = normalizeClubId(clubId);
+    const club = await this.getClub(cid);
+    if (!club) return null;
+
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const existing = await this.findUserByEmail(cleanEmail);
+    if (existing) {
+      if (!belongsToClub(existing, cid)) {
+        const err = new Error('This email already belongs to another gym.');
+        err.status = 409;
+        err.code = 'DUPLICATE_EMAIL';
+        throw err;
+      }
+      const patch = {
+        role: 'admin',
+        active: true,
+        passwordHash
+      };
+      if (name !== undefined && String(name).trim()) patch.name = String(name).trim();
+      if (mob !== undefined) patch.mob = String(mob).trim();
+      return this.updateUser(existing.id, patch, cid);
+    }
+
+    return this.createUser(
+      {
+        name: String(name || `${club.name} Admin`).trim(),
+        email: cleanEmail,
+        mob: String(mob || club.phone || '').trim(),
+        passwordHash,
+        role: 'admin',
+        active: true
+      },
+      cid
+    );
   },
 
   async deleteClubCascade(clubId) {

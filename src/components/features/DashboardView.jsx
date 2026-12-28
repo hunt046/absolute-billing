@@ -6,6 +6,8 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   CalendarClock,
+  ChevronRight,
+  ClipboardList,
   IndianRupee,
   Plus,
   TrendingUp,
@@ -40,6 +42,7 @@ export function DashboardView({
   month,
   onMonthChange,
   onNewMember,
+  onOpenInquiries,
   onPay,
   onRenew,
   onEdit,
@@ -74,6 +77,10 @@ export function DashboardView({
   const profit = gymRevenue - expenses;
   const totalPending = db.mem.reduce((s, m) => s + getDue(m), 0);
   const activeCount = db.mem.filter((m) => m.start <= today() && m.end >= today()).length;
+  const openInquiries = (db.inq || []).filter((q) => (q.status || 'open') === 'open');
+  const dueInquiriesCount = openInquiries.filter(
+    (q) => q.expectedStartDate && q.expectedStartDate <= today()
+  ).length;
 
   const gymPct = income > 0 ? Math.round((gymIncome / income) * 100) : 50;
   const ptGymPct = income > 0 ? Math.round((ptSplit.gym / income) * 100) : 25;
@@ -185,8 +192,8 @@ export function DashboardView({
         </div>
       </SpotlightCard>
 
-      {/* Responsive KPI Grid: 2 cols on mobile (5th full-width), 5 cols on desktop */}
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-5 md:gap-3">
+      {/* Responsive KPI Grid: 2x3 on mobile, 3x2 on tablet, 6 cols on desktop */}
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6 md:gap-3">
         <Card className="border-emerald-500/25 bg-emerald-500/[0.05]">
           <CardContent className="p-3.5">
             <div className="flex items-center justify-between gap-1 text-emerald-600 dark:text-emerald-400">
@@ -252,7 +259,7 @@ export function DashboardView({
           </CardContent>
         </Card>
 
-        <Card className="col-span-2 border-blue-500/25 bg-blue-500/[0.06] md:col-span-1">
+        <Card className="border-blue-500/25 bg-blue-500/[0.06]">
           <CardContent className="p-3.5">
             <div className="flex items-center justify-between gap-1 text-primary">
               <span className="truncate text-xs font-semibold">Active Members</span>
@@ -263,6 +270,28 @@ export function DashboardView({
             </div>
           </CardContent>
         </Card>
+
+        <button
+          type="button"
+          onClick={onOpenInquiries}
+          className="group w-full rounded-2xl border border-indigo-500/30 bg-indigo-500/[0.07] text-left shadow-sm transition-all hover:border-indigo-500/60 hover:shadow-md active:scale-[0.98]"
+        >
+          <div className="p-3.5">
+            <div className="flex items-center justify-between gap-1 text-indigo-600 dark:text-indigo-400">
+              <span className="truncate text-xs font-semibold">Total Inquiries</span>
+              <ClipboardList className="h-4 w-4 shrink-0" />
+            </div>
+            <div className="mt-1 truncate font-display text-2xl font-bold tabular-nums text-foreground">
+              <NumberTicker value={openInquiries.length} prefix="" />
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+              <span className="truncate">
+                {dueInquiriesCount > 0 ? `${dueInquiriesCount} due/today` : 'View & Convert'}
+              </span>
+              <ChevronRight className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </div>
+        </button>
       </div>
 
       {/* Responsive Pending & Expiring Grid */}

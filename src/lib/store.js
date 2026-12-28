@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import Member from '@/lib/models/Member';
+import Inquiry from '@/lib/models/Inquiry';
 import Trainer from '@/lib/models/Trainer';
 import Expense from '@/lib/models/Expense';
 import Setting from '@/lib/models/Setting';
@@ -10,7 +11,7 @@ import { connectDb } from '@/lib/db';
 const LOCAL_DB_PATH = path.join(process.cwd(), 'data', 'local-db.json');
 
 const DEFAULT_RATES = { 1: 0, 3: 0, 6: 0, 12: 0 };
-const emptyDb = () => ({ mem: [], tr: [], ex: [], users: [], rates: { ...DEFAULT_RATES } });
+const emptyDb = () => ({ mem: [], inq: [], tr: [], ex: [], users: [], rates: { ...DEFAULT_RATES } });
 
 export const sanitizeUser = (doc) => {
   if (!doc) return null;
@@ -36,6 +37,7 @@ async function readLocalDb() {
     const parsed = JSON.parse(raw);
     return {
       mem: Array.isArray(parsed.mem) ? parsed.mem : [],
+      inq: Array.isArray(parsed.inq) ? parsed.inq : [],
       tr: Array.isArray(parsed.tr) ? parsed.tr : [],
       ex: Array.isArray(parsed.ex) ? parsed.ex : [],
       users: Array.isArray(parsed.users) ? parsed.users : [],
@@ -69,8 +71,9 @@ export const store = {
   async getBootstrap() {
     const mode = await resolveBackend();
     if (mode === 'mongodb') {
-      const [mem, tr, ex, setting] = await Promise.all([
+      const [mem, inq, tr, ex, setting] = await Promise.all([
         Member.find().sort({ createdAt: 1 }).lean(),
+        Inquiry.find().sort({ createdAt: 1 }).lean(),
         Trainer.find().sort({ createdAt: 1 }).lean(),
         Expense.find().sort({ d: -1, createdAt: -1 }).lean(),
         Setting.findOne({ key: 'default' }).lean()
@@ -82,6 +85,7 @@ export const store = {
       return {
         mode,
         mem: mem.map(clean),
+        inq: inq.map(clean),
         tr: tr.map(clean),
         ex: ex.map(clean),
         rates: setting?.rates || { ...DEFAULT_RATES }
@@ -191,6 +195,109 @@ export const store = {
     return member;
   },
 
+  async createInquiry(payload) {
+    const mode = await resolveBackend();
+    const doc = {
+      id: payload.id || uid(),
+      name: String(payload.name || '').trim(),
+      mob: String(payload.mob || '').trim(),
+      dob: String(payload.dob || '').trim(),
+      emergencyContact: String(payload.emergencyContact || '').trim(),
+      address: String(payload.address || '').trim(),
+      interestedType: payload.interestedType === 'PT' ? 'PT' : 'Gym',
+      months: Number(payload.months) || 1,
+      tr: String(payload.tr || ''),
+      expectedStartDate: String(payload.expectedStartDate || '').trim(),
+      quotedFee: Number(payload.quotedFee) || 0,
+      notes: String(payload.notes || '').trim(),
+      status: ['open', 'converted', 'closed'].includes(payload.status) ? payload.status : 'open',
+      convertedMemberId: String(payload.convertedMemberId || ''),
+      convertedAt: String(payload.convertedAt || '')
+    };
+    if (mode === 'mongodb') {
+      const created = await Inquiry.create(doc);
+      return created.toJSON();
+    }
+    const db = await readLocalDb();
+    db.inq = Array.isArray(db.inq) ? db.inq : [];
+    db.inq.push(doc);
+    await writeLocalDb(db);
+    return doc;
+  },
+
+  async updateInquiry(id, patch) {
+    const mode = await resolveBackend();
+    const allowed = [
+      'name',
+      'mob',
+      'dob',
+      'emergencyContact',
+      'address',
+      'interestedType',
+      'months',
+      'tr',
+      'expectedStartDate',
+      'quotedFee',
+      'notes',
+      'status',
+      'convertedMemberId',
+      'convertedAt'
+    ];
+    const update = {};
+    for (const k of allowed) {
+      if (patch[k] !== undefined) update[k] = patch[k];
+    }
+    if (mode === 'mongodb') {
+      const updated = await Inquiry.findOneAndUpdate({ id }, { $set: update }, { new: true });
+      return updated ? updated.toJSON() : null;
+    }
+    const db = await readLocalDb();
+    db.inq = Array.isArray(db.inq) ? db.inq : [];
+    const idx = db.inq.findIndex((q) => q.id === id);
+    if (idx === -1) return null;
+    db.inq[idx] = { ...db.inq[idx], ...update };
+    await writeLocalDb(db);
+    return db.inq[idx];
+  },
+
+  async deleteInquiry(id) {
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const res = await Inquiry.deleteOne({ id });
+      return res.deletedCount > 0;
+    }
+    const db = await readLocalDb();
+    db.inq = Array.isArray(db.inq) ? db.inq : [];
+    const before = db.inq.length;
+    db.inq = db.inq.filter((q) => q.id !== id);
+    await writeLocalDb(db);
+    return db.inq.length < before;
+  },
+
+  async convertInquiryToMember(inquiryId, memberPayload) {
+    const mode = await resolveBackend();
+    const existing =
+      mode === 'mongodb'
+        ? await Inquiry.findOne({ id: inquiryId }).lean()
+        : ((await readLocalDb()).inq || []).find((q) => q.id === inquiryId);
+    if (!existing) return null;
+    if (existing.status === 'converted') {
+      const err = new Error('This inquiry has already been converted to a member.');
+      err.status = 409;
+      err.code = 'ALREADY_CONVERTED';
+      throw err;
+    }
+
+    const member = await this.createMember(memberPayload);
+    const convertedAt = new Date().toISOString();
+    const inquiry = await this.updateInquiry(inquiryId, {
+      status: 'converted',
+      convertedMemberId: member.id,
+      convertedAt
+    });
+    return { member, inquiry };
+  },
+
   async deleteMember(id) {
     const mode = await resolveBackend();
     if (mode === 'mongodb') {
@@ -293,16 +400,22 @@ export const store = {
   async restoreBackup(payload) {
     const mode = await resolveBackend();
     const mem = Array.isArray(payload.mem) ? payload.mem : [];
+    const inq = Array.isArray(payload.inq) ? payload.inq : null;
     const tr = Array.isArray(payload.tr) ? payload.tr : [];
     const ex = Array.isArray(payload.ex) ? payload.ex : [];
     const rates = payload.rates || { ...DEFAULT_RATES };
 
     if (mode === 'mongodb') {
-      await Promise.all([Member.deleteMany({}), Trainer.deleteMany({}), Expense.deleteMany({})]);
+      const tasks = [Member.deleteMany({}), Trainer.deleteMany({}), Expense.deleteMany({})];
+      if (inq) tasks.push(Inquiry.deleteMany({}));
+      await Promise.all(tasks);
       if (mem.length) {
         await Member.insertMany(
           mem.map((m) => ({ ...m, id: m.id || uid(), pays: normalizePays(m.pays) }))
         );
+      }
+      if (inq?.length) {
+        await Inquiry.insertMany(inq.map((q) => ({ ...q, id: q.id || uid() })));
       }
       if (tr.length) await Trainer.insertMany(tr.map((t) => ({ ...t, id: t.id || uid() })));
       if (ex.length) await Expense.insertMany(ex.map((e) => ({ ...e, id: e.id || uid() })));
@@ -310,7 +423,15 @@ export const store = {
       return this.getBootstrap();
     }
 
-    const next = { ...(await readLocalDb()), mem, tr, ex, rates };
+    const existingLocal = await readLocalDb();
+    const next = {
+      ...existingLocal,
+      mem,
+      inq: inq || existingLocal.inq || [],
+      tr,
+      ex,
+      rates
+    };
     await writeLocalDb(next);
     return { mode, ...next };
   },

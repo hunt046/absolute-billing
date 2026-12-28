@@ -133,8 +133,8 @@ export function SaasLandingPage() {
     const digits = String(PLATFORM_BRAND.whatsappNumber || '').replace(/\D/g, '');
     if (digits.length < 10) return null;
     const text = submittedLead
-      ? `Hi! I submitted a setup request on ${PLATFORM_BRAND.name}.\nGym: ${submittedLead.gymName}\nName: ${submittedLead.name}\nMobile: ${submittedLead.mob}\nPlan: ₹${PLATFORM_BRAND.annualPrice}/Year`
-      : `Hi! I want a live demo of ${PLATFORM_BRAND.name} (₹${PLATFORM_BRAND.annualPrice}/Year Gym Billing App).`;
+      ? `Hi! I submitted a setup request on ${PLATFORM_BRAND.name}.\nGym: ${submittedLead.gymName}\nName: ${submittedLead.name}\nMobile: ${submittedLead.mob}\nPlan: ₹${PLATFORM_BRAND.monthlyPrice}/Month`
+      : `Hi! I want a live demo of ${PLATFORM_BRAND.name} (₹${PLATFORM_BRAND.monthlyPrice}/Month Gym Billing App).`;
     const phone = digits.length === 10 ? `91${digits}` : digits;
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   })();
@@ -172,7 +172,7 @@ export function SaasLandingPage() {
               Features
             </a>
             <a href="#pricing" className="transition-colors hover:text-primary">
-              ₹{PLATFORM_BRAND.annualPrice.toLocaleString('en-IN')}/Yr Plan
+              ₹{PLATFORM_BRAND.monthlyPrice}/Mo Plan
             </a>
             <a href="#faq" className="transition-colors hover:text-primary">
               FAQ
@@ -259,7 +259,7 @@ export function SaasLandingPage() {
                     className="h-12 w-full px-5 text-sm sm:w-auto"
                   >
                     <Dumbbell className="h-4 w-4 shrink-0" />
-                    <span>Launch Your Gym · ₹{PLATFORM_BRAND.annualPrice.toLocaleString('en-IN')}/Yr</span>
+                    <span>Launch Your Gym · ₹{PLATFORM_BRAND.monthlyPrice}/Mo</span>
                     <ArrowRight className="h-4 w-4 shrink-0" />
                   </MovingBorderButton>
                 </a>
@@ -656,7 +656,7 @@ export function SaasLandingPage() {
                   step: '02',
                   icon: UserCheck,
                   title: 'White-Label Portal Ready',
-                  body: 'We configure your private club workspace and activate your ₹4,999/Yr license.'
+                  body: `We configure your private club workspace and activate your ₹${PLATFORM_BRAND.monthlyPrice}/month license.`
                 },
                 {
                   step: '03',
@@ -695,25 +695,25 @@ export function SaasLandingPage() {
           <SpotlightCard className="border-blue-500/35 bg-gradient-to-br from-card via-card to-blue-600/[0.1] p-5 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant="brand" className="px-3 py-1 text-[11px] uppercase tracking-wider">
-                All-Inclusive Club License
+                All-Inclusive Monthly Plan
               </Badge>
               <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                Less Than ₹14 / Day
+                ~₹13 / Day · Zero Extra Cost
               </span>
             </div>
 
             <div className="mt-4 flex items-baseline gap-2 sm:mt-5">
               <span className="font-display text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl">
-                ₹{PLATFORM_BRAND.annualPrice.toLocaleString('en-IN')}
+                ₹{PLATFORM_BRAND.monthlyPrice}
               </span>
-              <span className="text-sm font-semibold text-muted-foreground">/ year</span>
+              <span className="text-sm font-semibold text-muted-foreground">/ month</span>
             </div>
 
             <p className="mt-2 font-display text-sm font-bold uppercase tracking-wider text-primary">
-              &ldquo;One Member Renewal Pays For Your Full Software Year.&rdquo;
+              &ldquo;Less Than Half One Member&apos;s Fee. Zero Extra Charges.&rdquo;
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              No per-member tax. No sudden renewal hikes. Everything included out of the box.
+              All-inclusive pricing — no per-member tax, no setup fee, and no hidden renewals.
             </p>
 
             <ul className="mt-5 space-y-2.5 text-sm">
@@ -759,7 +759,7 @@ export function SaasLandingPage() {
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     Thank you, <b>{submittedLead.name}</b>. We will reach out on{' '}
                     <b className="font-mono text-foreground">{submittedLead.mob}</b> shortly to activate your
-                    ₹{PLATFORM_BRAND.annualPrice.toLocaleString('en-IN')}/year portal.
+                    ₹{PLATFORM_BRAND.monthlyPrice}/month portal.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {whatsappDirectUrl && (
@@ -857,7 +857,7 @@ export function SaasLandingPage() {
                     <span>
                       {submitting
                         ? 'Submitting Request...'
-                        : `Request ₹${PLATFORM_BRAND.annualPrice.toLocaleString('en-IN')}/Yr Plan`}
+                        : `Start FitLedger · ₹${PLATFORM_BRAND.monthlyPrice}/Mo`}
                     </span>
                   </MovingBorderButton>
 

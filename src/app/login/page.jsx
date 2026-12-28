@@ -104,9 +104,13 @@ export default function LoginPage() {
               initial={{ scale: 0.85, rotate: -6 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-sky-500 text-white ring-4 ring-primary/30 shadow-[0_12px_36px_-6px_rgba(37,99,235,0.55)] sm:h-24 sm:w-24"
+              className="relative h-20 w-20 overflow-hidden rounded-3xl bg-slate-950 ring-4 ring-primary/35 shadow-[0_12px_36px_-6px_rgba(37,99,235,0.55)] sm:h-24 sm:w-24"
             >
-              <Dumbbell className="h-10 w-10 sm:h-12 sm:w-12" strokeWidth={2.3} />
+              <img
+                src={PLATFORM_BRAND.logoUrl}
+                alt={`${PLATFORM_BRAND.name} Logo`}
+                className="h-full w-full object-cover"
+              />
             </motion.div>
           </div>
 

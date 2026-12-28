@@ -36,7 +36,11 @@ import { Input, Label, Textarea } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { Sheet } from '@/components/ui/sheet';
 import { PillTabs } from '@/components/ui/tabs';
-import { DEFAULT_CLUB_ID, normalizeReceiptPrefix } from '@/lib/club-constants';
+import {
+  DEFAULT_CLUB_ID,
+  PLATFORM_BRAND,
+  normalizeReceiptPrefix
+} from '@/lib/club-constants';
 import { compressLogoFile, daysRemaining, formatDate, formatMoney, today, toIsoDate } from '@/lib/utils';
 import { useTheme } from '@/lib/use-theme';
 
@@ -464,12 +468,16 @@ export default function SuperAdminPage() {
         <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl sm:px-6 md:rounded-t-3xl">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
-                <Crown className="h-5 w-5" />
+              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-2xl bg-slate-950 ring-2 ring-primary/35 shadow-md">
+                <img
+                  src={PLATFORM_BRAND.logoUrl}
+                  alt={`${PLATFORM_BRAND.name} Logo`}
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div className="min-w-0">
                 <h1 className="truncate font-display text-lg font-extrabold uppercase leading-none tracking-wide">
-                  PLATFORM CONSOLE
+                  {PLATFORM_BRAND.name} CONSOLE
                 </h1>
                 <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-widest text-primary">
                   White-Label SaaS Control

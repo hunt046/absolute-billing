@@ -147,8 +147,12 @@ export function SaasLandingPage() {
       <header className="safe-top sticky top-0 z-40 border-b border-border/75 bg-background/85 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
           <Link href="/" className="flex min-w-0 items-center gap-2.5">
-            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 via-blue-600 to-sky-500 text-white shadow-[0_6px_20px_-4px_rgba(37,99,235,0.55)] sm:h-10 sm:w-10 sm:rounded-2xl">
-              <Dumbbell className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.4} />
+            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl bg-slate-950 ring-2 ring-primary/30 shadow-[0_6px_20px_-4px_rgba(37,99,235,0.55)] sm:h-10 sm:w-10 sm:rounded-2xl">
+              <img
+                src={PLATFORM_BRAND.logoUrl}
+                alt={`${PLATFORM_BRAND.name} Logo`}
+                className="h-full w-full object-cover"
+              />
             </div>
             <div className="min-w-0">
               <span className="block truncate font-display text-lg font-extrabold uppercase leading-none tracking-wider sm:text-xl">
@@ -876,7 +880,11 @@ export function SaasLandingPage() {
       <footer className="relative z-10 border-t border-border/80 bg-card/70 py-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-muted-foreground sm:px-6">
           <div className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
-            <Dumbbell className="h-4 w-4 text-primary" />
+            <img
+              src={PLATFORM_BRAND.logoUrl}
+              alt={`${PLATFORM_BRAND.name} Logo`}
+              className="h-5 w-5 rounded-md object-cover"
+            />
             <span>{PLATFORM_BRAND.name}</span>
             <span className="text-muted-foreground">· Built For Strength Clubs & PT Studios</span>
           </div>

@@ -5,26 +5,31 @@ import { motion } from 'framer-motion';
 import {
   Cake,
   Calendar,
+  Check,
   ChevronDown,
   Dumbbell,
   Edit3,
   FileText,
+  Gift,
   IndianRupee,
   MapPin,
   Phone,
   PhoneCall,
   Plus,
   RefreshCw,
+  RotateCcw,
+  Trophy,
   UserCheck
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
+import { FeatureGate } from '@/components/ui/feature-gate';
+import { formatMemberPackageLabel, getAttendanceStats } from '@/lib/promo-offers';
 import {
   daysRemaining,
   formatDate,
-  formatDuration,
   formatMoney,
   getDue,
   getPaid,
@@ -33,6 +38,7 @@ import {
 
 export function MemberCard({
   member,
+  club,
   trainerName,
   onPay,
   onRenew,
@@ -40,6 +46,9 @@ export function MemberCard({
   onDelete,
   onReceipt,
   onIncrementSession,
+  onOfferCheckIn,
+  onSettleCashback,
+  canManageCashback = false,
   index = 0
 }) {
   const [showHistory, setShowHistory] = useState(false);
@@ -50,6 +59,9 @@ export function MemberCard({
   const fee = Number(member.fee || 0);
   const pct = fee > 0 ? Math.min(100, Math.round((paid / fee) * 100)) : 100;
   const ptPaidSplit = member.type === 'PT' ? getPtShare(paid > 0 ? paid : fee) : null;
+  const offerStats = getAttendanceStats(member);
+  const bonusMonths =
+    member?.offer?.kind === 'bonus_months' ? Number(member?.offer?.bonusMonths || 0) : 0;
 
   const statusBadge =
     dLeft < 0 ? (
@@ -80,7 +92,7 @@ export function MemberCard({
                 </h4>
                 <Badge variant={member.type === 'PT' ? 'brand' : 'outline'}>
                   {member.type === 'PT' ? <UserCheck className="h-3 w-3" /> : <Dumbbell className="h-3 w-3" />}
-                  {member.type} · {formatDuration(member.months, 'short')}
+                  {member.type} · {formatMemberPackageLabel(member, 'short')}
                 </Badge>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
@@ -152,6 +164,103 @@ export function MemberCard({
                 </p>
               )}
             </div>
+          )}
+
+          {/* Optional Promotional Offer Tracker (Modular Feature Gate: promoOffers) */}
+          {member?.offer && (
+            <FeatureGate club={club} feature="promoOffers">
+              {bonusMonths > 0 && (
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-indigo-500/25 bg-indigo-500/[0.08] px-3 py-2 text-xs">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-indigo-700 dark:text-indigo-300">
+                    <Gift className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{member.offer.title}</span>
+                  </span>
+                  <Badge variant="brand" className="shrink-0">
+                    +{bonusMonths}M Free
+                  </Badge>
+                </div>
+              )}
+
+              {offerStats && (
+                <div className="mt-2.5 space-y-2 rounded-xl border border-blue-500/25 bg-blue-500/[0.06] p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 font-bold text-foreground">
+                      <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                      <span className="truncate">{member.offer.title}</span>
+                    </span>
+                    <Badge
+                      variant={
+                        offerStats.paid ? 'success' : offerStats.eligible ? 'warning' : 'brand'
+                      }
+                      className="shrink-0 font-mono"
+                    >
+                      {offerStats.paid
+                        ? `Paid ${formatMoney(offerStats.reward)}`
+                        : offerStats.eligible
+                          ? `Eligible ${formatMoney(offerStats.reward)}`
+                          : `${offerStats.done}/${offerStats.target}d`}
+                    </Badge>
+                  </div>
+
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        offerStats.eligible ? 'bg-emerald-500' : 'bg-primary'
+                      }`}
+                      style={{ width: `${offerStats.pct}%` }}
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-muted-foreground">
+                      {offerStats.paid
+                        ? `Cashback settled (${formatDate(offerStats.paidDate)})`
+                        : offerStats.eligible
+                          ? `Target achieved! ${formatMoney(offerStats.reward)} ready.`
+                          : `${offerStats.remaining} more days for ${formatMoney(offerStats.reward)}`}
+                    </span>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      {!offerStats.paid && onOfferCheckIn && (
+                        offerStats.checkedInToday ? (
+                          <>
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                              <Check className="h-3 w-3" /> Today Done
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onOfferCheckIn(member, 'undo-checkin')}
+                              className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+                              title="Undo today's check-in"
+                            >
+                              <RotateCcw className="h-3 w-3" /> Undo
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onOfferCheckIn(member, 'checkin')}
+                            className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary px-2.5 text-[11px] font-bold text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-95"
+                          >
+                            <Plus className="h-3 w-3" /> 1 Day Check-In
+                          </button>
+                        )
+                      )}
+
+                      {!offerStats.paid && offerStats.eligible && canManageCashback && onSettleCashback && (
+                        <button
+                          type="button"
+                          onClick={() => onSettleCashback(member)}
+                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-95"
+                        >
+                          <IndianRupee className="h-3 w-3" /> Pay Cashback
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </FeatureGate>
           )}
 
           {/* Fee progress */}

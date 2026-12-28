@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { store } from '@/lib/store';
 import { jsonError } from '@/lib/api-response';
 import { requireSession } from '@/lib/auth';
+import { hasClubFeature } from '@/lib/feature-modules';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,14 @@ export async function POST(req) {
         { status: 400 }
       );
     }
-    const created = await store.createMember(body, auth.user.clubId);
+    const payload = { ...body };
+    if (payload.offer !== undefined) {
+      const club = await store.getClub(auth.user.clubId);
+      if (!hasClubFeature(club, 'promoOffers')) {
+        delete payload.offer;
+      }
+    }
+    const created = await store.createMember(payload, auth.user.clubId);
     return NextResponse.json(created, { status: 201 });
   } catch (err) {
     return jsonError(err);

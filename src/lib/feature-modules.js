@@ -17,15 +17,15 @@
  *  3. Wrap UI sections/tabs with `<FeatureGate club={club} feature="myKey">...</FeatureGate>`.
  */
 export const FEATURE_MODULES = [
-  // Example future module:
-  // {
-  //   key: 'lockerBilling',
-  //   name: 'Locker Rentals',
-  //   tag: 'Custom Add-On',
-  //   category: 'Operations',
-  //   description: 'Track numbered lockers, monthly deposits & locker expiry alerts.',
-  //   defaultEnabled: false
-  // }
+  {
+    key: 'promoOffers',
+    name: 'Promotional Offers & Cashback',
+    tag: 'Custom Add-On',
+    category: 'Growth & Offers',
+    description:
+      'Create bonus free-month packages (+1/+2/+3 months free) & attendance cashback challenges with daily check-in tracking and cashback settlement.',
+    defaultEnabled: false
+  }
 ];
 
 export const FEATURE_MODULE_KEYS = new Set(FEATURE_MODULES.map((m) => m.key));

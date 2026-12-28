@@ -15,7 +15,13 @@ import {
   normalizeClub,
   normalizeReceiptPrefix
 } from '@/lib/club-constants';
-import { normalizeClubFeatures } from '@/lib/feature-modules';
+import { hasClubFeature, normalizeClubFeatures } from '@/lib/feature-modules';
+import {
+  OFFER_KINDS,
+  normalizeMemberOffer,
+  normalizeOfferList
+} from '@/lib/promo-offers';
+import { today } from '@/lib/utils';
 
 const LOCAL_DB_PATH = path.join(process.cwd(), 'data', 'local-db.json');
 
@@ -28,7 +34,8 @@ const emptyDb = () => ({
   ex: [],
   users: [],
   rates: { ...DEFAULT_RATES },
-  ratesByClub: {}
+  ratesByClub: {},
+  offersByClub: {}
 });
 
 export const sanitizeUser = (doc) => {
@@ -103,7 +110,8 @@ async function readLocalDb() {
       ex: Array.isArray(parsed.ex) ? parsed.ex : [],
       users: Array.isArray(parsed.users) ? parsed.users : [],
       rates: parsed.rates || { ...DEFAULT_RATES },
-      ratesByClub: parsed.ratesByClub || {}
+      ratesByClub: parsed.ratesByClub || {},
+      offersByClub: parsed.offersByClub || {}
     };
   } catch {
     return emptyDb();
@@ -511,6 +519,9 @@ export const store = {
         Expense.find(filter).sort({ d: -1, createdAt: -1 }).lean(),
         Setting.findOne(settingFilter).lean()
       ]);
+      const offers = hasClubFeature(club, 'promoOffers')
+        ? normalizeOfferList(setting?.offers)
+        : [];
       return {
         mode,
         club,
@@ -518,7 +529,8 @@ export const store = {
         inq: inq.map(clean),
         tr: tr.map(clean),
         ex: ex.map(clean),
-        rates: setting?.rates || { ...DEFAULT_RATES }
+        rates: setting?.rates || { ...DEFAULT_RATES },
+        offers
       };
     }
     const db = await readLocalDb();
@@ -526,6 +538,9 @@ export const store = {
       cid === DEFAULT_CLUB_ID
         ? db.rates || { ...DEFAULT_RATES }
         : db.ratesByClub?.[cid] || { ...DEFAULT_RATES };
+    const offers = hasClubFeature(club, 'promoOffers')
+      ? normalizeOfferList(db.offersByClub?.[cid])
+      : [];
     return {
       mode,
       club,
@@ -533,7 +548,8 @@ export const store = {
       inq: db.inq.filter((q) => belongsToClub(q, cid)),
       tr: db.tr.filter((t) => belongsToClub(t, cid)),
       ex: db.ex.filter((e) => belongsToClub(e, cid)),
-      rates
+      rates,
+      offers
     };
   },
 
@@ -556,7 +572,8 @@ export const store = {
       fee: Number(payload.fee) || 0,
       sessionsTotal: Number(payload.sessionsTotal) || 0,
       sessionsDone: Number(payload.sessionsDone) || 0,
-      pays: normalizePays(payload.pays)
+      pays: normalizePays(payload.pays),
+      ...(payload.offer !== undefined ? { offer: normalizeMemberOffer(payload.offer) } : {})
     };
     if (mode === 'mongodb') {
       const created = await Member.create(doc);
@@ -585,12 +602,18 @@ export const store = {
       'fee',
       'sessionsTotal',
       'sessionsDone',
-      'pays'
+      'pays',
+      'offer'
     ];
     const update = {};
     for (const k of allowed) {
       if (patch[k] !== undefined) {
-        update[k] = k === 'pays' ? normalizePays(patch[k]) : patch[k];
+        update[k] =
+          k === 'pays'
+            ? normalizePays(patch[k])
+            : k === 'offer'
+              ? normalizeMemberOffer(patch[k])
+              : patch[k];
       }
     }
     if (mode === 'mongodb') {
@@ -874,6 +897,148 @@ export const store = {
     }
     await writeLocalDb(db);
     return cleanRates;
+  },
+
+  async getClubOffers(clubId = DEFAULT_CLUB_ID) {
+    const cid = normalizeClubId(clubId);
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const settingFilter =
+        cid === DEFAULT_CLUB_ID
+          ? { key: { $in: ['default', DEFAULT_CLUB_ID] } }
+          : { key: cid };
+      const setting = await Setting.findOne(settingFilter).lean();
+      return normalizeOfferList(setting?.offers);
+    }
+    const db = await readLocalDb();
+    return normalizeOfferList(db.offersByClub?.[cid]);
+  },
+
+  async updateClubOffers(offers, clubId = DEFAULT_CLUB_ID) {
+    const cid = normalizeClubId(clubId);
+    const cleanOffers = normalizeOfferList(offers);
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const key = cid === DEFAULT_CLUB_ID ? 'default' : cid;
+      const updated = await Setting.findOneAndUpdate(
+        { key },
+        { $set: { key, clubId: cid, offers: cleanOffers } },
+        { new: true, upsert: true }
+      );
+      return normalizeOfferList(updated.toJSON().offers);
+    }
+    const db = await readLocalDb();
+    db.offersByClub = db.offersByClub || {};
+    db.offersByClub[cid] = cleanOffers;
+    await writeLocalDb(db);
+    return cleanOffers;
+  },
+
+  async toggleMemberOfferCheckIn(id, { action = 'checkin', date = today() }, clubId = DEFAULT_CLUB_ID) {
+    const cid = normalizeClubId(clubId);
+    const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))
+      ? String(date)
+      : today();
+    const mode = await resolveBackend();
+
+    const applyCheckIn = (memberDoc) => {
+      const offer = normalizeMemberOffer(memberDoc?.offer);
+      if (!offer || offer.kind !== OFFER_KINDS.ATTENDANCE_CASHBACK) {
+        const err = new Error('This member is not enrolled in an attendance cashback offer.');
+        err.status = 400;
+        throw err;
+      }
+      const nextDates = new Set(offer.attendedDates || []);
+      if (action === 'undo-checkin') {
+        nextDates.delete(targetDate);
+      } else {
+        nextDates.add(targetDate);
+      }
+      return {
+        ...offer,
+        attendedDates: Array.from(nextDates).sort()
+      };
+    };
+
+    if (mode === 'mongodb') {
+      const filter = scopedIdFilter(id, cid);
+      const existing = await Member.findOne(filter).lean();
+      if (!existing) return null;
+      const nextOffer = applyCheckIn(existing);
+      const updated = await Member.findOneAndUpdate(
+        filter,
+        { $set: { offer: nextOffer } },
+        { new: true }
+      );
+      return updated ? updated.toJSON() : null;
+    }
+
+    const db = await readLocalDb();
+    const idx = db.mem.findIndex((m) => m.id === id && belongsToClub(m, cid));
+    if (idx === -1) return null;
+    const nextOffer = applyCheckIn(db.mem[idx]);
+    db.mem[idx] = { ...db.mem[idx], offer: nextOffer };
+    await writeLocalDb(db);
+    return db.mem[idx];
+  },
+
+  async settleMemberCashback(
+    id,
+    { recordExpense = true, payMode = 'Cash', date = today() } = {},
+    clubId = DEFAULT_CLUB_ID
+  ) {
+    const cid = normalizeClubId(clubId);
+    const mode = await resolveBackend();
+    let existing = null;
+    if (mode === 'mongodb') {
+      existing = clean(await Member.findOne(scopedIdFilter(id, cid)).lean());
+    } else {
+      const db = await readLocalDb();
+      existing = db.mem.find((m) => m.id === id && belongsToClub(m, cid)) || null;
+    }
+    if (!existing) return null;
+
+    const offer = normalizeMemberOffer(existing.offer);
+    if (!offer || offer.kind !== OFFER_KINDS.ATTENDANCE_CASHBACK) {
+      const err = new Error('Member is not enrolled in a cashback challenge.');
+      err.status = 400;
+      throw err;
+    }
+    if (offer.cashbackPaid) {
+      const err = new Error('Cashback has already been settled for this member.');
+      err.status = 409;
+      throw err;
+    }
+    if ((offer.attendedDates || []).length < Number(offer.targetDays || 1)) {
+      const err = new Error(
+        `Attendance target not met (${offer.attendedDates.length}/${offer.targetDays} days).`
+      );
+      err.status = 400;
+      throw err;
+    }
+
+    let expense = null;
+    if (recordExpense && Number(offer.cashbackAmount) > 0) {
+      expense = await this.createExpense(
+        {
+          cat: 'Cashback Payout',
+          note: `${existing.name} · ${offer.title} (${offer.targetDays}d)`,
+          a: Number(offer.cashbackAmount),
+          d: date || today(),
+          mode: payMode || 'Cash'
+        },
+        cid
+      );
+    }
+
+    const updatedOffer = {
+      ...offer,
+      cashbackPaid: true,
+      cashbackPaidDate: date || today(),
+      cashbackExpenseId: expense?.id || ''
+    };
+    const member = await this.updateMember(id, { offer: updatedOffer }, cid);
+    return { member, expense };
   },
 
   async restoreBackup(payload, clubId = DEFAULT_CLUB_ID) {

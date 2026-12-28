@@ -30,7 +30,8 @@ const MemberSchema = new mongoose.Schema(
     fee: { type: Number, required: true, min: 0 },
     sessionsTotal: { type: Number, default: 0, min: 0 },
     sessionsDone: { type: Number, default: 0, min: 0 },
-    pays: { type: [PaymentSchema], default: [] }
+    pays: { type: [PaymentSchema], default: [] },
+    offer: { type: mongoose.Schema.Types.Mixed, default: null }
   },
   {
     timestamps: true,

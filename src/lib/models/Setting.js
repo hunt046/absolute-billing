@@ -7,6 +7,10 @@ const SettingSchema = new mongoose.Schema(
     rates: {
       type: Object,
       default: { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 }
+    },
+    offers: {
+      type: mongoose.Schema.Types.Mixed,
+      default: []
     }
   },
   {

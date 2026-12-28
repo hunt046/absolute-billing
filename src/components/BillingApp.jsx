@@ -36,7 +36,7 @@ import { useTheme } from '@/lib/use-theme';
 export default function BillingApp() {
   const router = useRouter();
   const [club, setClub] = useState(DEFAULT_CLUB);
-  const [db, setDb] = useState({ mem: [], inq: [], tr: [], ex: [], rates: { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 } });
+  const [db, setDb] = useState({ mem: [], inq: [], tr: [], ex: [], rates: { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 }, offers: [] });
   const [currentUser, setCurrentUser] = useState(null);
   const [storageMode, setStorageMode] = useState('mongodb');
   const [loading, setLoading] = useState(true);
@@ -79,7 +79,8 @@ export default function BillingApp() {
         inq: data.inq || [],
         tr: data.tr || [],
         ex: data.ex || [],
-        rates: data.rates || { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 }
+        rates: data.rates || { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 },
+        offers: data.offers || []
       });
       setCurrentUser(data.user || null);
       setStorageMode(data.mode || 'mongodb');
@@ -214,6 +215,53 @@ export default function BillingApp() {
     const res = await api.updateSettings(rates, storageMode);
     setDb((prev) => ({ ...prev, rates: res.rates || rates }));
     notify('Package rates saved.');
+  };
+
+  const handleSaveOffers = async (offers) => {
+    const res = await api.saveOffers(offers, storageMode);
+    setDb((prev) => ({ ...prev, offers: res.offers || offers }));
+    notify('Promotional offers updated.');
+  };
+
+  const handleOfferCheckIn = async (member, action = 'checkin') => {
+    const res = await api.checkInOffer(member.id, { action, date: today() }, storageMode);
+    if (res?.member) {
+      setDb((prev) => ({
+        ...prev,
+        mem: prev.mem.map((m) => (m.id === res.member.id ? res.member : m))
+      }));
+      const done = (res.member.offer?.attendedDates || []).length;
+      const target = res.member.offer?.targetDays || 0;
+      notify(
+        action === 'undo-checkin'
+          ? `Removed today's check-in (${done}/${target}).`
+          : `Attendance checked in (${done}/${target})!`
+      );
+    }
+  };
+
+  const handleSettleCashback = async (member) => {
+    try {
+      const res = await api.settleCashback(
+        member.id,
+        { recordExpense: true, payMode: 'Cash', date: today() },
+        storageMode
+      );
+      if (res?.member) {
+        setDb((prev) => ({
+          ...prev,
+          mem: prev.mem.map((m) => (m.id === res.member.id ? res.member : m)),
+          ex: res.expense ? [res.expense, ...prev.ex] : prev.ex
+        }));
+        notify(
+          res.expense
+            ? `Cashback settled & ₹${res.expense.a} expense logged!`
+            : 'Cashback settled!'
+        );
+      }
+    } catch (err) {
+      notify(err.message || 'Unable to settle cashback.', 'error');
+    }
   };
 
   const handleSaveClub = async (patch) => {
@@ -407,6 +455,8 @@ export default function BillingApp() {
                 {tab === 'home' && (
                   <DashboardView
                     db={db}
+                    club={club}
+                    canManageCashback={currentUser?.role === 'admin'}
                     month={month}
                     onMonthChange={setMonth}
                     onNewMember={() => setMemberSheet({ open: true, mode: 'new', member: null })}
@@ -417,6 +467,8 @@ export default function BillingApp() {
                     onDeleteMember={handleDeleteMember}
                     onReceipt={(m) => setReceiptSheet({ open: true, member: m })}
                     onIncrementSession={handleIncrementSession}
+                    onOfferCheckIn={handleOfferCheckIn}
+                    onSettleCashback={handleSettleCashback}
                   />
                 )}
                 {tab === 'inq' && (
@@ -435,6 +487,8 @@ export default function BillingApp() {
                   <MembersView
                     members={db.mem}
                     trainers={db.tr}
+                    club={club}
+                    canManageCashback={currentUser?.role === 'admin'}
                     onNewMember={() => setMemberSheet({ open: true, mode: 'new', member: null })}
                     onPay={(m) => setPaySheet({ open: true, member: m })}
                     onRenew={(m) => setMemberSheet({ open: true, mode: 'renew', member: m })}
@@ -442,12 +496,16 @@ export default function BillingApp() {
                     onDeleteMember={handleDeleteMember}
                     onReceipt={(m) => setReceiptSheet({ open: true, member: m })}
                     onIncrementSession={handleIncrementSession}
+                    onOfferCheckIn={handleOfferCheckIn}
+                    onSettleCashback={handleSettleCashback}
                   />
                 )}
                 {tab === 'tr' && (
                   <TrainersView
                     trainers={db.tr}
                     members={db.mem}
+                    club={club}
+                    canManageCashback={currentUser?.role === 'admin'}
                     onCreateTrainer={handleCreateTrainer}
                     onDeleteTrainer={handleDeleteTrainer}
                     onPay={(m) => setPaySheet({ open: true, member: m })}
@@ -456,6 +514,8 @@ export default function BillingApp() {
                     onDeleteMember={handleDeleteMember}
                     onReceipt={(m) => setReceiptSheet({ open: true, member: m })}
                     onIncrementSession={handleIncrementSession}
+                    onOfferCheckIn={handleOfferCheckIn}
+                    onSettleCashback={handleSettleCashback}
                   />
                 )}
                 {tab === 'ex' && (
@@ -483,6 +543,8 @@ export default function BillingApp() {
         initialMember={memberSheet.member}
         trainers={db.tr}
         rates={db.rates}
+        club={club}
+        offers={db.offers}
         onClose={() => setMemberSheet({ open: false, mode: 'new', member: null })}
         onSubmit={handleMemberSubmit}
       />
@@ -514,6 +576,7 @@ export default function BillingApp() {
         onToggleTheme={toggleTheme}
         onSaveClub={handleSaveClub}
         onSaveRates={handleSaveRates}
+        onSaveOffers={handleSaveOffers}
         onRestoreBackup={handleRestoreBackup}
         onLogout={handleLogout}
       />

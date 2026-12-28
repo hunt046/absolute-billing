@@ -40,6 +40,8 @@ const EXPIRING_PAGE_SIZE = 6;
 
 export function DashboardView({
   db,
+  club,
+  canManageCashback = false,
   month,
   onMonthChange,
   onNewMember,
@@ -49,7 +51,9 @@ export function DashboardView({
   onEdit,
   onDeleteMember,
   onReceipt,
-  onIncrementSession
+  onIncrementSession,
+  onOfferCheckIn,
+  onSettleCashback
 }) {
   const [pendingPage, setPendingPage] = useState(1);
   const [expiringPage, setExpiringPage] = useState(1);
@@ -364,6 +368,7 @@ export function DashboardView({
                   <MemberCard
                     key={m.id}
                     member={m}
+                    club={club}
                     trainerName={trainerName(m.tr)}
                     onPay={onPay}
                     onRenew={onRenew}
@@ -371,6 +376,9 @@ export function DashboardView({
                     onDelete={onDeleteMember}
                     onReceipt={onReceipt}
                     onIncrementSession={onIncrementSession}
+                    onOfferCheckIn={onOfferCheckIn}
+                    onSettleCashback={onSettleCashback}
+                    canManageCashback={canManageCashback}
                     index={idx}
                   />
                 ))}

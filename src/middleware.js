@@ -2,12 +2,14 @@ import { NextResponse } from 'next/server';
 import { AUTH_COOKIE, verifyToken } from '@/lib/auth-edge';
 
 const PUBLIC_PATHS = [
+  '/',
   '/login',
   '/api/auth/login',
   '/api/auth/logout',
   '/api/auth/me',
   '/api/health',
-  '/api/clubs/public'
+  '/api/clubs/public',
+  '/api/public/lead'
 ];
 
 export async function middleware(req) {
@@ -26,7 +28,7 @@ export async function middleware(req) {
 
   if (pathname === '/login') {
     if (session?.sub) {
-      return NextResponse.redirect(new URL('/', req.url));
+      return NextResponse.redirect(new URL(session.isSuperAdmin ? '/superadmin' : '/', req.url));
     }
     return NextResponse.next();
   }

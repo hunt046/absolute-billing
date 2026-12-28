@@ -1,8 +1,10 @@
+import { PLATFORM_BRAND } from '@/lib/club-constants';
 import './globals.css';
 
 export const metadata = {
-  title: 'Absolute Fitness Club · Billing',
-  description: 'Mobile-first Next.js & MongoDB gym billing app for Absolute Fitness Club.',
+  title: `${PLATFORM_BRAND.name} · ${PLATFORM_BRAND.tagline}`,
+  description:
+    'White-label mobile-first gym billing, PT 50/50 split, 1-day pass, inquiry tracking & Excel reporting platform.',
   icons: {
     icon: '/logo.jpg',
     apple: '/logo.jpg'

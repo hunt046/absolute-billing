@@ -1,5 +1,12 @@
 export const DEFAULT_CLUB_ID = 'absolute-fitness';
 
+export const PLATFORM_BRAND = {
+  name: process.env.NEXT_PUBLIC_PLATFORM_NAME || 'IRONLEDGER',
+  tagline: 'Gym Billing, PT & Revenue Operating System',
+  annualPrice: 4999,
+  whatsappNumber: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP || ''
+};
+
 export const DEFAULT_CLUB = {
   id: DEFAULT_CLUB_ID,
   slug: DEFAULT_CLUB_ID,

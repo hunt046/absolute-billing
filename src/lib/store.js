@@ -7,6 +7,7 @@ import Expense from '@/lib/models/Expense';
 import Setting from '@/lib/models/Setting';
 import User from '@/lib/models/User';
 import Club from '@/lib/models/Club';
+import SaasLead from '@/lib/models/SaasLead';
 import { connectDb } from '@/lib/db';
 import {
   DEFAULT_CLUB,
@@ -976,5 +977,71 @@ export const store = {
     db.users = db.users.filter((u) => !(u.id === id && belongsToClub(u, cid)));
     await writeLocalDb(db);
     return db.users.length < before;
+  },
+
+  async createSaasLead(payload) {
+    const mode = await resolveBackend();
+    const doc = {
+      id: payload.id || uid(),
+      name: String(payload.name || '').trim(),
+      gymName: String(payload.gymName || '').trim(),
+      mob: String(payload.mob || '').trim(),
+      city: String(payload.city || '').trim(),
+      notes: String(payload.notes || '').trim(),
+      status: 'new'
+    };
+    if (mode === 'mongodb') {
+      const created = await SaasLead.create(doc);
+      return created.toJSON();
+    }
+    const db = await readLocalDb();
+    db.leads = Array.isArray(db.leads) ? db.leads : [];
+    const stamped = { ...doc, createdAt: new Date().toISOString() };
+    db.leads.unshift(stamped);
+    await writeLocalDb(db);
+    return stamped;
+  },
+
+  async listSaasLeads() {
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const rows = await SaasLead.find().sort({ createdAt: -1 }).lean();
+      return rows.map(clean);
+    }
+    const db = await readLocalDb();
+    return Array.isArray(db.leads) ? db.leads : [];
+  },
+
+  async updateSaasLead(id, patch) {
+    const mode = await resolveBackend();
+    const update = {};
+    if (['new', 'onboarded', 'archived'].includes(patch?.status)) {
+      update.status = patch.status;
+    }
+    if (mode === 'mongodb') {
+      const updated = await SaasLead.findOneAndUpdate({ id }, { $set: update }, { new: true });
+      return updated ? updated.toJSON() : null;
+    }
+    const db = await readLocalDb();
+    db.leads = Array.isArray(db.leads) ? db.leads : [];
+    const idx = db.leads.findIndex((l) => l.id === id);
+    if (idx === -1) return null;
+    db.leads[idx] = { ...db.leads[idx], ...update };
+    await writeLocalDb(db);
+    return db.leads[idx];
+  },
+
+  async deleteSaasLead(id) {
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const res = await SaasLead.deleteOne({ id });
+      return res.deletedCount > 0;
+    }
+    const db = await readLocalDb();
+    db.leads = Array.isArray(db.leads) ? db.leads : [];
+    const before = db.leads.length;
+    db.leads = db.leads.filter((l) => l.id !== id);
+    await writeLocalDb(db);
+    return db.leads.length < before;
   }
 };

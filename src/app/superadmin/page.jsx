@@ -60,6 +60,8 @@ function slugifyName(name) {
 export default function SuperAdminPage() {
   const router = useRouter();
   const [clubs, setClubs] = useState([]);
+  const [leads, setLeads] = useState([]);
+  const [activeLeadId, setActiveLeadId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
@@ -102,7 +104,10 @@ export default function SuperAdminPage() {
 
   const loadClubs = useCallback(async () => {
     try {
-      const res = await fetch('/api/superadmin/clubs');
+      const [res, leadsRes] = await Promise.all([
+        fetch('/api/superadmin/clubs'),
+        fetch('/api/superadmin/leads')
+      ]);
       if (res.status === 401) {
         router.replace('/login');
         return;
@@ -114,6 +119,8 @@ export default function SuperAdminPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Failed to load gyms.');
       setClubs(data.clubs || []);
+      const leadsData = await leadsRes.json().catch(() => null);
+      if (leadsData?.leads) setLeads(leadsData.leads);
     } catch (err) {
       notify(err.message || 'Failed to load platform clubs.', 'error');
     } finally {
@@ -168,20 +175,22 @@ export default function SuperAdminPage() {
     [filtered, page]
   );
 
-  const openCreate = () => {
+  const openCreate = (lead = null) => {
+    const gymName = lead?.gymName || '';
+    setActiveLeadId(lead?.id || null);
     setForm({
-      name: '',
-      slug: '',
+      name: gymName,
+      slug: gymName ? slugifyName(gymName) : '',
       subtitle: 'Club Billing',
-      receiptPrefix: '',
+      receiptPrefix: gymName ? normalizeReceiptPrefix('', gymName) : '',
       logoUrl: '/logo.jpg',
-      phone: '',
-      address: '',
+      phone: lead?.mob || '',
+      address: lead?.city || '',
       planExpiry: oneYearFromToday(),
-      notes: '',
-      adminName: '',
+      notes: lead?.notes || '',
+      adminName: lead?.name || '',
       adminEmail: '',
-      adminMob: '',
+      adminMob: lead?.mob || '',
       adminPassword: ''
     });
     setShowPass(false);
@@ -248,9 +257,15 @@ export default function SuperAdminPage() {
         if (!res.ok) return setFormError(data.message || 'Unable to onboard gym.');
 
         const loginUrl =
-          typeof window !== 'undefined'
-            ? `${window.location.origin}/login?club=${encodeURIComponent(data.club.slug)}`
-            : `/login?club=${data.club.slug}`;
+          typeof window !== 'undefined' ? `${window.location.origin}/login` : '/login';
+        if (activeLeadId) {
+          await fetch(`/api/superadmin/leads/${encodeURIComponent(activeLeadId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'onboarded' })
+          }).catch(() => {});
+          setActiveLeadId(null);
+        }
         setWelcomeBanner({
           clubName: data.club.name,
           loginUrl,
@@ -327,15 +342,24 @@ export default function SuperAdminPage() {
   };
 
   const handleCopyLoginLink = async (club) => {
-    const url = `${window.location.origin}/login?club=${encodeURIComponent(club.slug)}`;
+    const url = `${window.location.origin}/login`;
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(club.id);
       setTimeout(() => setCopiedId(''), 2000);
-      notify(`Copied login link for ${club.name}`);
+      notify(`Copied portal login link for ${club.name}`);
     } catch {
       notify(url);
     }
+  };
+
+  const handleDismissLead = async (leadId) => {
+    await fetch(`/api/superadmin/leads/${encodeURIComponent(leadId)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'archived' })
+    }).catch(() => {});
+    setLeads((prev) => prev.map((l) => (l.id === leadId ? { ...l, status: 'archived' } : l)));
   };
 
   const handleCopyWelcomeText = async () => {
@@ -389,7 +413,7 @@ export default function SuperAdminPage() {
 
             <div className="flex shrink-0 items-center gap-1.5">
               <Link
-                href="/"
+                href="/?view=gym"
                 prefetch={false}
                 className="flex h-9 items-center gap-1 rounded-xl border border-border bg-background/80 px-2.5 text-xs font-semibold text-muted-foreground hover:text-primary active:scale-95"
               >
@@ -447,11 +471,54 @@ export default function SuperAdminPage() {
                 Create isolated white-label gym accounts & manage ₹4,999/yr renewals
               </p>
             </div>
-            <MovingBorderButton onClick={openCreate}>
+            <MovingBorderButton onClick={() => openCreate(null)}>
               <Plus className="h-4 w-4 shrink-0" />
               <span>Onboard New Gym</span>
             </MovingBorderButton>
           </div>
+
+          {/* Website Product Inquiries / Leads */}
+          {leads.some((l) => l.status === 'new') && (
+            <Card className="border-indigo-500/35 bg-indigo-500/[0.06]">
+              <CardContent className="space-y-2.5 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    New Website Setup Requests ({leads.filter((l) => l.status === 'new').length})
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {leads
+                    .filter((l) => l.status === 'new')
+                    .map((lead) => (
+                      <div
+                        key={lead.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 bg-background/85 p-3 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-bold">{lead.gymName}</p>
+                          <p className="truncate text-muted-foreground">
+                            {lead.name} · {lead.mob}
+                            {lead.city ? ` · ${lead.city}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <Button size="sm" onClick={() => openCreate(lead)}>
+                            Onboard
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleDismissLead(lead.id)}
+                          >
+                            Hide
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Newly Created Gym Welcome Banner */}
           {welcomeBanner && (
@@ -591,7 +658,7 @@ export default function SuperAdminPage() {
                                 {isPrimary && <Badge variant="brand">Primary</Badge>}
                               </div>
                               <p className="truncate font-mono text-[11px] text-muted-foreground">
-                                /login?club={c.slug} · Prefix: {c.receiptPrefix}
+                                Club ID: {c.slug} · Prefix: {c.receiptPrefix}
                               </p>
                             </div>
                           </div>

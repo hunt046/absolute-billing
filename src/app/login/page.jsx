@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
+  ArrowLeft,
   ArrowRight,
+  Dumbbell,
   Eye,
   EyeOff,
   Lock,
@@ -19,12 +22,11 @@ import { SpotlightCard } from '@/components/aceternity/spotlight-card';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { Input, Label } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { DEFAULT_CLUB } from '@/lib/club-constants';
+import { PLATFORM_BRAND } from '@/lib/club-constants';
 import { useTheme } from '@/lib/use-theme';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [club, setClub] = useState(DEFAULT_CLUB);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -32,17 +34,6 @@ export default function LoginPage() {
   const [shakeKey, setShakeKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const { theme, toggleTheme } = useTheme();
-
-  useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get('club');
-    if (!slug) return;
-    fetch(`/api/clubs/public?club=${encodeURIComponent(slug)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.club) setClub(data.club);
-      })
-      .catch(() => {});
-  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -74,8 +65,17 @@ export default function LoginPage() {
     <div className="relative flex min-h-dvh flex-col justify-center overflow-hidden bg-background px-4 py-8 text-foreground">
       <BackgroundBeams />
 
-      {/* Top Theme Toggle */}
-      <div className="safe-top fixed right-4 top-4 z-30">
+      {/* Top Navigation & Theme Toggle */}
+      <div className="safe-top fixed inset-x-4 top-4 z-30 flex items-center justify-between">
+        <Link
+          href="/"
+          prefetch={false}
+          className="inline-flex h-10 items-center gap-1.5 rounded-2xl border border-border bg-card/85 px-3 text-xs font-semibold text-muted-foreground shadow-sm backdrop-blur-xl transition-colors hover:text-primary active:scale-95"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+          <span>Back to Home</span>
+        </Link>
+
         <button
           type="button"
           onClick={toggleTheme}
@@ -90,9 +90,9 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 mx-auto w-full max-w-md space-y-6"
+        className="relative z-10 mx-auto w-full max-w-md space-y-6 pt-8"
       >
-        {/* Athletic Brand Crest Header */}
+        {/* Platform Crest Header (Pure Platform Brand — Routes User Automatically to Their Club) */}
         <div className="flex flex-col items-center text-center">
           <div className="relative">
             <motion.div
@@ -100,14 +100,14 @@ export default function LoginPage() {
               transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
               className="absolute -inset-3 rounded-full bg-blue-500/30 blur-xl"
             />
-            <motion.img
+            <motion.div
               initial={{ scale: 0.85, rotate: -6 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              src={club?.logoUrl || '/logo.jpg'}
-              alt={`${club?.name || DEFAULT_CLUB.name} Logo`}
-              className="relative h-20 w-20 rounded-full object-cover ring-4 ring-primary/35 shadow-[0_12px_36px_-6px_rgba(37,99,235,0.55)] sm:h-24 sm:w-24"
-            />
+              className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-blue-700 via-blue-600 to-sky-500 text-white ring-4 ring-primary/30 shadow-[0_12px_36px_-6px_rgba(37,99,235,0.55)] sm:h-24 sm:w-24"
+            >
+              <Dumbbell className="h-10 w-10 sm:h-12 sm:w-12" strokeWidth={2.3} />
+            </motion.div>
           </div>
 
           <motion.div
@@ -118,13 +118,13 @@ export default function LoginPage() {
           >
             <Badge variant="brand" className="px-3 py-0.5 text-[10px] uppercase tracking-widest">
               <Sparkles className="h-3 w-3" />
-              Club Access Portal
+              Universal Club Sign-In
             </Badge>
             <h1 className="font-display text-3xl font-extrabold uppercase tracking-wider sm:text-4xl">
-              {club?.name || DEFAULT_CLUB.name}
+              {PLATFORM_BRAND.name}
             </h1>
             <p className="text-xs font-medium text-muted-foreground">
-              Gym Billing, Personal Training & Revenue Command Center
+              Sign in to access your gym dashboard, bills & PT ledger
             </p>
           </motion.div>
         </div>
@@ -157,7 +157,7 @@ export default function LoginPage() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@absolutefitness.in"
+                    placeholder="owner@yourgym.in"
                     className="pl-10"
                     required
                   />
@@ -202,7 +202,7 @@ export default function LoginPage() {
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-2">
-                      ENTER CLUB PORTAL
+                      SIGN IN TO PORTAL
                       <ArrowRight className="h-4 w-4" />
                     </span>
                   )}
@@ -212,13 +212,16 @@ export default function LoginPage() {
 
             <div className="mt-5 flex items-center justify-center gap-2 border-t border-border/70 pt-3.5 text-[11px] font-medium text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-              <span>JWT Session · Bcrypt Encrypted · Role Protected</span>
+              <span>Multi-Gym Isolated · Bcrypt & JWT Protected</span>
             </div>
           </SpotlightCard>
         </motion.div>
 
         <p className="text-center text-[11px] text-muted-foreground">
-          Contact the Club Admin to create or reset staff login accounts.
+          New gym owner?{' '}
+          <Link href="/#contact" className="font-semibold text-primary hover:underline">
+            Get started at ₹{PLATFORM_BRAND.annualPrice.toLocaleString('en-IN')}/year →
+          </Link>
         </p>
       </motion.div>
     </div>

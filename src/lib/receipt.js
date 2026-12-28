@@ -1,3 +1,4 @@
+import { DEFAULT_CLUB, normalizeReceiptPrefix } from '@/lib/club-constants';
 import {
   buildWhatsAppText,
   buildWhatsAppUrl,
@@ -9,9 +10,10 @@ import {
   today
 } from '@/lib/utils';
 
-export function getReceiptNumber(member) {
+export function getReceiptNumber(member, club = DEFAULT_CLUB) {
+  const prefix = normalizeReceiptPrefix(club?.receiptPrefix, club?.name || 'AFC');
   const raw = String(member?.id || '0000').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-  return `AFC-${raw.slice(-6).padStart(6, '0')}`;
+  return `${prefix}-${raw.slice(-6).padStart(6, '0')}`;
 }
 
 function loadImage(src) {
@@ -44,19 +46,24 @@ function fitText(ctx, text, maxWidth) {
   return `${str}...`;
 }
 
-function getSafeBaseName(member) {
+function getSafeBaseName(member, club = DEFAULT_CLUB) {
+  const brand = String(club?.slug || club?.name || 'gym')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
   const safeName = String(member?.name || 'member')
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return `absolute-fitness-bill-${safeName || 'member'}`;
+  return `${brand || 'gym'}-bill-${safeName || 'member'}`;
 }
 
 /**
  * Render a crisp print-ready receipt onto an HTML5 canvas.
  */
-async function renderReceiptCanvas(member, trainerName = '') {
+async function renderReceiptCanvas(member, trainerName = '', club = DEFAULT_CLUB) {
   const pays = Array.isArray(member?.pays) ? member.pays : [];
   const rowCount = Math.max(1, pays.length);
   const width = 900;
@@ -109,7 +116,7 @@ async function renderReceiptCanvas(member, trainerName = '') {
   ctx.fill();
 
   // Circular Logo
-  const logo = await loadImage('/logo.jpg');
+  const logo = await loadImage(club?.logoUrl || '/logo.jpg');
   const logoR = 44;
   const logoCx = cardX + 76;
   const logoCy = cardY + headerH / 2;
@@ -130,17 +137,22 @@ async function renderReceiptCanvas(member, trainerName = '') {
   ctx.restore();
 
   // Brand Title & Receipt Meta
+  const brandTitle = String(club?.name || DEFAULT_CLUB.name).toUpperCase();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 34px "Barlow Condensed", system-ui, sans-serif';
-  ctx.fillText('ABSOLUTE FITNESS CLUB', cardX + 140, cardY + 72);
+  ctx.font = '800 32px "Barlow Condensed", system-ui, sans-serif';
+  ctx.fillText(fitText(ctx, brandTitle, cardW - 350), cardX + 140, cardY + 72);
 
   ctx.fillStyle = 'rgba(219, 234, 254, 0.95)';
-  ctx.font = '600 18px system-ui, sans-serif';
-  ctx.fillText('OFFICIAL BILLING RECEIPT', cardX + 140, cardY + 102);
+  ctx.font = '600 17px system-ui, sans-serif';
+  ctx.fillText(
+    fitText(ctx, club?.phone ? `OFFICIAL RECEIPT · ${club.phone}` : 'OFFICIAL BILLING RECEIPT', cardW - 350),
+    cardX + 140,
+    cardY + 102
+  );
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
   ctx.font = '600 15px monospace';
-  ctx.fillText(`${getReceiptNumber(member)}  •  Date: ${formatDate(today())}`, cardX + 140, cardY + 132);
+  ctx.fillText(`${getReceiptNumber(member, club)}  •  Date: ${formatDate(today())}`, cardX + 140, cardY + 132);
 
   // Paid / Due Pill on Right
   const paid = getPaid(member);
@@ -313,7 +325,11 @@ async function renderReceiptCanvas(member, trainerName = '') {
 
   ctx.fillStyle = '#64748B';
   ctx.font = '600 14px system-ui, sans-serif';
-  ctx.fillText('Thank you for training at Absolute Fitness Club!', infoX, footerY);
+  ctx.fillText(
+    fitText(ctx, `Thank you for training at ${club?.name || DEFAULT_CLUB.name}!`, infoW - 180),
+    infoX,
+    footerY
+  );
   ctx.textAlign = 'right';
   ctx.fillStyle = '#1D4ED8';
   ctx.fillText('Official Digital Bill', infoX + infoW, footerY);
@@ -323,20 +339,20 @@ async function renderReceiptCanvas(member, trainerName = '') {
   return canvas;
 }
 
-export async function generateReceiptPng(member, trainerName = '') {
-  const canvas = await renderReceiptCanvas(member, trainerName);
+export async function generateReceiptPng(member, trainerName = '', club = DEFAULT_CLUB) {
+  const canvas = await renderReceiptCanvas(member, trainerName, club);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 1));
   return {
     blob,
-    fileName: `${getSafeBaseName(member)}.png`
+    fileName: `${getSafeBaseName(member, club)}.png`
   };
 }
 
 /**
  * Generate and immediately download a PDF receipt without opening the browser print dialog.
  */
-export async function downloadReceiptPdf(member, trainerName = '') {
-  const canvas = await renderReceiptCanvas(member, trainerName);
+export async function downloadReceiptPdf(member, trainerName = '', club = DEFAULT_CLUB) {
+  const canvas = await renderReceiptCanvas(member, trainerName, club);
   const { jsPDF } = await import('jspdf');
 
   // Scale 900px canvas onto A4 portrait width (210mm) with clean margin
@@ -358,7 +374,7 @@ export async function downloadReceiptPdf(member, trainerName = '') {
   const x = (pageWidth - imgW) / 2;
   const dataUrl = canvas.toDataURL('image/png', 1.0);
   pdf.addImage(dataUrl, 'PNG', x, margin, imgW, imgH, undefined, 'FAST');
-  const fileName = `${getSafeBaseName(member)}.pdf`;
+  const fileName = `${getSafeBaseName(member, club)}.pdf`;
   pdf.save(fileName);
   return { fileName };
 }
@@ -378,9 +394,10 @@ export function triggerBlobDownload(blob, fileName) {
  * Share visual receipt PNG directly via mobile Share Sheet (WhatsApp),
  * or download PNG and open WhatsApp chat on desktop browsers.
  */
-export async function shareReceiptToWhatsApp(member, trainerName = '') {
-  const { blob, fileName } = await generateReceiptPng(member, trainerName);
-  const text = buildWhatsAppText(member, trainerName);
+export async function shareReceiptToWhatsApp(member, trainerName = '', club = DEFAULT_CLUB) {
+  const { blob, fileName } = await generateReceiptPng(member, trainerName, club);
+  const clubTitle = club?.name || DEFAULT_CLUB.name;
+  const text = buildWhatsAppText(member, trainerName, clubTitle);
 
   if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
     const file = new File([blob], fileName, { type: 'image/png' });
@@ -388,7 +405,7 @@ export async function shareReceiptToWhatsApp(member, trainerName = '') {
       try {
         await navigator.share({
           files: [file],
-          title: `Absolute Fitness Bill · ${member.name}`,
+          title: `${clubTitle} Bill · ${member.name}`,
           text
         });
         return { method: 'shared' };
@@ -405,7 +422,7 @@ export async function shareReceiptToWhatsApp(member, trainerName = '') {
   } catch {
     // ignore clipboard failures
   }
-  const waUrl = buildWhatsAppUrl(member, trainerName);
+  const waUrl = buildWhatsAppUrl(member, trainerName, clubTitle);
   if (waUrl) {
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   }

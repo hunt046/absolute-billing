@@ -17,7 +17,7 @@ export async function POST(req) {
         { status: 400 }
       );
     }
-    return NextResponse.json(await store.createExpense(body), { status: 201 });
+    return NextResponse.json(await store.createExpense(body, auth.user.clubId), { status: 201 });
   } catch (err) {
     return jsonError(err);
   }

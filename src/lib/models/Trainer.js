@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 const TrainerSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, unique: true, index: true },
+    clubId: { type: String, default: 'absolute-fitness', index: true },
     name: { type: String, required: true, trim: true },
     mob: { type: String, default: '', trim: true },
     sal: { type: Number, default: 0, min: 0 }

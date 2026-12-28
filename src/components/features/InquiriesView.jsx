@@ -29,16 +29,16 @@ import { formatDate, formatDuration, formatMoney, today } from '@/lib/utils';
 
 const INQUIRIES_PAGE_SIZE = 8;
 
-function buildInquiryWhatsAppUrl(inq) {
+function buildInquiryWhatsAppUrl(inq, clubName = 'Absolute Fitness Club') {
   const digits = String(inq.mob || '').replace(/\D/g, '').slice(-10);
   if (digits.length !== 10) return null;
   const startText = inq.expectedStartDate ? ` on ${formatDate(inq.expectedStartDate)}` : '';
   const pkg = inq.interestedType === 'PT' ? 'Personal Training (PT)' : 'Gym';
-  const msg = `Hi ${inq.name}, following up on your ${pkg} inquiry at Absolute Fitness Club${startText}. Let us know if you'd like to activate your membership!`;
+  const msg = `Hi ${inq.name}, following up on your ${pkg} inquiry at ${clubName}${startText}. Let us know if you'd like to activate your membership!`;
   return `https://wa.me/91${digits}?text=${encodeURIComponent(msg)}`;
 }
 
-function InquiryCard({ inquiry, trainerName, onConvert, onEdit, onDelete, index = 0 }) {
+function InquiryCard({ inquiry, trainerName, clubName, onConvert, onEdit, onDelete, index = 0 }) {
   const nowIso = today();
   const status = inquiry.status || 'open';
   const isConverted = status === 'converted';
@@ -58,7 +58,7 @@ function InquiryCard({ inquiry, trainerName, onConvert, onEdit, onDelete, index 
     <Badge variant="brand">Scheduled</Badge>
   );
 
-  const waUrl = buildInquiryWhatsAppUrl(inquiry);
+  const waUrl = buildInquiryWhatsAppUrl(inquiry, clubName);
 
   return (
     <motion.div
@@ -207,6 +207,7 @@ function InquiryCard({ inquiry, trainerName, onConvert, onEdit, onDelete, index 
 export function InquiriesView({
   inquiries,
   trainers,
+  clubName,
   onBack,
   onNewInquiry,
   onConvert,
@@ -345,6 +346,7 @@ export function InquiriesView({
                   key={item.id}
                   inquiry={item}
                   trainerName={trainerMap[item.tr] || ''}
+                  clubName={clubName}
                   onConvert={onConvert}
                   onEdit={onEdit}
                   onDelete={onDelete}

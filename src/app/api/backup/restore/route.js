@@ -16,7 +16,7 @@ export async function POST(req) {
         { status: 400 }
       );
     }
-    return NextResponse.json(await store.restoreBackup(body));
+    return NextResponse.json(await store.restoreBackup(body, auth.user.clubId));
   } catch (err) {
     return jsonError(err);
   }

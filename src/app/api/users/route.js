@@ -9,7 +9,7 @@ export async function GET() {
   try {
     const auth = await requireAdmin();
     if (auth.error) return auth.error;
-    return NextResponse.json({ users: await store.listUsers() });
+    return NextResponse.json({ users: await store.listUsers(auth.user.clubId) });
   } catch (err) {
     return jsonError(err);
   }
@@ -34,22 +34,26 @@ export async function POST(req) {
     }
 
     const envEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
-    if (email === envEmail) {
+    const superEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+    if (email === envEmail || (superEmail && email === superEmail)) {
       return NextResponse.json(
-        { error: 'RESERVED_EMAIL', message: 'This Super Admin email is reserved.' },
+        { error: 'RESERVED_EMAIL', message: 'This Admin email is reserved.' },
         { status: 409 }
       );
     }
 
     const passwordHash = await hashPassword(password);
-    const user = await store.createUser({
-      name,
-      email,
-      mob: body?.mob || '',
-      passwordHash,
-      role,
-      active: body?.active !== false
-    });
+    const user = await store.createUser(
+      {
+        name,
+        email,
+        mob: body?.mob || '',
+        passwordHash,
+        role,
+        active: body?.active !== false
+      },
+      auth.user.clubId
+    );
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (err) {

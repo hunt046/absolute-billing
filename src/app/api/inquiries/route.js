@@ -16,7 +16,7 @@ export async function POST(req) {
         { status: 400 }
       );
     }
-    const created = await store.createInquiry(body);
+    const created = await store.createInquiry(body, auth.user.clubId);
     return NextResponse.json(created, { status: 201 });
   } catch (err) {
     return jsonError(err);

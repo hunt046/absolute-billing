@@ -2,6 +2,8 @@ import bcrypt from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { AUTH_COOKIE, signToken, verifyToken } from '@/lib/auth-edge';
+import { DEFAULT_CLUB_ID } from '@/lib/club-constants';
+import { today } from '@/lib/utils';
 import { store } from '@/lib/store';
 
 export { AUTH_COOKIE, signToken, verifyToken };
@@ -25,6 +27,30 @@ function timingSafeEqualStr(a, b) {
   return diff === 0;
 }
 
+export async function verifySuperAdmin(email, password) {
+  const envPass = process.env.SUPER_ADMIN_PASSWORD;
+  const envEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+  if (!envPass || !envEmail) return null;
+
+  if (String(email || '').trim().toLowerCase() !== envEmail) return null;
+
+  const ok = envPass.startsWith('$2')
+    ? await verifyPassword(password, envPass)
+    : timingSafeEqualStr(password, envPass);
+
+  if (!ok) return null;
+
+  return {
+    id: 'super-admin',
+    clubId: DEFAULT_CLUB_ID,
+    name: 'Platform Super Admin',
+    email: envEmail,
+    role: 'admin',
+    active: true,
+    isSuperAdmin: true
+  };
+}
+
 export async function verifyEnvAdmin(email, password) {
   const envPass = process.env.ADMIN_PASSWORD;
   if (!envPass) return null;
@@ -40,12 +66,21 @@ export async function verifyEnvAdmin(email, password) {
 
   return {
     id: 'env-admin',
+    clubId: DEFAULT_CLUB_ID,
     name: 'Club Admin',
     email: envEmail,
     role: 'admin',
     active: true,
-    isEnvAdmin: true
+    isEnvAdmin: true,
+    isSuperAdmin: false
   };
+}
+
+export function isClubActive(club) {
+  if (!club) return true;
+  if (club.status === 'suspended') return false;
+  if (club.planExpiry && club.planExpiry < today()) return false;
+  return true;
 }
 
 export function setAuthCookie(res, token) {
@@ -81,15 +116,30 @@ export async function getCurrentSession() {
   const payload = await verifyToken(token);
   if (!payload?.sub) return null;
 
+  if (payload.sub === 'super-admin' && payload.isSuperAdmin) {
+    const envEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase() || payload.email;
+    return {
+      id: 'super-admin',
+      clubId: payload.clubId || DEFAULT_CLUB_ID,
+      name: payload.name || 'Platform Super Admin',
+      email: envEmail,
+      role: 'admin',
+      active: true,
+      isSuperAdmin: true
+    };
+  }
+
   if (payload.sub === 'env-admin') {
     const envEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
     return {
       id: 'env-admin',
+      clubId: DEFAULT_CLUB_ID,
       name: payload.name || 'Club Admin',
       email: payload.email || envEmail,
       role: 'admin',
       active: true,
-      isEnvAdmin: true
+      isEnvAdmin: true,
+      isSuperAdmin: false
     };
   }
 
@@ -100,9 +150,18 @@ export async function getCurrentSession() {
 
   try {
     const user = await store.findUserById(payload.sub);
-    userCache.set(payload.sub, { user, exp: Date.now() + 30_000 });
-    if (!user || user.active === false) return null;
-    return user;
+    if (!user || user.active === false) {
+      userCache.set(payload.sub, { user: null, exp: Date.now() + 30_000 });
+      return null;
+    }
+    const club = await store.getClub(user.clubId || DEFAULT_CLUB_ID);
+    if (club && !isClubActive(club)) {
+      userCache.set(payload.sub, { user: null, exp: Date.now() + 15_000 });
+      return null;
+    }
+    const scopedUser = { ...user, clubId: user.clubId || DEFAULT_CLUB_ID, isSuperAdmin: false };
+    userCache.set(payload.sub, { user: scopedUser, exp: Date.now() + 30_000 });
+    return scopedUser;
   } catch {
     return null;
   }
@@ -126,6 +185,18 @@ export async function requireAdmin() {
     return {
       user: null,
       error: NextResponse.json({ error: 'FORBIDDEN', message: 'Admin access required.' }, { status: 403 })
+    };
+  }
+  return { user, error: null };
+}
+
+export async function requireSuperAdmin() {
+  const { user, error } = await requireSession();
+  if (error) return { user: null, error };
+  if (!user.isSuperAdmin) {
+    return {
+      user: null,
+      error: NextResponse.json({ error: 'FORBIDDEN', message: 'Platform Super Admin access required.' }, { status: 403 })
     };
   }
   return { user, error: null };

@@ -17,7 +17,7 @@ export async function POST(req, { params }) {
         { status: 400 }
       );
     }
-    const updated = await store.addPayment(params.id, body);
+    const updated = await store.addPayment(params.id, body, auth.user.clubId);
     if (!updated) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'Member not found.' }, { status: 404 });
     }

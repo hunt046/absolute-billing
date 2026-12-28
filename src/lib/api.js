@@ -1,3 +1,4 @@
+import { DEFAULT_CLUB } from './club-constants';
 import { uid } from './utils';
 
 const LOCAL_FALLBACK_KEY = 'afc_mern_local_v1';
@@ -10,6 +11,7 @@ function readBrowserDb() {
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
+        club: parsed.club || { ...DEFAULT_CLUB },
         mem: Array.isArray(parsed.mem) ? parsed.mem : [],
         inq: Array.isArray(parsed.inq) ? parsed.inq : [],
         tr: Array.isArray(parsed.tr) ? parsed.tr : [],
@@ -20,7 +22,7 @@ function readBrowserDb() {
   } catch {
     // ignore storage errors
   }
-  return { mem: [], inq: [], tr: [], ex: [], rates: { ...DEFAULT_RATES } };
+  return { club: { ...DEFAULT_CLUB }, mem: [], inq: [], tr: [], ex: [], rates: { ...DEFAULT_RATES } };
 }
 
 function writeBrowserDb(data) {
@@ -215,6 +217,16 @@ export const api = {
       return { rates };
     }
     return request('/api/settings', { method: 'PUT', body: JSON.stringify({ rates }) });
+  },
+
+  async updateClub(patch, mode) {
+    if (mode === 'browser-local') {
+      const db = readBrowserDb();
+      db.club = { ...(db.club || DEFAULT_CLUB), ...patch };
+      writeBrowserDb(db);
+      return { club: db.club };
+    }
+    return request('/api/club', { method: 'PUT', body: JSON.stringify(patch) });
   },
 
   async restoreBackup(payload, mode) {

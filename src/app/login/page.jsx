@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -19,10 +19,12 @@ import { SpotlightCard } from '@/components/aceternity/spotlight-card';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { Input, Label } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { DEFAULT_CLUB } from '@/lib/club-constants';
 import { useTheme } from '@/lib/use-theme';
 
 export default function LoginPage() {
   const router = useRouter();
+  const [club, setClub] = useState(DEFAULT_CLUB);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -30,6 +32,17 @@ export default function LoginPage() {
   const [shakeKey, setShakeKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const { theme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get('club');
+    if (!slug) return;
+    fetch(`/api/clubs/public?club=${encodeURIComponent(slug)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.club) setClub(data.club);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -91,8 +104,8 @@ export default function LoginPage() {
               initial={{ scale: 0.85, rotate: -6 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              src="/logo.jpg"
-              alt="Absolute Fitness Club Logo"
+              src={club?.logoUrl || '/logo.jpg'}
+              alt={`${club?.name || DEFAULT_CLUB.name} Logo`}
               className="relative h-20 w-20 rounded-full object-cover ring-4 ring-primary/35 shadow-[0_12px_36px_-6px_rgba(37,99,235,0.55)] sm:h-24 sm:w-24"
             />
           </div>
@@ -108,7 +121,7 @@ export default function LoginPage() {
               Club Access Portal
             </Badge>
             <h1 className="font-display text-3xl font-extrabold uppercase tracking-wider sm:text-4xl">
-              ABSOLUTE FITNESS
+              {club?.name || DEFAULT_CLUB.name}
             </h1>
             <p className="text-xs font-medium text-muted-foreground">
               Gym Billing, Personal Training & Revenue Command Center

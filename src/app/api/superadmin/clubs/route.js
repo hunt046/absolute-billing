@@ -57,6 +57,7 @@ export async function POST(req) {
       address: body?.address,
       planExpiry: body?.planExpiry,
       notes: body?.notes,
+      features: body?.features,
       adminName,
       adminEmail,
       adminMob: body?.adminMob || body?.phone || '',

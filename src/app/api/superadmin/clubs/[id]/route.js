@@ -42,6 +42,8 @@ export async function PUT(req, { params }) {
       patch.status = 'suspended';
     } else if (body?.action === 'activate') {
       patch.status = 'active';
+    } else if (body?.action === 'set-features') {
+      patch.features = body?.features && typeof body.features === 'object' ? body.features : {};
     }
 
     const updated = await store.updateClub(params.id, patch, { allowSubscriptionFields: true });

@@ -21,6 +21,7 @@ import {
   PlayCircle,
   Plus,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   Upload,
@@ -41,6 +42,11 @@ import {
   PLATFORM_BRAND,
   normalizeReceiptPrefix
 } from '@/lib/club-constants';
+import {
+  FEATURE_MODULES,
+  countEnabledClubFeatures,
+  normalizeClubFeatures
+} from '@/lib/feature-modules';
 import { compressLogoFile, daysRemaining, formatDate, formatMoney, today, toIsoDate } from '@/lib/utils';
 import { useTheme } from '@/lib/use-theme';
 
@@ -81,6 +87,9 @@ export default function SuperAdminPage() {
   const [showOwnerPass, setShowOwnerPass] = useState(false);
   const [ownerError, setOwnerError] = useState('');
   const [savingOwner, setSavingOwner] = useState(false);
+  const [featuresSheet, setFeaturesSheet] = useState({ open: false, club: null });
+  const [featuresForm, setFeaturesForm] = useState({});
+  const [savingFeatures, setSavingFeatures] = useState(false);
   const [welcomeBanner, setWelcomeBanner] = useState(null);
   const [showPass, setShowPass] = useState(false);
   const [formError, setFormError] = useState('');
@@ -374,6 +383,40 @@ export default function SuperAdminPage() {
       notify(`Owner login updated for ${ownerSheet.club.name}. Existing staff accounts preserved.`);
     } finally {
       setSavingOwner(false);
+    }
+  };
+
+  const openFeaturesSheet = (club) => {
+    setFeaturesForm(normalizeClubFeatures(club?.features));
+    setFeaturesSheet({ open: true, club });
+  };
+
+  const handleSaveFeatures = async (e) => {
+    e.preventDefault();
+    if (!featuresSheet.club) return;
+    setSavingFeatures(true);
+    try {
+      const res = await fetch(
+        `/api/superadmin/clubs/${encodeURIComponent(featuresSheet.club.id)}`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'set-features',
+            features: featuresForm
+          })
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.message || 'Unable to update modules.', 'error');
+        return;
+      }
+      setClubs((prev) => prev.map((c) => (c.id === data.club.id ? { ...c, ...data.club } : c)));
+      setFeaturesSheet({ open: false, club: null });
+      notify(`Updated add-on modules for ${data.club.name}.`);
+    } finally {
+      setSavingFeatures(false);
     }
   };
 
@@ -822,10 +865,24 @@ export default function SuperAdminPage() {
                             </Button>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-1.5">
+                          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                             <Button size="sm" variant="outline" className="w-full" onClick={() => openEdit(c)}>
                               <Edit3 className="h-3.5 w-3.5 shrink-0" />
                               Edit
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="w-full"
+                              onClick={() => openFeaturesSheet(c)}
+                            >
+                              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-primary" />
+                              Modules
+                              {countEnabledClubFeatures(c) > 0 && (
+                                <span className="rounded-full bg-primary/15 px-1.5 text-[10px] font-bold text-primary">
+                                  {countEnabledClubFeatures(c)}
+                                </span>
+                              )}
                             </Button>
                             {!isPrimary ? (
                               <Button
@@ -1144,6 +1201,93 @@ export default function SuperAdminPage() {
             </Button>
             <Button type="submit" className="w-full" disabled={savingOwner}>
               {savingOwner ? 'Saving...' : 'Save Owner Login'}
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+
+      <Sheet
+        open={featuresSheet.open}
+        onClose={() => setFeaturesSheet({ open: false, club: null })}
+        title={featuresSheet.club ? `Modules · ${featuresSheet.club.name}` : 'Add-On Modules'}
+        subtitle="Existing core gym features stay active for all clubs. Toggle custom or add-on modules per gym below."
+      >
+        <form onSubmit={handleSaveFeatures} className="space-y-3.5">
+          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
+            <b>Core Modules (Always On):</b> Dashboard, Members &amp; PT 50/50, Inquiries, 1-Day Pass,
+            Trainers, Expenses, WhatsApp/PDF Bills &amp; Excel Reports.
+          </div>
+
+          {FEATURE_MODULES.length === 0 ? (
+            <div className="rounded-2xl border border-border/80 bg-secondary/45 p-4 text-center">
+              <SlidersHorizontal className="mx-auto h-6 w-6 text-primary" />
+              <p className="mt-2 text-sm font-bold text-foreground">
+                Module Registry Ready (0 Add-Ons Yet)
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Whenever we add a new custom feature (e.g. for Absolute Fitness or premium tiers) in{' '}
+                <code className="font-mono font-semibold text-foreground">src/lib/feature-modules.js</code>,
+                its ON/OFF toggle will automatically appear here per gym — defaulting OFF for everyone else.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {FEATURE_MODULES.map((mod) => {
+                const enabled = Boolean(featuresForm[mod.key]);
+                return (
+                  <div
+                    key={mod.key}
+                    className="flex items-start justify-between gap-3 rounded-2xl border border-border/85 bg-card p-3.5"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-bold text-foreground">{mod.name}</span>
+                        {mod.tag && (
+                          <Badge variant={enabled ? 'brand' : 'outline'} className="px-1.5 py-0 text-[10px]">
+                            {mod.tag}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs leading-relaxed text-muted-foreground">{mod.description}</p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      onClick={() =>
+                        setFeaturesForm((prev) => ({ ...prev, [mod.key]: !prev[mod.key] }))
+                      }
+                      className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                        enabled ? 'bg-primary' : 'bg-muted-foreground/30'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                          enabled ? 'translate-x-5' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => setFeaturesSheet({ open: false, club: null })}
+            >
+              Close
+            </Button>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={savingFeatures || FEATURE_MODULES.length === 0}
+            >
+              {savingFeatures ? 'Saving...' : 'Save Modules'}
             </Button>
           </div>
         </form>

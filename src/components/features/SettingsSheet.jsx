@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Database, Download, FileSpreadsheet, LogOut, Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
+import { Check, Copy, Crown, Database, Download, FileSpreadsheet, LogOut, Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui/input';
@@ -169,6 +169,17 @@ export function SettingsSheet({
                 Logout
               </Button>
             </div>
+            {currentUser?.isSuperAdmin && (
+              <Link
+                href="/superadmin"
+                prefetch={false}
+                onClick={onClose}
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/12 px-3 text-xs font-semibold text-amber-700 shadow-sm hover:bg-amber-600 hover:text-white active:scale-95 dark:text-amber-400"
+              >
+                <Crown className="h-3.5 w-3.5 shrink-0" />
+                Open Super Admin SaaS Console
+              </Link>
+            )}
           </div>
         )}
 

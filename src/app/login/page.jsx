@@ -60,7 +60,7 @@ export default function LoginPage() {
         setShakeKey((k) => k + 1);
         return;
       }
-      router.replace('/');
+      router.replace(data?.user?.isSuperAdmin ? '/superadmin' : '/');
       router.refresh();
     } catch {
       setError('Unable to reach server. Please try again.');

@@ -110,6 +110,18 @@ export function invalidateUserCache(id) {
   if (id) userCache.delete(id);
 }
 
+export function invalidateClubUserCache(clubId) {
+  if (!clubId) {
+    userCache.clear();
+    return;
+  }
+  for (const [key, entry] of userCache.entries()) {
+    if (!entry?.user || entry.user.clubId === clubId) {
+      userCache.delete(key);
+    }
+  }
+}
+
 export async function getCurrentSession() {
   const cookieStore = cookies();
   const token = cookieStore.get(AUTH_COOKIE)?.value;

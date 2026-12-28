@@ -42,6 +42,7 @@ export function normalizeClub(club) {
     phone: String(club.phone || '').trim(),
     address: String(club.address || '').trim(),
     status: club.status === 'suspended' ? 'suspended' : 'active',
-    planExpiry: String(club.planExpiry || '').trim()
+    planExpiry: String(club.planExpiry || '').trim(),
+    notes: String(club.notes || '').trim()
   };
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Crown,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
@@ -296,6 +297,18 @@ export default function BillingApp() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              {currentUser?.isSuperAdmin && (
+                <Link
+                  href="/superadmin"
+                  prefetch={false}
+                  className="hidden h-9 items-center gap-1 rounded-xl border border-amber-500/35 bg-amber-500/12 px-2.5 text-xs font-bold text-amber-700 transition-colors hover:bg-amber-600 hover:text-white active:scale-95 dark:text-amber-400 sm:flex"
+                  aria-label="Platform Console"
+                  title="White-Label SaaS Console"
+                >
+                  <Crown className="h-4 w-4 shrink-0" />
+                  <span>SaaS</span>
+                </Link>
+              )}
               {currentUser?.role === 'admin' && (
                 <>
                   <Link

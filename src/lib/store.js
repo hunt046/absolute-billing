@@ -160,6 +160,93 @@ export const store = {
     return list;
   },
 
+  async listClubsWithStats() {
+    const clubs = await this.listClubs();
+    const mode = await resolveBackend();
+
+    if (mode === 'mongodb') {
+      const groupByClub = (Model, extraMatch = {}) =>
+        Model.aggregate([
+          ...(Object.keys(extraMatch).length ? [{ $match: extraMatch }] : []),
+          {
+            $group: {
+              _id: {
+                $cond: [
+                  { $or: [{ $eq: ['$clubId', null] }, { $eq: ['$clubId', ''] }, { $not: ['$clubId'] }] },
+                  DEFAULT_CLUB_ID,
+                  '$clubId'
+                ]
+              },
+              count: { $sum: 1 }
+            }
+          }
+        ]);
+
+      const [memAgg, inqAgg, usrAgg] = await Promise.all([
+        groupByClub(Member),
+        groupByClub(Inquiry, { status: 'open' }),
+        groupByClub(User)
+      ]);
+
+      const toMap = (rows) => Object.fromEntries(rows.map((r) => [r._id, r.count]));
+      const memMap = toMap(memAgg);
+      const inqMap = toMap(inqAgg);
+      const usrMap = toMap(usrAgg);
+
+      return clubs.map((c) => ({
+        ...c,
+        membersCount: memMap[c.id] || 0,
+        openInquiriesCount: inqMap[c.id] || 0,
+        usersCount: (usrMap[c.id] || 0) + (c.id === DEFAULT_CLUB_ID ? 1 : 0)
+      }));
+    }
+
+    const db = await readLocalDb();
+    return clubs.map((c) => ({
+      ...c,
+      membersCount: db.mem.filter((m) => belongsToClub(m, c.id)).length,
+      openInquiriesCount: db.inq.filter((q) => belongsToClub(q, c.id) && (q.status || 'open') === 'open').length,
+      usersCount: db.users.filter((u) => belongsToClub(u, c.id)).length + (c.id === DEFAULT_CLUB_ID ? 1 : 0)
+    }));
+  },
+
+  async deleteClubCascade(clubId) {
+    const cid = normalizeClubId(clubId);
+    if (cid === DEFAULT_CLUB_ID) {
+      const err = new Error('Primary default gym cannot be deleted.');
+      err.status = 400;
+      throw err;
+    }
+    const mode = await resolveBackend();
+    if (mode === 'mongodb') {
+      const existing = await Club.findOne({ id: cid }).lean();
+      if (!existing) return false;
+      const filter = { clubId: cid };
+      await Promise.all([
+        Member.deleteMany(filter),
+        Inquiry.deleteMany(filter),
+        Trainer.deleteMany(filter),
+        Expense.deleteMany(filter),
+        User.deleteMany(filter),
+        Setting.deleteMany({ key: cid }),
+        Club.deleteOne({ id: cid })
+      ]);
+      return true;
+    }
+    const db = await readLocalDb();
+    const before = db.clubs.length;
+    db.clubs = db.clubs.filter((c) => c.id !== cid);
+    if (db.clubs.length === before) return false;
+    db.mem = db.mem.filter((m) => m.clubId !== cid);
+    db.inq = db.inq.filter((q) => q.clubId !== cid);
+    db.tr = db.tr.filter((t) => t.clubId !== cid);
+    db.ex = db.ex.filter((e) => e.clubId !== cid);
+    db.users = db.users.filter((u) => u.clubId !== cid);
+    if (db.ratesByClub) delete db.ratesByClub[cid];
+    await writeLocalDb(db);
+    return true;
+  },
+
   async updateClub(clubId, patch, { allowSubscriptionFields = false } = {}) {
     const cid = normalizeClubId(clubId);
     const mode = await resolveBackend();

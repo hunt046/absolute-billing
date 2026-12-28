@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { AUTH_COOKIE, signToken, verifyToken } from '@/lib/auth-edge';
 import { DEFAULT_CLUB_ID } from '@/lib/club-constants';
+import { hasClubFeature } from '@/lib/feature-modules';
 import { today } from '@/lib/utils';
 import { store } from '@/lib/store';
 
@@ -212,4 +213,31 @@ export async function requireSuperAdmin() {
     };
   }
   return { user, error: null };
+}
+
+/**
+ * Server-side guard for modular per-gym add-on features.
+ * Verifies an active session AND confirms the target club has `featureKey` toggled ON.
+ */
+export async function requireClubFeature(featureKey, clubIdOverride) {
+  const { user, error } = await requireSession();
+  if (error) return { user: null, club: null, error };
+
+  const cid = clubIdOverride || user.clubId || DEFAULT_CLUB_ID;
+  const club = await store.getClub(cid);
+  if (!hasClubFeature(club, featureKey)) {
+    return {
+      user: null,
+      club: null,
+      error: NextResponse.json(
+        {
+          error: 'FEATURE_DISABLED',
+          feature: featureKey,
+          message: 'This add-on module is not enabled for your gym.'
+        },
+        { status: 403 }
+      )
+    };
+  }
+  return { user, club, error: null };
 }

@@ -13,7 +13,8 @@ const ClubSchema = new mongoose.Schema(
     address: { type: String, default: '', trim: true },
     status: { type: String, enum: ['active', 'suspended'], default: 'active', index: true },
     planExpiry: { type: String, default: '', trim: true },
-    notes: { type: String, default: '', trim: true }
+    notes: { type: String, default: '', trim: true },
+    features: { type: mongoose.Schema.Types.Mixed, default: {} }
   },
   {
     timestamps: true,

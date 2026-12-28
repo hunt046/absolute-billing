@@ -15,6 +15,7 @@ import {
   normalizeClub,
   normalizeReceiptPrefix
 } from '@/lib/club-constants';
+import { normalizeClubFeatures } from '@/lib/feature-modules';
 
 const LOCAL_DB_PATH = path.join(process.cwd(), 'data', 'local-db.json');
 
@@ -354,6 +355,12 @@ export const store = {
       if (patch?.notes !== undefined) {
         update.notes = String(patch.notes || '').trim();
       }
+      if (patch?.features && typeof patch.features === 'object' && !Array.isArray(patch.features)) {
+        update.features = normalizeClubFeatures({
+          ...(existing.features || {}),
+          ...patch.features
+        });
+      }
     }
 
     if (mode === 'mongodb') {
@@ -393,6 +400,7 @@ export const store = {
     address = '',
     planExpiry = '',
     notes = '',
+    features = {},
     adminName,
     adminEmail,
     adminMob = '',
@@ -423,7 +431,8 @@ export const store = {
       address: String(address || '').trim(),
       status: 'active',
       planExpiry: String(planExpiry || '').trim(),
-      notes: String(notes || '').trim()
+      notes: String(notes || '').trim(),
+      features: normalizeClubFeatures(features)
     };
 
     if (mode === 'mongodb') {

@@ -1,14 +1,78 @@
-import { PLATFORM_BRAND } from '@/lib/club-constants';
+import { PLATFORM_BRAND, SITE_URL } from '@/lib/club-constants';
 import './globals.css';
 
+const SEO_TITLE = 'FitLedger — Gym Billing, PT & Membership Software India';
+const SEO_DESCRIPTION =
+  'Gym billing & PT tracking software India for studios. Automate 50/50 trainer splits, 1-day passes, inquiries, WhatsApp bills & Excel reports at ₹4,999/yr.';
+
 export const metadata = {
-  title: `${PLATFORM_BRAND.name} · ${PLATFORM_BRAND.tagline}`,
-  description:
-    'White-label mobile-first gym billing, PT 50/50 split, 1-day pass, inquiry tracking & Excel reporting platform.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SEO_TITLE,
+    template: '%s | FitLedger'
+  },
+  description: SEO_DESCRIPTION,
+  applicationName: PLATFORM_BRAND.name,
+  keywords: [
+    'Gym Billing Software India',
+    'Gym Management & PT Tracking Software',
+    'Fitness Studio Revenue & Pass Billing',
+    'Personal Training 50/50 Split Software',
+    'WhatsApp Gym Receipt App India',
+    'White Label Gym Software'
+  ],
+  authors: [{ name: 'Om Shinde' }],
+  creator: 'FitLedger · GaavConnect',
+  publisher: 'FitLedger',
+  alternates: {
+    canonical: '/'
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: `${SITE_URL}/`,
+    siteName: PLATFORM_BRAND.name,
+    title: SEO_TITLE,
+    description: SEO_DESCRIPTION,
+    images: [
+      {
+        url: '/images/hero-gym.jpg',
+        width: 1344,
+        height: 756,
+        alt: 'FitLedger — Gym Billing, PT 50/50 Split & Membership Software India'
+      },
+      {
+        url: '/images/fitledger-logo.jpg',
+        width: 1024,
+        height: 1024,
+        alt: 'FitLedger Symbolic Crest Logo'
+      }
+    ]
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SEO_TITLE,
+    description: SEO_DESCRIPTION,
+    images: ['/images/hero-gym.jpg']
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1
+    }
+  },
   icons: {
-    icon: PLATFORM_BRAND.logoUrl,
-    shortcut: PLATFORM_BRAND.logoUrl,
-    apple: PLATFORM_BRAND.logoUrl
+    icon: [
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: PLATFORM_BRAND.logoUrl, type: 'image/jpeg' }
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }]
   }
 };
 

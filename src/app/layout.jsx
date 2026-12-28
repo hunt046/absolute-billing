@@ -6,8 +6,9 @@ export const metadata = {
   description:
     'White-label mobile-first gym billing, PT 50/50 split, 1-day pass, inquiry tracking & Excel reporting platform.',
   icons: {
-    icon: '/logo.jpg',
-    apple: '/logo.jpg'
+    icon: PLATFORM_BRAND.logoUrl,
+    shortcut: PLATFORM_BRAND.logoUrl,
+    apple: PLATFORM_BRAND.logoUrl
   }
 };
 

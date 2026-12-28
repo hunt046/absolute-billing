@@ -1,8 +1,9 @@
 export const DEFAULT_CLUB_ID = 'absolute-fitness';
 
 export const PLATFORM_BRAND = {
-  name: process.env.NEXT_PUBLIC_PLATFORM_NAME || 'IRONLEDGER',
+  name: process.env.NEXT_PUBLIC_PLATFORM_NAME || 'FitLedger',
   tagline: 'Gym Billing, PT & Revenue Operating System',
+  logoUrl: '/images/fitledger-logo.jpg',
   annualPrice: 4999,
   whatsappNumber: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP || ''
 };

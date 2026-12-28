@@ -24,6 +24,7 @@ import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
 import {
   daysRemaining,
   formatDate,
+  formatDuration,
   formatMoney,
   getDue,
   getPaid,
@@ -79,7 +80,7 @@ export function MemberCard({
                 </h4>
                 <Badge variant={member.type === 'PT' ? 'brand' : 'outline'}>
                   {member.type === 'PT' ? <UserCheck className="h-3 w-3" /> : <Dumbbell className="h-3 w-3" />}
-                  {member.type} · {member.months}M
+                  {member.type} · {formatDuration(member.months, 'short')}
                 </Badge>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">

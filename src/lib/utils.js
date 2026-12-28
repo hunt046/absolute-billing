@@ -14,9 +14,31 @@ export const toIsoDate = (date) => {
 
 export const today = () => toIsoDate(new Date());
 
+export const normalizeDuration = (months) => {
+  if (months === 0 || months === '0') return 0;
+  const n = Number(months);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+};
+
+export const isOneDayPass = (memberOrMonths) => {
+  const val =
+    typeof memberOrMonths === 'object' && memberOrMonths !== null
+      ? memberOrMonths.months
+      : memberOrMonths;
+  return normalizeDuration(val) === 0;
+};
+
+export const formatDuration = (months, style = 'short') => {
+  const count = normalizeDuration(months);
+  if (count === 0) return style === 'long' ? '1 Day' : '1D';
+  if (style === 'long') return `${count} ${count === 1 ? 'Month' : 'Months'}`;
+  return count === 12 ? '1Y' : `${count}M`;
+};
+
 export const calcEndDate = (start, months) => {
+  const count = normalizeDuration(months);
+  if (count === 0) return String(start || '').slice(0, 10);
   const [y, m, d] = String(start).split('-').map(Number);
-  const count = Number(months) || 1;
   const lastDay = new Date(y, m + count, 0).getDate();
   const end = new Date(y, m - 1 + count, Math.min(d, lastDay));
   if (d <= lastDay) end.setDate(end.getDate() - 1);
@@ -71,11 +93,10 @@ export const getDue = (member) =>
 export const buildWhatsAppText = (member, trainerName) => {
   const paid = getPaid(member);
   const due = getDue(member);
-  const monthsCount = Number(member.months) || 1;
   const lines = [
     '*ABSOLUTE FITNESS CLUB*',
     `Name: ${member.name}`,
-    `${member.type === 'PT' ? 'Personal Training (PT)' : 'Gym'} Package: ${monthsCount} ${monthsCount === 1 ? 'Month' : 'Months'}`,
+    `${member.type === 'PT' ? 'Personal Training (PT)' : 'Gym'} Package: ${formatDuration(member.months, 'long')}`,
     ...(member.type === 'PT' ? [`Allocated Trainer: ${trainerName || 'Not Assigned'}`] : []),
     `Validity: ${formatDate(member.start)} to ${formatDate(member.end)}`,
     `Total Fee: ${formatMoney(member.fee)}`,
@@ -112,6 +133,7 @@ export const normalizeExpenseCategory = (cat) => {
 };
 
 export const PACKAGE_DURATIONS = [
+  { value: 0, label: '1 Day', short: '1D' },
   { value: 1, label: '1 Month', short: '1M' },
   { value: 3, label: '3 Months', short: '3M' },
   { value: 6, label: '6 Months', short: '6M' },

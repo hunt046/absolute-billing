@@ -2,6 +2,7 @@ import {
   buildWhatsAppText,
   buildWhatsAppUrl,
   formatDate,
+  formatDuration,
   formatMoney,
   getDue,
   getPaid,
@@ -194,7 +195,7 @@ async function renderReceiptCanvas(member, trainerName = '') {
 
   ctx.fillStyle = '#0F172A';
   ctx.font = '700 20px system-ui, sans-serif';
-  const pkgLabel = `${member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · ${member.months} Month${Number(member.months) > 1 ? 's' : ''}`;
+  const pkgLabel = `${member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · ${formatDuration(member.months, 'long')}`;
   ctx.fillText(fitText(ctx, pkgLabel, infoW / 2 - 32), infoX + infoW / 2 + 12, infoY + 66);
 
   ctx.fillStyle = '#475569';

@@ -5,7 +5,7 @@ const SettingSchema = new mongoose.Schema(
     key: { type: String, default: 'default', unique: true },
     rates: {
       type: Object,
-      default: { 1: 0, 3: 0, 6: 0, 12: 0 }
+      default: { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 }
     }
   },
   {

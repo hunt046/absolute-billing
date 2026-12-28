@@ -25,7 +25,7 @@ import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import { PillTabs } from '@/components/ui/tabs';
-import { formatDate, formatMoney, today } from '@/lib/utils';
+import { formatDate, formatDuration, formatMoney, today } from '@/lib/utils';
 
 const INQUIRIES_PAGE_SIZE = 8;
 
@@ -79,7 +79,7 @@ function InquiryCard({ inquiry, trainerName, onConvert, onEdit, onDelete, index 
                   {inquiry.name}
                 </h4>
                 <Badge variant={inquiry.interestedType === 'PT' ? 'brand' : 'outline'}>
-                  Inquiry · {inquiry.interestedType === 'PT' ? 'PT' : 'Gym'} · {inquiry.months || 1}M
+                  Inquiry · {inquiry.interestedType === 'PT' ? 'PT' : 'Gym'} · {formatDuration(inquiry.months, 'short')}
                 </Badge>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">

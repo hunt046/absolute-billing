@@ -14,6 +14,7 @@ import {
   Edit3,
   Eye,
   EyeOff,
+  KeyRound,
   LogOut,
   Moon,
   PauseCircle,
@@ -71,6 +72,11 @@ export default function SuperAdminPage() {
   const { theme, toggleTheme } = useTheme();
 
   const [sheet, setSheet] = useState({ open: false, mode: 'create', club: null });
+  const [ownerSheet, setOwnerSheet] = useState({ open: false, club: null });
+  const [ownerForm, setOwnerForm] = useState({ email: '', name: '', mob: '', password: '' });
+  const [showOwnerPass, setShowOwnerPass] = useState(false);
+  const [ownerError, setOwnerError] = useState('');
+  const [savingOwner, setSavingOwner] = useState(false);
   const [welcomeBanner, setWelcomeBanner] = useState(null);
   const [showPass, setShowPass] = useState(false);
   const [formError, setFormError] = useState('');
@@ -304,6 +310,66 @@ export default function SuperAdminPage() {
       }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const openOwnerSheet = (club) => {
+    setOwnerError('');
+    setShowOwnerPass(false);
+    setOwnerForm({
+      email: club.ownerEmail || '',
+      name: club.ownerName || `${club.name} Admin`,
+      mob: club.phone || '',
+      password: ''
+    });
+    setOwnerSheet({ open: true, club });
+  };
+
+  const handleSaveOwner = async (e) => {
+    e.preventDefault();
+    if (!ownerSheet.club) return;
+    setOwnerError('');
+
+    const cleanEmail = ownerForm.email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return setOwnerError('Valid owner login email is required.');
+    }
+    if (!ownerForm.password || ownerForm.password.length < 6) {
+      return setOwnerError('Password must be at least 6 characters.');
+    }
+
+    setSavingOwner(true);
+    try {
+      const res = await fetch(
+        `/api/superadmin/clubs/${encodeURIComponent(ownerSheet.club.id)}/owner`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: cleanEmail,
+            password: ownerForm.password,
+            name: ownerForm.name.trim(),
+            mob: ownerForm.mob.trim()
+          })
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) return setOwnerError(data.message || 'Unable to update owner credentials.');
+
+      const loginUrl =
+        typeof window !== 'undefined' ? `${window.location.origin}/login` : '/login';
+      setWelcomeBanner({
+        clubName: ownerSheet.club.name,
+        loginUrl,
+        email: cleanEmail,
+        password: ownerForm.password,
+        planExpiry: ownerSheet.club.planExpiry
+      });
+      await loadClubs();
+      setOwnerSheet({ open: false, club: null });
+      notify(`Owner login updated for ${ownerSheet.club.name}. Existing staff accounts preserved.`);
+    } finally {
+      setSavingOwner(false);
     }
   };
 
@@ -682,6 +748,31 @@ export default function SuperAdminPage() {
                           </div>
                         </div>
 
+                        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-border/75 bg-secondary/35 px-3 py-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                                Owner
+                              </span>
+                              <Badge variant={c.ownerInDb ? 'success' : 'warning'} className="px-1.5 py-0 text-[10px]">
+                                {c.ownerInDb ? 'DB Managed' : '.env Fallback'}
+                              </Badge>
+                            </div>
+                            <p className="mt-0.5 truncate font-mono text-[11px] font-medium text-foreground">
+                              {c.ownerEmail || 'Not configured'}
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 shrink-0 px-2.5 text-xs"
+                            onClick={() => openOwnerSheet(c)}
+                          >
+                            <KeyRound className="h-3.5 w-3.5 shrink-0 text-primary" />
+                            {c.ownerInDb ? 'Owner Login' : 'Migrate Login'}
+                          </Button>
+                        </div>
+
                         {c.notes && (
                           <p className="mt-2 truncate text-[11px] text-muted-foreground">{c.notes}</p>
                         )}
@@ -945,6 +1036,95 @@ export default function SuperAdminPage() {
             </Button>
             <Button type="submit" className="w-full" disabled={saving}>
               {saving ? 'Saving...' : sheet.mode === 'create' ? 'Create Gym & Login' : 'Save Changes'}
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+
+      <Sheet
+        open={ownerSheet.open}
+        onClose={() => setOwnerSheet({ open: false, club: null })}
+        title={ownerSheet.club ? `Owner Login · ${ownerSheet.club.name}` : 'Owner Login'}
+        subtitle="Set or update the Gym Owner email & password in MongoDB. Existing secondary/staff accounts remain untouched."
+      >
+        <form onSubmit={handleSaveOwner} className="space-y-3.5">
+          {ownerSheet.club && !ownerSheet.club.ownerInDb && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+              Currently using <code className="font-mono font-semibold">.env</code> fallback. Saving
+              creates/updates only this owner login in MongoDB and keeps all existing staff logins intact.
+            </div>
+          )}
+
+          {ownerError && (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+              {ownerError}
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <label className="text-xs font-semibold">Owner Email *</label>
+            <Input
+              type="email"
+              value={ownerForm.email}
+              onChange={(e) => setOwnerForm((f) => ({ ...f, email: e.target.value }))}
+              placeholder="owner@gym.in"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold">Owner Display Name</label>
+              <Input
+                value={ownerForm.name}
+                onChange={(e) => setOwnerForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="Club Admin"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold">Mobile</label>
+              <Input
+                type="tel"
+                value={ownerForm.mob}
+                onChange={(e) => setOwnerForm((f) => ({ ...f, mob: e.target.value }))}
+                placeholder="10-digit mobile"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-semibold">New Password * (min 6 chars)</label>
+            <div className="relative">
+              <Input
+                type={showOwnerPass ? 'text' : 'password'}
+                value={ownerForm.password}
+                onChange={(e) => setOwnerForm((f) => ({ ...f, password: e.target.value }))}
+                placeholder="Enter existing or new password"
+                className="pr-10"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowOwnerPass((s) => !s)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                aria-label="Toggle password visibility"
+              >
+                {showOwnerPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => setOwnerSheet({ open: false, club: null })}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" className="w-full" disabled={savingOwner}>
+              {savingOwner ? 'Saving...' : 'Save Owner Login'}
             </Button>
           </div>
         </form>

@@ -88,6 +88,15 @@ export async function DELETE(_req, { params }) {
       );
     }
 
+    const target = await store.findUserById(params.id);
+    const envEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
+    if (target?.email && target.email === envEmail) {
+      return NextResponse.json(
+        { error: 'PRIMARY_OWNER_PROTECTED', message: 'Primary gym owner login cannot be deleted.' },
+        { status: 403 }
+      );
+    }
+
     const ok = await store.deleteUser(params.id, auth.user.clubId);
     if (!ok) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'User not found.' }, { status: 404 });

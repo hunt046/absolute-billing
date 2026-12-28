@@ -4,16 +4,17 @@ const nextConfig = {
     serverComponentsExternalPackages: ['mongoose']
   },
   async headers() {
-    return [
+    const assetCache = [
       {
-        source: '/logo.jpg',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=2592000, stale-while-revalidate=86400'
-          }
-        ]
+        key: 'Cache-Control',
+        value: 'public, max-age=2592000, stale-while-revalidate=86400'
       }
+    ];
+    return [
+      { source: '/logo.jpg', headers: assetCache },
+      { source: '/favicon.ico', headers: assetCache },
+      { source: '/apple-touch-icon.png', headers: assetCache },
+      { source: '/images/:path*', headers: assetCache }
     ];
   }
 };

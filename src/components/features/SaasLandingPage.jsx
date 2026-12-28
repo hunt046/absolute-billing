@@ -35,7 +35,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input, Label, Textarea } from '@/components/ui/input';
-import { PLATFORM_BRAND } from '@/lib/club-constants';
+import { PLATFORM_BRAND, PLATFORM_FAQS } from '@/lib/club-constants';
 import { useTheme } from '@/lib/use-theme';
 
 const FEATURES = [
@@ -173,6 +173,9 @@ export function SaasLandingPage() {
             </a>
             <a href="#pricing" className="transition-colors hover:text-primary">
               ₹{PLATFORM_BRAND.annualPrice.toLocaleString('en-IN')}/Yr Plan
+            </a>
+            <a href="#faq" className="transition-colors hover:text-primary">
+              FAQ
             </a>
             <a href="#contact" className="transition-colors hover:text-primary">
               Get Started
@@ -873,6 +876,34 @@ export function SaasLandingPage() {
               )}
             </CardContent>
           </Card>
+        </section>
+
+        {/* FREQUENTLY ASKED QUESTIONS (Matches FAQPage JSON-LD) */}
+        <section id="faq" className="space-y-5 scroll-mt-20">
+          <div className="max-w-2xl space-y-1.5">
+            <Badge variant="brand">Common Questions</Badge>
+            <h2 className="font-display text-3xl font-extrabold uppercase tracking-wide sm:text-4xl">
+              FREQUENTLY ASKED QUESTIONS
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {PLATFORM_FAQS.map((item) => (
+              <details
+                key={item.q}
+                open
+                className="group rounded-2xl border border-border/85 bg-card/90 p-4 shadow-sm"
+              >
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-sm font-bold text-foreground sm:text-base">
+                  <span>{item.q}</span>
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-primary transition-transform group-open:rotate-90" />
+                </summary>
+                <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
         </section>
       </main>
 

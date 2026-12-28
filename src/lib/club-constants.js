@@ -1,5 +1,9 @@
 export const DEFAULT_CLUB_ID = 'absolute-fitness';
 
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://fitledger.gaavconnect.in'
+).replace(/\/+$/, '');
+
 export const PLATFORM_BRAND = {
   name: process.env.NEXT_PUBLIC_PLATFORM_NAME || 'FitLedger',
   tagline: 'Gym Billing, PT & Revenue Operating System',
@@ -7,6 +11,29 @@ export const PLATFORM_BRAND = {
   annualPrice: 4999,
   whatsappNumber: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP || ''
 };
+
+export const PLATFORM_FAQS = [
+  {
+    q: 'How much does FitLedger gym billing software cost?',
+    a: 'FitLedger costs a flat ₹4,999 per year (about ₹14/day) per gym with unlimited members, unlimited walk-in inquiries, trainers, staff logins, and zero per-member fees.'
+  },
+  {
+    q: 'Does FitLedger calculate Personal Training (PT) 50/50 trainer splits automatically?',
+    a: 'Yes. Whenever you add a Personal Training member or collect a PT installment, FitLedger automatically splits the amount 50% Gym Fund and 50% Trainer, prints the allocated trainer name on the bill, and tracks completed PT sessions.'
+  },
+  {
+    q: 'Can we use our own gym name, logo, and WhatsApp receipt prefix?',
+    a: 'Yes. FitLedger is 100% white-label. Your members see your own gym name, circular club logo, and custom receipt serial prefix on every digital bill, WhatsApp receipt image, and A4 PDF download.'
+  },
+  {
+    q: 'Does it support 1-Day walk-in passes and trial inquiries?',
+    a: 'Yes. Front-desk staff can bill 1-Day walk-in passes alongside 1M, 3M, 6M, and 1Y packages, record walk-in inquiries with expected joining dates, follow up on WhatsApp, and convert inquiries to active members in 1 tap.'
+  },
+  {
+    q: 'Can owners export monthly and date-wise Excel reports?',
+    a: 'Yes. Club admins can download Daily, Monthly, Custom Date Range, or All-Time 5-sheet Excel (.xlsx) workbooks covering Summary, Collections, Expenses, Members, and PT payouts.'
+  }
+];
 
 export const DEFAULT_CLUB = {
   id: DEFAULT_CLUB_ID,

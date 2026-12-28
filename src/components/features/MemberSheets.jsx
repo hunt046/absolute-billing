@@ -24,12 +24,14 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
     address: '',
     type: 'Gym',
     months: 1,
+    interestedType: 'Gym',
     tr: '',
     start: today(),
     fee: '',
     now: '',
     payMode: 'Cash',
-    sessionsTotal: ''
+    sessionsTotal: '',
+    notes: ''
   });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -46,13 +48,61 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         emergencyContact: initialMember.emergencyContact || '',
         address: initialMember.address || '',
         type: initialMember.type || 'Gym',
+        interestedType: initialMember.type || 'Gym',
         months: Number(initialMember.months || 1),
         tr: validTr,
         start: initialMember.start || today(),
         fee: String(initialMember.fee ?? ''),
         now: '',
         payMode: 'Cash',
-        sessionsTotal: initialMember.sessionsTotal ? String(initialMember.sessionsTotal) : ''
+        sessionsTotal: initialMember.sessionsTotal ? String(initialMember.sessionsTotal) : '',
+        notes: ''
+      });
+    } else if (mode === 'edit-inquiry' && initialMember) {
+      const validTr = trainers.some((t) => t.id === initialMember.tr) ? initialMember.tr : '';
+      setForm({
+        name: initialMember.name || '',
+        mob: initialMember.mob || '',
+        dob: initialMember.dob || '',
+        emergencyContact: initialMember.emergencyContact || '',
+        address: initialMember.address || '',
+        type: 'Inquiry',
+        interestedType: initialMember.interestedType === 'PT' ? 'PT' : 'Gym',
+        months: Number(initialMember.months || 1),
+        tr: validTr,
+        start: initialMember.expectedStartDate || today(),
+        fee: initialMember.quotedFee ? String(initialMember.quotedFee) : '',
+        now: '',
+        payMode: 'Cash',
+        sessionsTotal: '',
+        notes: initialMember.notes || ''
+      });
+    } else if (mode === 'convert' && initialMember) {
+      const validTr = trainers.some((t) => t.id === initialMember.tr) ? initialMember.tr : '';
+      const months = Number(initialMember.months || 1);
+      const interested = initialMember.interestedType === 'PT' ? 'PT' : 'Gym';
+      const defaultFee =
+        Number(initialMember.quotedFee) > 0
+          ? String(initialMember.quotedFee)
+          : rates?.[months] > 0
+            ? String(rates[months])
+            : '';
+      setForm({
+        name: initialMember.name || '',
+        mob: initialMember.mob || '',
+        dob: initialMember.dob || '',
+        emergencyContact: initialMember.emergencyContact || '',
+        address: initialMember.address || '',
+        type: interested,
+        interestedType: interested,
+        months,
+        tr: validTr,
+        start: initialMember.expectedStartDate || today(),
+        fee: defaultFee,
+        now: '',
+        payMode: 'Cash',
+        sessionsTotal: '',
+        notes: initialMember.notes || ''
       });
     } else if (mode === 'renew' && initialMember) {
       const nextDay = new Date(`${initialMember.end}T12:00:00`);
@@ -69,35 +119,41 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         emergencyContact: initialMember.emergencyContact || '',
         address: initialMember.address || '',
         type: initialMember.type || 'Gym',
+        interestedType: initialMember.type || 'Gym',
         months,
         tr: validTr,
         start,
         fee: preset,
         now: '',
         payMode: 'Cash',
-        sessionsTotal: initialMember.sessionsTotal ? String(initialMember.sessionsTotal) : ''
+        sessionsTotal: initialMember.sessionsTotal ? String(initialMember.sessionsTotal) : '',
+        notes: ''
       });
     } else {
       const preset = rates?.[1] > 0 ? String(rates[1]) : '';
+      const isInquiryStart = mode === 'new-inquiry';
       setForm({
         name: '',
         mob: '',
         dob: '',
         emergencyContact: '',
         address: '',
-        type: 'Gym',
+        type: isInquiryStart ? 'Inquiry' : 'Gym',
+        interestedType: 'Gym',
         months: 1,
         tr: '',
         start: today(),
         fee: preset,
         now: '',
         payMode: 'Cash',
-        sessionsTotal: ''
+        sessionsTotal: '',
+        notes: ''
       });
     }
   }, [open, mode, initialMember, rates, trainers]);
 
-  const computedEnd = form.start ? calcEndDate(form.start, form.months) : '';
+  const isInquiryMode = form.type === 'Inquiry';
+  const computedEnd = !isInquiryMode && form.start ? calcEndDate(form.start, form.months) : '';
 
   const handleMonthsChange = (monthsVal) => {
     const m = Number(monthsVal);
@@ -111,9 +167,36 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (!form.name.trim()) return setError('Name is required.');
+
+    if (isInquiryMode) {
+      setSaving(true);
+      try {
+        await onSubmit({
+          isInquiry: true,
+          name: form.name.trim(),
+          mob: form.mob.trim(),
+          dob: form.dob,
+          emergencyContact: form.emergencyContact.trim(),
+          address: form.address.trim(),
+          interestedType: form.interestedType === 'PT' ? 'PT' : 'Gym',
+          months: Number(form.months) || 1,
+          tr: form.interestedType === 'PT' ? form.tr : '',
+          expectedStartDate: form.start,
+          quotedFee: Number(form.fee || 0),
+          notes: form.notes.trim()
+        });
+        onClose();
+      } catch (err) {
+        setError(err.message || 'Unable to save inquiry.');
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
     const fee = Number(form.fee || 0);
     const now = Number(form.now || 0);
-    if (!form.name.trim()) return setError('Member name is required.');
     if (fee < 0) return setError('Please enter a valid fee amount.');
     if (mode !== 'edit' && now > fee) return setError('Paid amount cannot exceed the total fee.');
     if (form.type === 'PT' && trainers.length > 0 && !form.tr) {
@@ -123,6 +206,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
     setSaving(true);
     try {
       await onSubmit({
+        isInquiry: false,
         name: form.name.trim(),
         mob: form.mob.trim(),
         dob: form.dob,
@@ -147,16 +231,37 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
   };
 
   const title =
-    mode === 'edit' ? 'Edit Member' : mode === 'renew' ? 'Renew Package' : 'New Member / PT';
+    mode === 'edit'
+      ? 'Edit Member'
+      : mode === 'edit-inquiry'
+        ? 'Edit Inquiry'
+        : mode === 'convert'
+          ? 'Convert Inquiry to Member'
+          : mode === 'renew'
+            ? 'Renew Package'
+            : isInquiryMode
+              ? 'New Gym / PT Inquiry'
+              : 'New Member / PT';
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
       title={title}
-      subtitle={computedEnd ? `Auto End Date: ${formatDate(computedEnd)}` : undefined}
+      subtitle={
+        isInquiryMode
+          ? 'Save visitor details & expected joining date'
+          : computedEnd
+            ? `Auto End Date: ${formatDate(computedEnd)}`
+            : undefined
+      }
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
+        {mode === 'convert' && (
+          <div className="rounded-xl border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-xs font-medium text-primary">
+            Inquiry details pre-filled. Verify Fee / Paid Today and save to move into Ongoing Members.
+          </div>
+        )}
         {error && (
           <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-500">
             {error}
@@ -185,9 +290,16 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           </div>
           <div>
             <Label>Package Type</Label>
-            <Select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+            <Select
+              value={form.type}
+              disabled={mode === 'edit-inquiry'}
+              onChange={(e) => setForm({ ...form, type: e.target.value })}
+            >
               <option value="Gym">Gym</option>
               <option value="PT">Personal Training</option>
+              {(mode === 'new' || mode === 'new-inquiry' || mode === 'edit-inquiry') && (
+                <option value="Inquiry">Inquiry</option>
+              )}
             </Select>
           </div>
         </div>
@@ -235,17 +347,56 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
             </Select>
           </div>
           <div>
-            <Label>Join Date *</Label>
+            <Label>{isInquiryMode ? 'Expected Start Date' : 'Join Date *'}</Label>
             <Input
               type="date"
               value={form.start}
               onChange={(e) => setForm({ ...form, start: e.target.value })}
-              required
+              required={!isInquiryMode}
             />
           </div>
         </div>
 
-        {form.type === 'PT' && (
+        {isInquiryMode && (
+          <div className="space-y-3 rounded-2xl border border-indigo-500/25 bg-indigo-500/[0.06] p-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+              <div>
+                <Label>Interested Plan</Label>
+                <Select
+                  value={form.interestedType}
+                  onChange={(e) => setForm({ ...form, interestedType: e.target.value })}
+                >
+                  <option value="Gym">Gym</option>
+                  <option value="PT">Personal Training</option>
+                </Select>
+              </div>
+              {form.interestedType === 'PT' && (
+                <div>
+                  <Label>Preferred Trainer (Optional)</Label>
+                  <Select value={form.tr} onChange={(e) => setForm({ ...form, tr: e.target.value })}>
+                    <option value="">Any Trainer</option>
+                    {trainers.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              )}
+            </div>
+            <div>
+              <Label>Follow-up / Inquiry Notes</Label>
+              <Textarea
+                className="min-h-[60px]"
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                placeholder="e.g. Wants morning batch, will start on expected date"
+              />
+            </div>
+          </div>
+        )}
+
+        {!isInquiryMode && form.type === 'PT' && (
           <div className="space-y-3 rounded-2xl border border-blue-500/25 bg-blue-500/[0.06] p-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
               <div>
@@ -292,8 +443,8 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         )}
 
         <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
-          <div>
-            <Label>Total Fee ₹ *</Label>
+          <div className={isInquiryMode || mode === 'edit' ? 'col-span-2' : ''}>
+            <Label>{isInquiryMode ? 'Quoted Fee ₹ (Optional)' : 'Total Fee ₹ *'}</Label>
             <Input
               type="number"
               min="0"
@@ -301,10 +452,10 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
               value={form.fee}
               onChange={(e) => setForm({ ...form, fee: e.target.value })}
               placeholder="1500"
-              required
+              required={!isInquiryMode}
             />
           </div>
-          {mode !== 'edit' && (
+          {!isInquiryMode && mode !== 'edit' && (
             <div>
               <Label>Paid Today ₹</Label>
               <Input
@@ -319,7 +470,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           )}
         </div>
 
-        {mode !== 'edit' && Number(form.now) > 0 && (
+        {!isInquiryMode && mode !== 'edit' && Number(form.now) > 0 && (
           <div>
             <Label>Payment Mode</Label>
             <Select value={form.payMode} onChange={(e) => setForm({ ...form, payMode: e.target.value })}>
@@ -336,7 +487,13 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
             Cancel
           </Button>
           <Button type="submit" className="w-full" disabled={saving}>
-            {saving ? 'Saving...' : 'Save Member'}
+            {saving
+              ? 'Saving...'
+              : isInquiryMode
+                ? 'Save Inquiry'
+                : mode === 'convert'
+                  ? 'Convert to Member'
+                  : 'Save Member'}
           </Button>
         </div>
       </form>

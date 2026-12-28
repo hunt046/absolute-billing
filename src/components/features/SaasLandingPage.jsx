@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
@@ -36,6 +36,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input, Label, Textarea } from '@/components/ui/input';
 import { PLATFORM_BRAND, PLATFORM_FAQS } from '@/lib/club-constants';
+import { trackFitLedgerMetric } from '@/lib/metrics';
 import { useTheme } from '@/lib/use-theme';
 
 const FEATURES = [
@@ -105,6 +106,10 @@ export function SaasLandingPage() {
   const [leadError, setLeadError] = useState('');
   const [submittedLead, setSubmittedLead] = useState(null);
 
+  useEffect(() => {
+    trackFitLedgerMetric('view');
+  }, []);
+
   const handleLeadSubmit = async (e) => {
     e.preventDefault();
     setLeadError('');
@@ -122,6 +127,7 @@ export function SaasLandingPage() {
       }
       setSubmittedLead(data.lead);
       setLeadForm({ name: '', gymName: '', mob: '', city: '', notes: '' });
+      trackFitLedgerMetric('signup');
     } catch {
       setLeadError('Network error. Please try again.');
     } finally {
@@ -171,7 +177,11 @@ export function SaasLandingPage() {
             <a href="#features" className="transition-colors hover:text-primary">
               Features
             </a>
-            <a href="#pricing" className="transition-colors hover:text-primary">
+            <a
+              href="#pricing"
+              onClick={() => trackFitLedgerMetric('pricing_click')}
+              className="transition-colors hover:text-primary"
+            >
               ₹{PLATFORM_BRAND.monthlyPrice}/Mo Plan
             </a>
             <a href="#faq" className="transition-colors hover:text-primary">
@@ -253,7 +263,11 @@ export function SaasLandingPage() {
 
               {/* Mobile-First Full-Width CTA Group */}
               <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-                <a href="#contact" className="w-full sm:w-auto">
+                <a
+                  href="#contact"
+                  onClick={() => trackFitLedgerMetric('pricing_click')}
+                  className="w-full sm:w-auto"
+                >
                   <MovingBorderButton
                     containerClassName="w-full sm:w-auto"
                     className="h-12 w-full px-5 text-sm sm:w-auto"
@@ -323,7 +337,10 @@ export function SaasLandingPage() {
                     <button
                       key={m.id}
                       type="button"
-                      onClick={() => setPreviewMode(m.id)}
+                      onClick={() => {
+                        setPreviewMode(m.id);
+                        trackFitLedgerMetric('demo');
+                      }}
                       className={`truncate rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-all ${
                         previewMode === m.id
                           ? 'bg-primary text-primary-foreground shadow-sm'

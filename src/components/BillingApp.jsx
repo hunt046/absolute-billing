@@ -30,7 +30,6 @@ import { ReceiptSheet } from '@/components/features/ReceiptSheet';
 import { SettingsSheet } from '@/components/features/SettingsSheet';
 import { api } from '@/lib/api';
 import { DEFAULT_CLUB } from '@/lib/club-constants';
-import { trackFitLedgerMetric } from '@/lib/metrics';
 import { daysRemaining, isOneDayPass, today, uid } from '@/lib/utils';
 import { useTheme } from '@/lib/use-theme';
 
@@ -117,13 +116,11 @@ export default function BillingApp() {
           inq: prev.inq.map((q) => (q.id === updated.id ? updated : q))
         }));
         notify('Inquiry updated.');
-        trackFitLedgerMetric('billing_action');
         return;
       }
       const created = await api.createInquiry(fields, storageMode);
       setDb((prev) => ({ ...prev, inq: [...prev.inq, created] }));
       notify('Inquiry saved.');
-      trackFitLedgerMetric('billing_action');
       return;
     }
 
@@ -140,7 +137,6 @@ export default function BillingApp() {
         inq: prev.inq.map((q) => (q.id === res.inquiry.id ? res.inquiry : q))
       }));
       notify('Inquiry moved to ongoing members!');
-      trackFitLedgerMetric('billing_action');
       return;
     }
 
@@ -151,7 +147,6 @@ export default function BillingApp() {
         mem: prev.mem.map((m) => (m.id === updated.id ? updated : m))
       }));
       notify('Member details updated.');
-      trackFitLedgerMetric('billing_action');
       return;
     }
 
@@ -159,7 +154,6 @@ export default function BillingApp() {
     const created = await api.createMember({ ...fields, pays: initialPays }, storageMode);
     setDb((prev) => ({ ...prev, mem: [...prev.mem, created] }));
     notify(memberSheet.mode === 'renew' ? 'Package renewed successfully.' : 'New member saved.');
-    trackFitLedgerMetric('billing_action');
   };
 
   const handleDeleteInquiry = async (id) => {
@@ -175,7 +169,6 @@ export default function BillingApp() {
       mem: prev.mem.map((m) => (m.id === updated.id ? updated : m))
     }));
     notify('Payment recorded.');
-    trackFitLedgerMetric('billing_action');
   };
 
   const handleDeleteMember = async (id) => {
@@ -244,7 +237,6 @@ export default function BillingApp() {
           ? `Removed today's check-in (${done}/${target}).`
           : `Attendance checked in (${done}/${target})!`
       );
-      trackFitLedgerMetric('billing_action');
     }
   };
 
@@ -266,7 +258,6 @@ export default function BillingApp() {
             ? `Cashback settled & ₹${res.expense.a} expense logged!`
             : 'Cashback settled!'
         );
-        trackFitLedgerMetric('billing_action');
       }
     } catch (err) {
       notify(err.message || 'Unable to settle cashback.', 'error');

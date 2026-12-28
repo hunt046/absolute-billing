@@ -8,14 +8,15 @@ export const PLATFORM_BRAND = {
   name: process.env.NEXT_PUBLIC_PLATFORM_NAME || 'FitLedger',
   tagline: 'Gym Billing, PT & Revenue Operating System',
   logoUrl: '/images/fitledger-logo.jpg',
-  annualPrice: 4999,
+  monthlyPrice: 399,
+  annualPrice: 4788,
   whatsappNumber: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP || ''
 };
 
 export const PLATFORM_FAQS = [
   {
     q: 'How much does FitLedger gym billing software cost?',
-    a: 'FitLedger costs a flat ₹4,999 per year (about ₹14/day) per gym with unlimited members, unlimited walk-in inquiries, trainers, staff logins, and zero per-member fees.'
+    a: 'FitLedger costs ₹399 per month (about ₹13/day) per gym with unlimited members, unlimited walk-in inquiries, trainers, staff logins, and zero setup or per-member fees.'
   },
   {
     q: 'Does FitLedger calculate Personal Training (PT) 50/50 trainer splits automatically?',

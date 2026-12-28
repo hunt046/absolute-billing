@@ -1,9 +1,9 @@
 import { PLATFORM_BRAND, SITE_URL } from '@/lib/club-constants';
 import './globals.css';
 
-const SEO_TITLE = 'FitLedger — Gym Billing, PT & Membership Software India';
+const SEO_TITLE = 'FitLedger — Gym Billing & PT Software India | ₹399/Month';
 const SEO_DESCRIPTION =
-  'Gym billing & PT tracking software India for studios. Automate 50/50 trainer splits, 1-day passes, inquiries, WhatsApp bills & Excel reports at ₹4,999/yr.';
+  'Best gym billing & PT tracking software India at ₹399/mo. Automate 50/50 trainer splits, 1-day passes, inquiry leads, WhatsApp receipts & Excel reports.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -13,13 +13,17 @@ export const metadata = {
   },
   description: SEO_DESCRIPTION,
   applicationName: PLATFORM_BRAND.name,
+  category: 'Business Software',
   keywords: [
     'Gym Billing Software India',
+    'Gym Management Software 399 per month',
     'Gym Management & PT Tracking Software',
     'Fitness Studio Revenue & Pass Billing',
     'Personal Training 50/50 Split Software',
     'WhatsApp Gym Receipt App India',
-    'White Label Gym Software'
+    'Gym Membership Renewal Reminder App',
+    '1 Day Gym Pass Billing',
+    'White Label Gym Software India'
   ],
   authors: [{ name: 'Om Shinde' }],
   creator: 'FitLedger · GaavConnect',

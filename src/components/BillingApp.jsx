@@ -20,6 +20,7 @@ import { BackgroundBeams } from '@/components/aceternity/background-beams';
 import { FloatingDock } from '@/components/aceternity/floating-dock';
 import { Badge } from '@/components/ui/badge';
 import { DashboardView } from '@/components/features/DashboardView';
+import { InquiriesView } from '@/components/features/InquiriesView';
 import { MembersView } from '@/components/features/MembersView';
 import { TrainersView } from '@/components/features/TrainersView';
 import { ExpensesView } from '@/components/features/ExpensesView';
@@ -32,7 +33,7 @@ import { useTheme } from '@/lib/use-theme';
 
 export default function BillingApp() {
   const router = useRouter();
-  const [db, setDb] = useState({ mem: [], tr: [], ex: [], rates: { 1: 0, 3: 0, 6: 0, 12: 0 } });
+  const [db, setDb] = useState({ mem: [], inq: [], tr: [], ex: [], rates: { 1: 0, 3: 0, 6: 0, 12: 0 } });
   const [currentUser, setCurrentUser] = useState(null);
   const [storageMode, setStorageMode] = useState('mongodb');
   const [loading, setLoading] = useState(true);
@@ -48,7 +49,7 @@ export default function BillingApp() {
 
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
-    if (t && ['home', 'mem', 'tr', 'ex'].includes(t)) setTab(t);
+    if (t && ['home', 'mem', 'tr', 'ex', 'inq'].includes(t)) setTab(t);
   }, []);
 
   const notify = useCallback((text, tone = 'success') => {
@@ -66,6 +67,7 @@ export default function BillingApp() {
       const data = await api.bootstrap();
       setDb({
         mem: data.mem || [],
+        inq: data.inq || [],
         tr: data.tr || [],
         ex: data.ex || [],
         rates: data.rates || { 1: 0, 3: 0, 6: 0, 12: 0 }
@@ -94,7 +96,40 @@ export default function BillingApp() {
   }, [loadAll]);
 
   const handleMemberSubmit = async (payload) => {
-    const { now, payMode, ...fields } = payload;
+    const { isInquiry, now, payMode, ...fields } = payload;
+
+    if (isInquiry) {
+      if (memberSheet.mode === 'edit-inquiry' && memberSheet.member) {
+        const updated = await api.updateInquiry(memberSheet.member.id, fields, storageMode);
+        setDb((prev) => ({
+          ...prev,
+          inq: prev.inq.map((q) => (q.id === updated.id ? updated : q))
+        }));
+        notify('Inquiry updated.');
+        return;
+      }
+      const created = await api.createInquiry(fields, storageMode);
+      setDb((prev) => ({ ...prev, inq: [...prev.inq, created] }));
+      notify('Inquiry saved.');
+      return;
+    }
+
+    if (memberSheet.mode === 'convert' && memberSheet.member) {
+      const initialPays = now > 0 ? [{ id: uid(), d: today(), a: now, mode: payMode }] : [];
+      const res = await api.convertInquiry(
+        memberSheet.member.id,
+        { ...fields, pays: initialPays },
+        storageMode
+      );
+      setDb((prev) => ({
+        ...prev,
+        mem: [...prev.mem, res.member],
+        inq: prev.inq.map((q) => (q.id === res.inquiry.id ? res.inquiry : q))
+      }));
+      notify('Inquiry moved to ongoing members!');
+      return;
+    }
+
     if (memberSheet.mode === 'edit' && memberSheet.member) {
       const updated = await api.updateMember(memberSheet.member.id, fields, storageMode);
       setDb((prev) => ({
@@ -109,6 +144,12 @@ export default function BillingApp() {
     const created = await api.createMember({ ...fields, pays: initialPays }, storageMode);
     setDb((prev) => ({ ...prev, mem: [...prev.mem, created] }));
     notify(memberSheet.mode === 'renew' ? 'Package renewed successfully.' : 'New member saved.');
+  };
+
+  const handleDeleteInquiry = async (id) => {
+    await api.deleteInquiry(id, storageMode);
+    setDb((prev) => ({ ...prev, inq: prev.inq.filter((q) => q.id !== id) }));
+    notify('Inquiry deleted.');
   };
 
   const handleAddPayment = async (memberId, payment) => {
@@ -170,6 +211,7 @@ export default function BillingApp() {
     const data = await api.restoreBackup(payload, storageMode);
     setDb({
       mem: data.mem || [],
+      inq: data.inq || [],
       tr: data.tr || [],
       ex: data.ex || [],
       rates: data.rates || { 1: 0, 3: 0, 6: 0, 12: 0 }
@@ -335,12 +377,24 @@ export default function BillingApp() {
                     month={month}
                     onMonthChange={setMonth}
                     onNewMember={() => setMemberSheet({ open: true, mode: 'new', member: null })}
+                    onOpenInquiries={() => setTab('inq')}
                     onPay={(m) => setPaySheet({ open: true, member: m })}
                     onRenew={(m) => setMemberSheet({ open: true, mode: 'renew', member: m })}
                     onEdit={(m) => setMemberSheet({ open: true, mode: 'edit', member: m })}
                     onDeleteMember={handleDeleteMember}
                     onReceipt={(m) => setReceiptSheet({ open: true, member: m })}
                     onIncrementSession={handleIncrementSession}
+                  />
+                )}
+                {tab === 'inq' && (
+                  <InquiriesView
+                    inquiries={db.inq}
+                    trainers={db.tr}
+                    onBack={() => setTab('home')}
+                    onNewInquiry={() => setMemberSheet({ open: true, mode: 'new-inquiry', member: null })}
+                    onConvert={(q) => setMemberSheet({ open: true, mode: 'convert', member: q })}
+                    onEdit={(q) => setMemberSheet({ open: true, mode: 'edit-inquiry', member: q })}
+                    onDelete={handleDeleteInquiry}
                   />
                 )}
                 {tab === 'mem' && (
@@ -386,7 +440,7 @@ export default function BillingApp() {
       </div>
 
       {/* Bottom Floating App Dock */}
-      <FloatingDock items={dockItems} active={tab} onSelect={setTab} />
+      <FloatingDock items={dockItems} active={tab === 'inq' ? 'home' : tab} onSelect={setTab} />
 
       {/* Bottom Sheets */}
       <MemberFormSheet

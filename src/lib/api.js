@@ -11,6 +11,7 @@ function readBrowserDb() {
       const parsed = JSON.parse(raw);
       return {
         mem: Array.isArray(parsed.mem) ? parsed.mem : [],
+        inq: Array.isArray(parsed.inq) ? parsed.inq : [],
         tr: Array.isArray(parsed.tr) ? parsed.tr : [],
         ex: Array.isArray(parsed.ex) ? parsed.ex : [],
         rates: parsed.rates || { ...DEFAULT_RATES }
@@ -19,7 +20,7 @@ function readBrowserDb() {
   } catch {
     // ignore storage errors
   }
-  return { mem: [], tr: [], ex: [], rates: { ...DEFAULT_RATES } };
+  return { mem: [], inq: [], tr: [], ex: [], rates: { ...DEFAULT_RATES } };
 }
 
 function writeBrowserDb(data) {
@@ -111,6 +112,59 @@ export const api = {
     return request(`/api/members/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 
+  async createInquiry(payload, mode) {
+    if (mode === 'browser-local') {
+      const db = readBrowserDb();
+      const doc = { ...payload, id: payload.id || uid(), status: payload.status || 'open' };
+      db.inq.push(doc);
+      writeBrowserDb(db);
+      return doc;
+    }
+    return request('/api/inquiries', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
+  async updateInquiry(id, patch, mode) {
+    if (mode === 'browser-local') {
+      const db = readBrowserDb();
+      db.inq = db.inq.map((q) => (q.id === id ? { ...q, ...patch } : q));
+      writeBrowserDb(db);
+      return db.inq.find((q) => q.id === id);
+    }
+    return request(`/api/inquiries/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(patch)
+    });
+  },
+
+  async deleteInquiry(id, mode) {
+    if (mode === 'browser-local') {
+      const db = readBrowserDb();
+      db.inq = db.inq.filter((q) => q.id !== id);
+      writeBrowserDb(db);
+      return { ok: true };
+    }
+    return request(`/api/inquiries/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+
+  async convertInquiry(id, memberPayload, mode) {
+    if (mode === 'browser-local') {
+      const db = readBrowserDb();
+      const member = { ...memberPayload, id: memberPayload.id || uid(), pays: memberPayload.pays || [] };
+      db.mem.push(member);
+      db.inq = db.inq.map((q) =>
+        q.id === id
+          ? { ...q, status: 'converted', convertedMemberId: member.id, convertedAt: new Date().toISOString() }
+          : q
+      );
+      writeBrowserDb(db);
+      return { member, inquiry: db.inq.find((q) => q.id === id) };
+    }
+    return request(`/api/inquiries/${encodeURIComponent(id)}/convert`, {
+      method: 'POST',
+      body: JSON.stringify(memberPayload)
+    });
+  },
+
   async createTrainer(payload, mode) {
     if (mode === 'browser-local') {
       const db = readBrowserDb();
@@ -165,8 +219,10 @@ export const api = {
 
   async restoreBackup(payload, mode) {
     if (mode === 'browser-local') {
+      const existing = readBrowserDb();
       const next = {
         mem: payload.mem || [],
+        inq: payload.inq || existing.inq || [],
         tr: payload.tr || [],
         ex: payload.ex || [],
         rates: payload.rates || { ...DEFAULT_RATES }

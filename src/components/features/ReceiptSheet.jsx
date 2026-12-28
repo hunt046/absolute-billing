@@ -9,6 +9,7 @@ import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import {
   buildWhatsAppUrl,
   formatDate,
+  formatDuration,
   formatMoney,
   getDue,
   getPaid,
@@ -82,7 +83,7 @@ function ReceiptDocument({ member, trainerName }) {
               Membership & Validity
             </p>
             <p className="mt-0.5 text-sm font-bold text-slate-900">
-              {member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · {member.months}M
+              {member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · {formatDuration(member.months, 'short')}
             </p>
             <p className="text-xs text-slate-600">
               {formatDate(member.start)} → {formatDate(member.end)}

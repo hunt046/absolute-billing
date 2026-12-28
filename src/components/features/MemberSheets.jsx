@@ -10,6 +10,7 @@ import {
   formatMoney,
   getDue,
   getPtShare,
+  normalizeDuration,
   PACKAGE_DURATIONS,
   today,
   toIsoDate
@@ -49,7 +50,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         address: initialMember.address || '',
         type: initialMember.type || 'Gym',
         interestedType: initialMember.type || 'Gym',
-        months: Number(initialMember.months || 1),
+        months: normalizeDuration(initialMember.months),
         tr: validTr,
         start: initialMember.start || today(),
         fee: String(initialMember.fee ?? ''),
@@ -68,7 +69,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         address: initialMember.address || '',
         type: 'Inquiry',
         interestedType: initialMember.interestedType === 'PT' ? 'PT' : 'Gym',
-        months: Number(initialMember.months || 1),
+        months: normalizeDuration(initialMember.months),
         tr: validTr,
         start: initialMember.expectedStartDate || today(),
         fee: initialMember.quotedFee ? String(initialMember.quotedFee) : '',
@@ -79,7 +80,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       });
     } else if (mode === 'convert' && initialMember) {
       const validTr = trainers.some((t) => t.id === initialMember.tr) ? initialMember.tr : '';
-      const months = Number(initialMember.months || 1);
+      const months = normalizeDuration(initialMember.months);
       const interested = initialMember.interestedType === 'PT' ? 'PT' : 'Gym';
       const defaultFee =
         Number(initialMember.quotedFee) > 0
@@ -109,7 +110,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
       nextDay.setDate(nextDay.getDate() + 1);
       const nextIso = toIsoDate(nextDay);
       const start = nextIso > today() ? nextIso : today();
-      const months = Number(initialMember.months || 1);
+      const months = normalizeDuration(initialMember.months);
       const preset = rates?.[months] > 0 ? String(rates[months]) : String(initialMember.fee ?? '');
       const validTr = trainers.some((t) => t.id === initialMember.tr) ? initialMember.tr : '';
       setForm({
@@ -180,7 +181,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
           emergencyContact: form.emergencyContact.trim(),
           address: form.address.trim(),
           interestedType: form.interestedType === 'PT' ? 'PT' : 'Gym',
-          months: Number(form.months) || 1,
+          months: normalizeDuration(form.months),
           tr: form.interestedType === 'PT' ? form.tr : '',
           expectedStartDate: form.start,
           quotedFee: Number(form.fee || 0),
@@ -213,7 +214,7 @@ export function MemberFormSheet({ open, mode, initialMember, trainers, rates, on
         emergencyContact: form.emergencyContact.trim(),
         address: form.address.trim(),
         type: form.type,
-        months: Number(form.months),
+        months: normalizeDuration(form.months),
         tr: form.type === 'PT' ? form.tr : '',
         start: form.start,
         end: computedEnd,

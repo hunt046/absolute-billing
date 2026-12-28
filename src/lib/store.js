@@ -10,7 +10,7 @@ import { connectDb } from '@/lib/db';
 
 const LOCAL_DB_PATH = path.join(process.cwd(), 'data', 'local-db.json');
 
-const DEFAULT_RATES = { 1: 0, 3: 0, 6: 0, 12: 0 };
+const DEFAULT_RATES = { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 };
 const emptyDb = () => ({ mem: [], inq: [], tr: [], ex: [], users: [], rates: { ...DEFAULT_RATES } });
 
 export const sanitizeUser = (doc) => {
@@ -105,7 +105,7 @@ export const store = {
       emergencyContact: String(payload.emergencyContact || '').trim(),
       address: String(payload.address || '').trim(),
       type: payload.type === 'PT' ? 'PT' : 'Gym',
-      months: Number(payload.months) || 1,
+      months: payload.months === 0 || payload.months === '0' ? 0 : Number(payload.months) || 1,
       tr: String(payload.tr || ''),
       start: String(payload.start),
       end: String(payload.end),
@@ -205,7 +205,7 @@ export const store = {
       emergencyContact: String(payload.emergencyContact || '').trim(),
       address: String(payload.address || '').trim(),
       interestedType: payload.interestedType === 'PT' ? 'PT' : 'Gym',
-      months: Number(payload.months) || 1,
+      months: payload.months === 0 || payload.months === '0' ? 0 : Number(payload.months) || 1,
       tr: String(payload.tr || ''),
       expectedStartDate: String(payload.expectedStartDate || '').trim(),
       quotedFee: Number(payload.quotedFee) || 0,
@@ -378,6 +378,7 @@ export const store = {
   async updateSettings(rates) {
     const mode = await resolveBackend();
     const cleanRates = {
+      0: Number(rates?.[0]) || 0,
       1: Number(rates?.[1]) || 0,
       3: Number(rates?.[3]) || 0,
       6: Number(rates?.[6]) || 0,

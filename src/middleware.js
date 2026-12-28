@@ -3,6 +3,7 @@ import { AUTH_COOKIE, verifyToken } from '@/lib/auth-edge';
 
 const PUBLIC_PATHS = [
   '/',
+  '/welcome',
   '/login',
   '/api/auth/login',
   '/api/auth/logout',
@@ -12,20 +13,36 @@ const PUBLIC_PATHS = [
   '/api/public/lead'
 ];
 
+const PUBLIC_SEO_FILES = new Set([
+  '/robots.txt',
+  '/sitemap.xml',
+  '/manifest.webmanifest',
+  '/favicon.ico',
+  '/apple-touch-icon.png',
+  '/logo.jpg'
+]);
+
 export async function middleware(req) {
   const { pathname } = req.nextUrl;
 
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/images/') ||
-    pathname === '/logo.jpg' ||
-    pathname === '/favicon.ico'
+    PUBLIC_SEO_FILES.has(pathname)
   ) {
     return NextResponse.next();
   }
 
   const token = req.cookies.get(AUTH_COOKIE)?.value;
   const session = await verifyToken(token);
+
+  // Serve cached static/ISR SaaS homepage to unauthenticated visitors & search bots at `/`
+  if (pathname === '/') {
+    if (!session?.sub) {
+      return NextResponse.rewrite(new URL('/welcome', req.url));
+    }
+    return NextResponse.next();
+  }
 
   if (pathname === '/login') {
     if (session?.sub) {
@@ -68,5 +85,7 @@ export async function middleware(req) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|images/|favicon.ico|logo.jpg).*)']
+  matcher: [
+    '/((?!_next/static|_next/image|images/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.ico|apple-touch-icon\\.png|logo\\.jpg).*)'
+  ]
 };

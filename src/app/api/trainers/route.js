@@ -16,7 +16,7 @@ export async function POST(req) {
         { status: 400 }
       );
     }
-    return NextResponse.json(await store.createTrainer(body), { status: 201 });
+    return NextResponse.json(await store.createTrainer(body, auth.user.clubId), { status: 201 });
   } catch (err) {
     return jsonError(err);
   }

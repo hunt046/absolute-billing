@@ -27,8 +27,12 @@ export async function PUT(req, { params }) {
         return NextResponse.json({ error: 'VALIDATION_ERROR', message: 'A valid email is required.' }, { status: 400 });
       }
       const envEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
-      if (em === envEmail) {
-        return NextResponse.json({ error: 'RESERVED_EMAIL', message: 'This Super Admin email is reserved.' }, { status: 409 });
+      const superEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+      if (em === envEmail || (superEmail && em === superEmail)) {
+        return NextResponse.json(
+          { error: 'RESERVED_EMAIL', message: 'This Admin email is reserved.' },
+          { status: 409 }
+        );
       }
       patch.email = em;
     }
@@ -55,7 +59,7 @@ export async function PUT(req, { params }) {
       );
     }
 
-    const updated = await store.updateUser(params.id, patch);
+    const updated = await store.updateUser(params.id, patch, auth.user.clubId);
     if (!updated) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'User not found.' }, { status: 404 });
     }
@@ -84,7 +88,16 @@ export async function DELETE(_req, { params }) {
       );
     }
 
-    const ok = await store.deleteUser(params.id);
+    const target = await store.findUserById(params.id);
+    const envEmail = (process.env.ADMIN_EMAIL || 'admin@absolutefitness.in').trim().toLowerCase();
+    if (target?.email && target.email === envEmail) {
+      return NextResponse.json(
+        { error: 'PRIMARY_OWNER_PROTECTED', message: 'Primary gym owner login cannot be deleted.' },
+        { status: 403 }
+      );
+    }
+
+    const ok = await store.deleteUser(params.id, auth.user.clubId);
     if (!ok) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'User not found.' }, { status: 404 });
     }

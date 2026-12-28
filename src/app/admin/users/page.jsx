@@ -37,12 +37,14 @@ import { PillTabs } from '@/components/ui/tabs';
 import { Pagination } from '@/components/ui/pagination';
 import { Sheet } from '@/components/ui/sheet';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
+import { DEFAULT_CLUB } from '@/lib/club-constants';
 import { useTheme } from '@/lib/use-theme';
 
 const USERS_PAGE_SIZE = 9;
 
 export default function AdminUsersPage() {
   const router = useRouter();
+  const [club, setClub] = useState(DEFAULT_CLUB);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
@@ -83,7 +85,7 @@ export default function AdminUsersPage() {
 
   const loadUsers = useCallback(async () => {
     try {
-      const res = await fetch('/api/users');
+      const [res, clubRes] = await Promise.all([fetch('/api/users'), fetch('/api/club')]);
       if (res.status === 401) {
         router.replace('/login');
         return;
@@ -95,6 +97,8 @@ export default function AdminUsersPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Failed to load users.');
       setUsers(data.users || []);
+      const clubData = await clubRes.json().catch(() => null);
+      if (clubData?.club) setClub(clubData.club);
     } catch (err) {
       notify(err.message || 'Failed to load users.', 'error');
     } finally {
@@ -291,8 +295,8 @@ export default function AdminUsersPage() {
                 <span className="hidden sm:inline">Billing</span>
               </Link>
               <img
-                src="/logo.jpg"
-                alt="Absolute Fitness Logo"
+                src={club?.logoUrl || '/logo.jpg'}
+                alt={`${club?.name || DEFAULT_CLUB.name} Logo`}
                 className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-primary/35"
               />
               <div className="min-w-0">
@@ -300,7 +304,7 @@ export default function AdminUsersPage() {
                   USER MANAGEMENT
                 </h1>
                 <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-widest text-primary">
-                  Admin Control Panel
+                  {club?.name || DEFAULT_CLUB.name} · Admin Panel
                 </p>
               </div>
             </div>

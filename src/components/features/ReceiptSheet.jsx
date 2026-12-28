@@ -6,6 +6,7 @@ import { Download, MessageCircle, Printer, Share2 } from 'lucide-react';
 import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
+import { DEFAULT_CLUB } from '@/lib/club-constants';
 import {
   buildWhatsAppUrl,
   formatDate,
@@ -23,7 +24,7 @@ import {
   triggerBlobDownload
 } from '@/lib/receipt';
 
-function ReceiptDocument({ member, trainerName }) {
+function ReceiptDocument({ member, trainerName, club = DEFAULT_CLUB }) {
   const paid = getPaid(member);
   const due = getDue(member);
   const isPaid = due <= 0;
@@ -35,19 +36,19 @@ function ReceiptDocument({ member, trainerName }) {
       <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-blue-900 via-blue-700 to-blue-600 px-4 py-4 text-white">
         <div className="flex items-center gap-3">
           <img
-            src="/logo.jpg"
-            alt="Absolute Fitness Logo"
+            src={club?.logoUrl || '/logo.jpg'}
+            alt={`${club?.name || DEFAULT_CLUB.name} Logo`}
             className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white/40"
           />
           <div>
             <h3 className="font-display text-xl font-extrabold uppercase leading-none tracking-wider">
-              ABSOLUTE FITNESS CLUB
+              {club?.name || DEFAULT_CLUB.name}
             </h3>
             <p className="mt-1 text-[11px] font-semibold tracking-wider text-blue-100">
-              OFFICIAL BILLING RECEIPT
+              {club?.phone ? `OFFICIAL RECEIPT · ${club.phone}` : 'OFFICIAL BILLING RECEIPT'}
             </p>
             <p className="mt-0.5 font-mono text-[10px] text-blue-100/90">
-              {getReceiptNumber(member)} · {formatDate(today())}
+              {getReceiptNumber(member, club)} · {formatDate(today())}
             </p>
           </div>
         </div>
@@ -171,7 +172,7 @@ function ReceiptDocument({ member, trainerName }) {
   );
 }
 
-export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
+export function ReceiptSheet({ open, member, trainerName, club = DEFAULT_CLUB, onClose, onNotify }) {
   const [busy, setBusy] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -181,12 +182,12 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
 
   if (!member) return null;
 
-  const waUrl = buildWhatsAppUrl(member, trainerName);
+  const waUrl = buildWhatsAppUrl(member, trainerName, club?.name);
 
   const handleShareWhatsApp = async () => {
     setBusy(true);
     try {
-      const result = await shareReceiptToWhatsApp(member, trainerName);
+      const result = await shareReceiptToWhatsApp(member, trainerName, club);
       if (result.method === 'shared') {
         onNotify?.('Printed bill image shared to WhatsApp.');
       } else if (result.method === 'downloaded') {
@@ -206,7 +207,7 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
   const handleDownloadPng = async () => {
     setBusy(true);
     try {
-      const { blob, fileName } = await generateReceiptPng(member, trainerName);
+      const { blob, fileName } = await generateReceiptPng(member, trainerName, club);
       triggerBlobDownload(blob, fileName);
       onNotify?.('Printed bill PNG downloaded.');
     } finally {
@@ -217,7 +218,7 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
   const handleDownloadPdf = async () => {
     setBusy(true);
     try {
-      await downloadReceiptPdf(member, trainerName);
+      await downloadReceiptPdf(member, trainerName, club);
       onNotify?.('PDF bill downloaded.');
     } catch {
       onNotify?.('Failed to generate PDF bill.', 'error');
@@ -236,10 +237,10 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
         open={open}
         onClose={onClose}
         title="Printed Bill & Receipt"
-        subtitle={`${member.name} · ${getReceiptNumber(member)}`}
+        subtitle={`${member.name} · ${getReceiptNumber(member, club)}`}
       >
         <div className="space-y-4">
-          <ReceiptDocument member={member} trainerName={trainerName} />
+          <ReceiptDocument member={member} trainerName={trainerName} club={club} />
 
           {/* Primary WhatsApp Image Share */}
           <MovingBorderButton
@@ -293,7 +294,7 @@ export function ReceiptSheet({ open, member, trainerName, onClose, onNotify }) {
         open &&
         createPortal(
           <div id="afc-print-receipt">
-            <ReceiptDocument member={member} trainerName={trainerName} />
+            <ReceiptDocument member={member} trainerName={trainerName} club={club} />
           </div>,
           document.body
         )}

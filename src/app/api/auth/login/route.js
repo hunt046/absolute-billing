@@ -3,8 +3,11 @@ import {
   setAuthCookie,
   signToken,
   verifyEnvAdmin,
-  verifyPassword
+  verifyPassword,
+  verifySuperAdmin
 } from '@/lib/auth';
+import { DEFAULT_CLUB_ID } from '@/lib/club-constants';
+import { today } from '@/lib/utils';
 import { store, sanitizeUser } from '@/lib/store';
 import { jsonError } from '@/lib/api-response';
 
@@ -23,21 +26,39 @@ export async function POST(req) {
       );
     }
 
-    // 1. Check .env Super Admin credentials
+    // 1. Check .env Platform Super Admin credentials (if configured)
+    const superAdmin = await verifySuperAdmin(email, password);
+    if (superAdmin) {
+      const token = await signToken({
+        sub: superAdmin.id,
+        clubId: superAdmin.clubId,
+        email: superAdmin.email,
+        name: superAdmin.name,
+        role: 'admin',
+        isSuperAdmin: true
+      });
+      const res = NextResponse.json({ user: superAdmin });
+      setAuthCookie(res, token);
+      return res;
+    }
+
+    // 2. Check .env Default Club Admin credentials (Absolute Fitness)
     const envAdmin = await verifyEnvAdmin(email, password);
     if (envAdmin) {
       const token = await signToken({
         sub: envAdmin.id,
+        clubId: envAdmin.clubId,
         email: envAdmin.email,
         name: envAdmin.name,
-        role: 'admin'
+        role: 'admin',
+        isSuperAdmin: false
       });
       const res = NextResponse.json({ user: envAdmin });
       setAuthCookie(res, token);
       return res;
     }
 
-    // 2. Check database users (hashed with bcrypt)
+    // 3. Check database users (hashed with bcrypt)
     const dbUser = await store.findUserByEmail(email);
     if (!dbUser || !(await verifyPassword(password, dbUser.passwordHash))) {
       return NextResponse.json(
@@ -53,17 +74,34 @@ export async function POST(req) {
       );
     }
 
-    await store.updateUser(dbUser.id, { lastLoginAt: new Date() });
+    const clubId = dbUser.clubId || DEFAULT_CLUB_ID;
+    const club = await store.getClub(clubId);
+    if (club?.status === 'suspended') {
+      return NextResponse.json(
+        { error: 'CLUB_SUSPENDED', message: 'This club account is suspended. Please contact your software provider.' },
+        { status: 403 }
+      );
+    }
+    if (club?.planExpiry && club.planExpiry < today()) {
+      return NextResponse.json(
+        { error: 'PLAN_EXPIRED', message: 'Annual subscription expired. Please renew to continue.' },
+        { status: 403 }
+      );
+    }
+
+    await store.updateUser(dbUser.id, { lastLoginAt: new Date() }, clubId);
 
     const safeUser = sanitizeUser(dbUser);
     const token = await signToken({
       sub: safeUser.id,
+      clubId: safeUser.clubId,
       email: safeUser.email,
       name: safeUser.name,
-      role: safeUser.role
+      role: safeUser.role,
+      isSuperAdmin: false
     });
 
-    const res = NextResponse.json({ user: safeUser });
+    const res = NextResponse.json({ user: safeUser, club });
     setAuthCookie(res, token);
     return res;
   } catch (err) {

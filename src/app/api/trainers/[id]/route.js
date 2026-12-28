@@ -9,7 +9,7 @@ export async function DELETE(_req, { params }) {
   try {
     const auth = await requireSession();
     if (auth.error) return auth.error;
-    const ok = await store.deleteTrainer(params.id);
+    const ok = await store.deleteTrainer(params.id, auth.user.clubId);
     if (!ok) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'Trainer not found.' }, { status: 404 });
     }

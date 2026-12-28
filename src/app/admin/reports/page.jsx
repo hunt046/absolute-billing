@@ -33,6 +33,7 @@ import { Input, Label } from '@/components/ui/input';
 import { PillTabs } from '@/components/ui/tabs';
 import { Pagination } from '@/components/ui/pagination';
 import { api } from '@/lib/api';
+import { DEFAULT_CLUB } from '@/lib/club-constants';
 import { buildReportDataset, exportExcelReport } from '@/lib/excel-reports';
 import { formatDate, formatDuration, formatMoney, today, toIsoDate } from '@/lib/utils';
 import { useTheme } from '@/lib/use-theme';
@@ -47,6 +48,7 @@ const shiftDays = (daysAgo) => {
 
 export default function AdminReportsPage() {
   const router = useRouter();
+  const [club, setClub] = useState(DEFAULT_CLUB);
   const [db, setDb] = useState({ mem: [], tr: [], ex: [] });
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -78,6 +80,7 @@ export default function AdminReportsPage() {
         router.replace('/');
         return;
       }
+      if (data.club) setClub(data.club);
       setDb({
         mem: data.mem || [],
         tr: data.tr || [],
@@ -134,7 +137,7 @@ export default function AdminReportsPage() {
   const handleDownload = async () => {
     setExporting(true);
     try {
-      const fileName = await exportExcelReport(dataset);
+      const fileName = await exportExcelReport(dataset, club);
       notify(`Downloaded ${fileName}`);
     } catch (err) {
       notify(err?.message || 'Failed to generate Excel report.', 'error');
@@ -191,8 +194,8 @@ export default function AdminReportsPage() {
                 <span className="hidden sm:inline">Billing</span>
               </Link>
               <img
-                src="/logo.jpg"
-                alt="Absolute Fitness Logo"
+                src={club?.logoUrl || '/logo.jpg'}
+                alt={`${club?.name || DEFAULT_CLUB.name} Logo`}
                 className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-primary/35"
               />
               <div className="min-w-0">
@@ -200,7 +203,7 @@ export default function AdminReportsPage() {
                   EXCEL REPORTS
                 </h1>
                 <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-widest text-primary">
-                  Admin Export Center
+                  {club?.name || DEFAULT_CLUB.name} · Export Center
                 </p>
               </div>
             </div>

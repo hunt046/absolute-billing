@@ -10,7 +10,7 @@ export async function PUT(req) {
     const auth = await requireSession();
     if (auth.error) return auth.error;
     const body = await req.json();
-    const rates = await store.updateSettings(body?.rates);
+    const rates = await store.updateSettings(body?.rates, auth.user.clubId);
     return NextResponse.json({ rates });
   } catch (err) {
     return jsonError(err);

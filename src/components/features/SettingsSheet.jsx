@@ -7,20 +7,32 @@ import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { PACKAGE_DURATIONS, today } from '@/lib/utils';
+import { DEFAULT_CLUB } from '@/lib/club-constants';
+import { compressLogoFile, PACKAGE_DURATIONS, today } from '@/lib/utils';
 
 export function SettingsSheet({
   open,
   onClose,
   db,
+  club = DEFAULT_CLUB,
   currentUser,
   storageMode,
   theme,
   onToggleTheme,
+  onSaveClub,
   onSaveRates,
   onRestoreBackup,
   onLogout
 }) {
+  const [clubForm, setClubForm] = useState({
+    name: DEFAULT_CLUB.name,
+    subtitle: DEFAULT_CLUB.subtitle,
+    receiptPrefix: DEFAULT_CLUB.receiptPrefix,
+    logoUrl: DEFAULT_CLUB.logoUrl,
+    phone: '',
+    address: ''
+  });
+  const [savingClub, setSavingClub] = useState(false);
   const [rates, setRates] = useState({ 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 });
   const [copied, setCopied] = useState(false);
   const [pasteText, setPasteText] = useState('');
@@ -29,6 +41,14 @@ export function SettingsSheet({
 
   useEffect(() => {
     if (!open) return;
+    setClubForm({
+      name: club?.name || DEFAULT_CLUB.name,
+      subtitle: club?.subtitle || DEFAULT_CLUB.subtitle,
+      receiptPrefix: club?.receiptPrefix || DEFAULT_CLUB.receiptPrefix,
+      logoUrl: club?.logoUrl || DEFAULT_CLUB.logoUrl,
+      phone: club?.phone || '',
+      address: club?.address || ''
+    });
     setRates({
       0: db.rates?.[0] || 0,
       1: db.rates?.[1] || 0,
@@ -38,7 +58,21 @@ export function SettingsSheet({
     });
     setStatusMsg('');
     setArmedRestore(false);
-  }, [open, db.rates]);
+  }, [open, db.rates, club]);
+
+  const handleSaveClub = async (e) => {
+    e.preventDefault();
+    if (!onSaveClub) return;
+    setSavingClub(true);
+    try {
+      await onSaveClub(clubForm);
+      setStatusMsg('Club branding updated.');
+    } catch (err) {
+      setStatusMsg(err?.message || 'Unable to update club branding.');
+    } finally {
+      setSavingClub(false);
+    }
+  };
 
   const handleSaveRates = async (e) => {
     e.preventDefault();
@@ -163,6 +197,83 @@ export function SettingsSheet({
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             {statusMsg}
           </div>
+        )}
+
+        {/* White-Label Gym Branding (Admin Only) */}
+        {currentUser?.role === 'admin' && (
+          <form onSubmit={handleSaveClub} className="space-y-3 rounded-2xl border border-border p-3.5">
+            <h3 className="font-display text-base font-bold uppercase tracking-wide">
+              Gym Branding & Logo
+            </h3>
+            <div className="flex items-center gap-3">
+              <img
+                src={clubForm.logoUrl || '/logo.jpg'}
+                alt="Club Logo Preview"
+                className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-primary/35"
+              />
+              <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-border bg-secondary/50 px-3 text-xs font-semibold hover:bg-secondary">
+                <Upload className="h-3.5 w-3.5 shrink-0" />
+                Change Logo
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const dataUrl = await compressLogoFile(file);
+                      setClubForm((prev) => ({ ...prev, logoUrl: dataUrl }));
+                    } catch {
+                      setStatusMsg('Invalid logo image file.');
+                    }
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
+              <div>
+                <Label>Club Name *</Label>
+                <Input
+                  value={clubForm.name}
+                  onChange={(e) => setClubForm({ ...clubForm, name: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <Label>Receipt Prefix</Label>
+                <Input
+                  value={clubForm.receiptPrefix}
+                  maxLength={6}
+                  onChange={(e) => setClubForm({ ...clubForm, receiptPrefix: e.target.value.toUpperCase() })}
+                  placeholder="AFC"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 [&>*]:min-w-0">
+              <div>
+                <Label>Tagline</Label>
+                <Input
+                  value={clubForm.subtitle}
+                  onChange={(e) => setClubForm({ ...clubForm, subtitle: e.target.value })}
+                  placeholder="Club Billing"
+                />
+              </div>
+              <div>
+                <Label>Club Phone</Label>
+                <Input
+                  type="tel"
+                  value={clubForm.phone}
+                  onChange={(e) => setClubForm({ ...clubForm, phone: e.target.value })}
+                  placeholder="98XXXXXXXX"
+                />
+              </div>
+            </div>
+            <Button type="submit" size="sm" className="w-full" disabled={savingClub}>
+              {savingClub ? 'Saving Branding...' : 'Save Club Branding'}
+            </Button>
+          </form>
         )}
 
         {/* Default Package Rates */}

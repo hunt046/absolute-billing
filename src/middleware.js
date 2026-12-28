@@ -1,7 +1,14 @@
 import { NextResponse } from 'next/server';
 import { AUTH_COOKIE, verifyToken } from '@/lib/auth-edge';
 
-const PUBLIC_PATHS = ['/login', '/api/auth/login', '/api/auth/logout', '/api/auth/me', '/api/health'];
+const PUBLIC_PATHS = [
+  '/login',
+  '/api/auth/login',
+  '/api/auth/logout',
+  '/api/auth/me',
+  '/api/health',
+  '/api/clubs/public'
+];
 
 export async function middleware(req) {
   const { pathname } = req.nextUrl;
@@ -32,6 +39,9 @@ export async function middleware(req) {
     if (!session?.sub) {
       return NextResponse.json({ error: 'UNAUTHORIZED', message: 'Authentication required.' }, { status: 401 });
     }
+    if (pathname.startsWith('/api/superadmin') && !session.isSuperAdmin) {
+      return NextResponse.json({ error: 'FORBIDDEN', message: 'Platform Super Admin access required.' }, { status: 403 });
+    }
     if (pathname.startsWith('/api/users') && session.role !== 'admin') {
       return NextResponse.json({ error: 'FORBIDDEN', message: 'Admin access required.' }, { status: 403 });
     }
@@ -41,6 +51,10 @@ export async function middleware(req) {
   if (!session?.sub) {
     const loginUrl = new URL('/login', req.url);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (pathname.startsWith('/superadmin') && !session.isSuperAdmin) {
+    return NextResponse.redirect(new URL('/', req.url));
   }
 
   if (pathname.startsWith('/admin') && session.role !== 'admin') {

@@ -24,7 +24,7 @@ export async function POST(req, { params }) {
         { status: 400 }
       );
     }
-    const result = await store.convertInquiryToMember(params.id, body);
+    const result = await store.convertInquiryToMember(params.id, body, auth.user.clubId);
     if (!result) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'Inquiry not found.' }, { status: 404 });
     }

@@ -9,7 +9,7 @@ export async function GET() {
   try {
     const auth = await requireSession();
     if (auth.error) return auth.error;
-    const data = await store.getBootstrap();
+    const data = await store.getBootstrap(auth.user.clubId);
     return NextResponse.json({ ...data, user: auth.user });
   } catch (err) {
     return jsonError(err);

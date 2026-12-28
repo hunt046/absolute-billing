@@ -308,13 +308,14 @@ const intCell = (value) => ({
 /**
  * Build write-excel-file multi-sheet definitions from a report dataset.
  */
-export function buildReportSheets(dataset) {
+export function buildReportSheets(dataset, club) {
   const { range, summary, payments, expenses, members, trainers } = dataset;
+  const clubTitle = String(club?.name || 'ABSOLUTE FITNESS CLUB').trim().toUpperCase();
 
   const summaryData = [
     [
       {
-        value: 'ABSOLUTE FITNESS CLUB — FINANCIAL & BILLING REPORT',
+        value: `${clubTitle} — FINANCIAL & BILLING REPORT`,
         fontWeight: 'bold',
         fontSize: 13,
         textColor: '#1E3A8A',
@@ -543,10 +544,15 @@ export function buildReportSheets(dataset) {
 /**
  * Trigger a client-side multi-sheet .xlsx download cleanly with zero server load.
  */
-export async function exportExcelReport(dataset) {
+export async function exportExcelReport(dataset, club) {
   const { default: writeXlsxFile } = await import('write-excel-file/browser');
-  const sheets = buildReportSheets(dataset);
-  const fileName = `Absolute-Fitness-${dataset.range.fileSlug}.xlsx`;
+  const sheets = buildReportSheets(dataset, club);
+  const brandSlug = String(club?.slug || club?.name || 'club')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const fileName = `${brandSlug || 'club'}-${dataset.range.fileSlug}.xlsx`;
   const workbook = await writeXlsxFile(sheets, {
     fontFamily: 'Calibri',
     fontSize: 11

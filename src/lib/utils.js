@@ -90,11 +90,12 @@ export const getPaid = (member) =>
 export const getDue = (member) =>
   Math.max(0, Math.round((Number(member?.fee || 0) - getPaid(member)) * 100) / 100);
 
-export const buildWhatsAppText = (member, trainerName) => {
+export const buildWhatsAppText = (member, trainerName, clubName = 'ABSOLUTE FITNESS CLUB') => {
   const paid = getPaid(member);
   const due = getDue(member);
+  const brandHeader = String(clubName || 'ABSOLUTE FITNESS CLUB').trim().toUpperCase();
   const lines = [
-    '*ABSOLUTE FITNESS CLUB*',
+    `*${brandHeader}*`,
     `Name: ${member.name}`,
     `${member.type === 'PT' ? 'Personal Training (PT)' : 'Gym'} Package: ${formatDuration(member.months, 'long')}`,
     ...(member.type === 'PT' ? [`Allocated Trainer: ${trainerName || 'Not Assigned'}`] : []),
@@ -106,11 +107,36 @@ export const buildWhatsAppText = (member, trainerName) => {
   return lines.join('\n');
 };
 
-export const buildWhatsAppUrl = (member, trainerName) => {
+export const buildWhatsAppUrl = (member, trainerName, clubName) => {
   const digits = String(member.mob || '').replace(/\D/g, '').slice(-10);
   if (digits.length !== 10) return null;
-  return `https://wa.me/91${digits}?text=${encodeURIComponent(buildWhatsAppText(member, trainerName))}`;
+  return `https://wa.me/91${digits}?text=${encodeURIComponent(buildWhatsAppText(member, trainerName, clubName))}`;
 };
+
+export const compressLogoFile = (file, maxSize = 160) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = maxSize;
+        canvas.height = maxSize;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, maxSize, maxSize);
+        const scale = Math.min(maxSize / img.width, maxSize / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, (maxSize - w) / 2, (maxSize - h) / 2, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
 
 export const EXPENSE_CATEGORIES = [
   'Staff Salary',

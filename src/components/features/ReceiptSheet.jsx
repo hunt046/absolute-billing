@@ -7,10 +7,10 @@ import { Sheet } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { DEFAULT_CLUB } from '@/lib/club-constants';
+import { formatMemberPackageLabel } from '@/lib/promo-offers';
 import {
   buildWhatsAppUrl,
   formatDate,
-  formatDuration,
   formatMoney,
   getDue,
   getPaid,
@@ -84,11 +84,19 @@ function ReceiptDocument({ member, trainerName, club = DEFAULT_CLUB }) {
               Membership & Validity
             </p>
             <p className="mt-0.5 text-sm font-bold text-slate-900">
-              {member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · {formatDuration(member.months, 'short')}
+              {member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · {formatMemberPackageLabel(member, 'short')}
             </p>
             <p className="text-xs text-slate-600">
               {formatDate(member.start)} → {formatDate(member.end)}
             </p>
+            {member?.offer?.title && (
+              <p className="mt-0.5 text-[11px] font-semibold text-blue-700">
+                Offer: {member.offer.title}
+                {member.offer.kind === 'attendance_cashback'
+                  ? ` (${(member.offer.attendedDates || []).length}/${member.offer.targetDays}d)`
+                  : ''}
+              </p>
+            )}
             {member.type === 'PT' && Number(member.sessionsTotal) > 0 && (
               <p className="mt-0.5 text-xs font-semibold text-blue-700">
                 Sessions: {member.sessionsDone || 0} / {member.sessionsTotal}

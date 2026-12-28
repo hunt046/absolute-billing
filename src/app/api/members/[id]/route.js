@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { store } from '@/lib/store';
 import { jsonError } from '@/lib/api-response';
 import { requireSession } from '@/lib/auth';
+import { hasClubFeature } from '@/lib/feature-modules';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +11,14 @@ export async function PUT(req, { params }) {
     const auth = await requireSession();
     if (auth.error) return auth.error;
     const body = await req.json();
-    const updated = await store.updateMember(params.id, body, auth.user.clubId);
+    const patch = { ...body };
+    if (patch.offer !== undefined) {
+      const club = await store.getClub(auth.user.clubId);
+      if (!hasClubFeature(club, 'promoOffers')) {
+        delete patch.offer;
+      }
+    }
+    const updated = await store.updateMember(params.id, patch, auth.user.clubId);
     if (!updated) {
       return NextResponse.json({ error: 'NOT_FOUND', message: 'Member not found.' }, { status: 404 });
     }

@@ -1,9 +1,9 @@
 import { DEFAULT_CLUB, normalizeReceiptPrefix } from '@/lib/club-constants';
+import { formatMemberPackageLabel } from '@/lib/promo-offers';
 import {
   buildWhatsAppText,
   buildWhatsAppUrl,
   formatDate,
-  formatDuration,
   formatMoney,
   getDue,
   getPaid,
@@ -207,7 +207,7 @@ async function renderReceiptCanvas(member, trainerName = '', club = DEFAULT_CLUB
 
   ctx.fillStyle = '#0F172A';
   ctx.font = '700 20px system-ui, sans-serif';
-  const pkgLabel = `${member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · ${formatDuration(member.months, 'long')}`;
+  const pkgLabel = `${member.type === 'PT' ? 'Personal Training' : 'Gym Membership'} · ${formatMemberPackageLabel(member, 'long')}`;
   ctx.fillText(fitText(ctx, pkgLabel, infoW / 2 - 32), infoX + infoW / 2 + 12, infoY + 66);
 
   ctx.fillStyle = '#475569';
@@ -220,6 +220,10 @@ async function renderReceiptCanvas(member, trainerName = '', club = DEFAULT_CLUB
       infoX + infoW / 2 + 12,
       infoY + 126
     );
+  } else if (member?.offer?.title) {
+    ctx.fillStyle = '#1D4ED8';
+    ctx.font = '700 15px system-ui, sans-serif';
+    ctx.fillText(fitText(ctx, `Offer: ${member.offer.title}`, infoW / 2 - 32), infoX + infoW / 2 + 12, infoY + 126);
   }
 
   // 3-Column Financial Summary Boxes

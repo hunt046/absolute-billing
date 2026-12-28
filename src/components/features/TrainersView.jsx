@@ -18,13 +18,17 @@ const PT_ROSTER_PAGE_SIZE = 4;
 function TrainerItem({
   trainer,
   ptMembers,
+  club,
+  canManageCashback = false,
   onDeleteTrainer,
   onPay,
   onRenew,
   onEdit,
   onDeleteMember,
   onReceipt,
-  onIncrementSession
+  onIncrementSession,
+  onOfferCheckIn,
+  onSettleCashback
 }) {
   const [expanded, setExpanded] = useState(ptMembers.length <= 3);
   const [rosterPage, setRosterPage] = useState(1);
@@ -114,6 +118,7 @@ function TrainerItem({
               <MemberCard
                 key={m.id}
                 member={m}
+                club={club}
                 trainerName={trainer.name}
                 onPay={onPay}
                 onRenew={onRenew}
@@ -121,6 +126,9 @@ function TrainerItem({
                 onDelete={onDeleteMember}
                 onReceipt={onReceipt}
                 onIncrementSession={onIncrementSession}
+                onOfferCheckIn={onOfferCheckIn}
+                onSettleCashback={onSettleCashback}
+                canManageCashback={canManageCashback}
                 index={idx}
               />
             ))}
@@ -140,6 +148,8 @@ function TrainerItem({
 export function TrainersView({
   trainers,
   members,
+  club,
+  canManageCashback = false,
   onCreateTrainer,
   onDeleteTrainer,
   onPay,
@@ -147,7 +157,9 @@ export function TrainersView({
   onEdit,
   onDeleteMember,
   onReceipt,
-  onIncrementSession
+  onIncrementSession,
+  onOfferCheckIn,
+  onSettleCashback
 }) {
   const [openAdd, setOpenAdd] = useState(false);
   const [form, setForm] = useState({ name: '', mob: '', sal: '' });
@@ -213,6 +225,8 @@ export function TrainersView({
               <TrainerItem
                 key={t.id}
                 trainer={t}
+                club={club}
+                canManageCashback={canManageCashback}
                 ptMembers={members.filter((m) => isPtMember(m) && m.tr === t.id)}
                 onDeleteTrainer={onDeleteTrainer}
                 onPay={onPay}
@@ -221,6 +235,8 @@ export function TrainersView({
                 onDeleteMember={onDeleteMember}
                 onReceipt={onReceipt}
                 onIncrementSession={onIncrementSession}
+                onOfferCheckIn={onOfferCheckIn}
+                onSettleCashback={onSettleCashback}
               />
             ))}
           </div>

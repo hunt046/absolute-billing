@@ -9,6 +9,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { Card, CardContent } from '@/components/ui/card';
 import { MemberCard } from './MemberCard';
+import { hasClubFeature } from '@/lib/feature-modules';
 import { getDue, isPtMember } from '@/lib/utils';
 
 const MEMBERS_PAGE_SIZE = 8;
@@ -16,13 +17,17 @@ const MEMBERS_PAGE_SIZE = 8;
 export function MembersView({
   members,
   trainers,
+  club,
+  canManageCashback = false,
   onNewMember,
   onPay,
   onRenew,
   onEdit,
   onDeleteMember,
   onReceipt,
-  onIncrementSession
+  onIncrementSession,
+  onOfferCheckIn,
+  onSettleCashback
 }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
@@ -34,12 +39,15 @@ export function MembersView({
     [trainers]
   );
 
+  const offersEnabled = hasClubFeature(club, 'promoOffers');
+
   const counts = useMemo(
     () => ({
       all: members.length,
       Gym: members.filter((m) => !isPtMember(m)).length,
       PT: members.filter(isPtMember).length,
       due: members.filter((m) => getDue(m) > 0).length,
+      offers: members.filter((m) => Boolean(m.offer)).length,
       paid: members.filter((m) => getDue(m) <= 0).length
     }),
     [members]
@@ -51,7 +59,7 @@ export function MembersView({
       .filter((m) => {
         const matchesQuery =
           !q ||
-          `${m.name} ${m.mob} ${m.emergencyContact || ''} ${m.address || ''}`
+          `${m.name} ${m.mob} ${m.emergencyContact || ''} ${m.address || ''} ${m.offer?.title || ''}`
             .toLowerCase()
             .includes(q);
         const due = getDue(m);
@@ -64,7 +72,11 @@ export function MembersView({
               : !isPtMember(m));
         const matchesPayment =
           paymentFilter === 'all' ||
-          (paymentFilter === 'paid' ? due <= 0 : due > 0);
+          (paymentFilter === 'paid'
+            ? due <= 0
+            : paymentFilter === 'offers'
+              ? Boolean(m.offer)
+              : due > 0);
         return matchesQuery && matchesFilter && matchesPayment;
       })
       .slice()
@@ -123,6 +135,7 @@ export function MembersView({
               <option value="all">All ({counts.all})</option>
               <option value="paid">Full Paid ({counts.paid})</option>
               <option value="pending">Pending ({counts.due})</option>
+              {offersEnabled && <option value="offers">Offers ({counts.offers})</option>}
             </select>
             <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           </div>
@@ -158,6 +171,7 @@ export function MembersView({
                 <MemberCard
                   key={member.id}
                   member={member}
+                  club={club}
                   trainerName={trainerMap[member.tr] || ''}
                   onPay={onPay}
                   onRenew={onRenew}
@@ -165,6 +179,9 @@ export function MembersView({
                   onDelete={onDeleteMember}
                   onReceipt={onReceipt}
                   onIncrementSession={onIncrementSession}
+                  onOfferCheckIn={onOfferCheckIn}
+                  onSettleCashback={onSettleCashback}
+                  canManageCashback={canManageCashback}
                   index={idx}
                 />
               ))}

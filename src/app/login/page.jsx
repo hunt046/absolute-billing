@@ -224,7 +224,7 @@ export default function LoginPage() {
         <p className="text-center text-[11px] text-muted-foreground">
           New gym owner?{' '}
           <Link href="/#contact" className="font-semibold text-primary hover:underline">
-            Get started at ₹{PLATFORM_BRAND.annualPrice.toLocaleString('en-IN')}/year →
+            Get started at ₹{PLATFORM_BRAND.monthlyPrice}/month →
           </Link>
         </p>
       </motion.div>

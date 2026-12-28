@@ -5,10 +5,10 @@ export const revalidate = 3600;
 
 export const metadata = {
   title: {
-    absolute: 'FitLedger — Gym Billing, PT & Membership Software India'
+    absolute: 'FitLedger — Gym Billing & PT Software India | ₹399/Month'
   },
   description:
-    'Gym billing & PT tracking software India for studios. Automate 50/50 trainer splits, 1-day passes, inquiries, WhatsApp bills & Excel reports at ₹4,999/yr.',
+    'Best gym billing & PT tracking software India at ₹399/mo. Automate 50/50 trainer splits, 1-day passes, inquiry leads, WhatsApp receipts & Excel reports.',
   alternates: {
     canonical: `${SITE_URL}/`
   }
@@ -24,19 +24,32 @@ function buildStructuredData() {
         name: PLATFORM_BRAND.name,
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/images/hero-gym.jpg`,
+        screenshot: `${SITE_URL}/images/hero-gym.jpg`,
         description:
-          'White-label gym billing, personal training 50/50 split tracking, 1-day walk-in pass, inquiry lead conversion, WhatsApp bill sharing, and Excel revenue reporting software built for Indian fitness studios.',
+          'White-label gym billing, personal training 50/50 split tracking, 1-day walk-in pass, inquiry lead conversion, WhatsApp bill sharing, and Excel revenue reporting software at ₹399/month for Indian fitness studios.',
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web, Android, iOS',
         inLanguage: 'en-IN',
+        audience: {
+          '@type': 'Audience',
+          audienceType: 'Gym Owners, Fitness Studios, Personal Training Clubs in India'
+        },
         offers: {
           '@type': 'Offer',
-          name: 'Annual White-Label Gym License',
-          price: String(PLATFORM_BRAND.annualPrice),
+          name: 'All-Inclusive Monthly Gym License',
+          price: String(PLATFORM_BRAND.monthlyPrice),
           priceCurrency: 'INR',
           priceValidUntil: '2027-12-31',
           availability: 'https://schema.org/InStock',
-          url: `${SITE_URL}/#pricing`
+          url: `${SITE_URL}/#pricing`,
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: PLATFORM_BRAND.monthlyPrice,
+            priceCurrency: 'INR',
+            unitText: 'MONTH',
+            billingIncrement: 1,
+            billingDuration: 'P1M'
+          }
         },
         featureList: [
           'Automatic Personal Training (PT) 50/50 Gym & Trainer Split',
@@ -72,6 +85,18 @@ function buildStructuredData() {
         publisher: {
           '@id': `${SITE_URL}/#organization`
         }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${SITE_URL}/#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: `${SITE_URL}/`
+          }
+        ]
       },
       {
         '@type': 'FAQPage',

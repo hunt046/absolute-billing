@@ -6,6 +6,13 @@ import { jsonError } from '@/lib/api-response';
 
 export const dynamic = 'force-dynamic';
 
+function addOneMonth(baseIso) {
+  const start = baseIso && baseIso >= today() ? baseIso : today();
+  const d = new Date(`${start}T12:00:00`);
+  d.setMonth(d.getMonth() + 1);
+  return toIsoDate(d);
+}
+
 function addOneYear(baseIso) {
   const start = baseIso && baseIso >= today() ? baseIso : today();
   const d = new Date(`${start}T12:00:00`);
@@ -25,7 +32,10 @@ export async function PUT(req, { params }) {
     }
 
     const patch = { ...body };
-    if (body?.action === 'extend-year') {
+    if (body?.action === 'extend-month') {
+      patch.planExpiry = addOneMonth(existing.planExpiry);
+      patch.status = 'active';
+    } else if (body?.action === 'extend-year') {
       patch.planExpiry = addOneYear(existing.planExpiry);
       patch.status = 'active';
     } else if (body?.action === 'suspend') {

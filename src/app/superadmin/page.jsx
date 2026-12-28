@@ -45,7 +45,7 @@ import { compressLogoFile, daysRemaining, formatDate, formatMoney, today, toIsoD
 import { useTheme } from '@/lib/use-theme';
 
 const CLUBS_PAGE_SIZE = 8;
-const ANNUAL_PRICE = 4999;
+const MONTHLY_PRICE = PLATFORM_BRAND.monthlyPrice || 399;
 
 function oneYearFromToday() {
   const d = new Date();
@@ -390,11 +390,13 @@ export default function SuperAdminPage() {
     }
     setClubs((prev) => prev.map((c) => (c.id === data.club.id ? { ...c, ...data.club } : c)));
     notify(
-      action === 'extend-year'
-        ? `Extended ${data.club.name} by +1 year.`
-        : action === 'suspend'
-          ? `${data.club.name} suspended.`
-          : `${data.club.name} activated.`
+      action === 'extend-month'
+        ? `Extended ${data.club.name} by +1 month.`
+        : action === 'extend-year'
+          ? `Extended ${data.club.name} by +1 year.`
+          : action === 'suspend'
+            ? `${data.club.name} suspended.`
+            : `${data.club.name} activated.`
     );
   };
 
@@ -457,7 +459,7 @@ export default function SuperAdminPage() {
     router.refresh();
   };
 
-  const estArr = counts.active * ANNUAL_PRICE;
+  const estMrr = counts.active * MONTHLY_PRICE;
 
   return (
     <div className="relative min-h-dvh bg-background text-foreground">
@@ -542,7 +544,7 @@ export default function SuperAdminPage() {
                 Onboarded Gyms & Plans
               </h2>
               <p className="text-xs text-muted-foreground">
-                Create isolated white-label gym accounts & manage ₹4,999/yr renewals
+                Create isolated white-label gym accounts & manage ₹{MONTHLY_PRICE}/mo plans
               </p>
             </div>
             <MovingBorderButton onClick={() => openCreate(null)}>
@@ -651,8 +653,8 @@ export default function SuperAdminPage() {
             </Card>
             <Card className="border-indigo-500/25 bg-indigo-500/[0.06]">
               <CardContent className="p-3.5">
-                <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Active ARR Value</p>
-                <p className="mt-1 font-display text-2xl font-bold tabular-nums">{formatMoney(estArr)}</p>
+                <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Active MRR Value</p>
+                <p className="mt-1 font-display text-2xl font-bold tabular-nums">{formatMoney(estMrr)}</p>
               </CardContent>
             </Card>
           </div>
@@ -786,7 +788,7 @@ export default function SuperAdminPage() {
                         )}
 
                         <div className="mt-auto space-y-2 pt-3.5">
-                          <div className="grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-3 gap-1.5">
                             <Button
                               size="sm"
                               variant="secondary"
@@ -798,7 +800,16 @@ export default function SuperAdminPage() {
                               ) : (
                                 <Copy className="h-3.5 w-3.5 shrink-0" />
                               )}
-                              {copiedId === c.id ? 'Copied Link' : 'Copy Link'}
+                              {copiedId === c.id ? 'Copied' : 'Copy Link'}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="w-full"
+                              onClick={() => handleAction(c, 'extend-month')}
+                            >
+                              <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-primary" />
+                              +1 Month
                             </Button>
                             <Button
                               size="sm"
@@ -807,7 +818,7 @@ export default function SuperAdminPage() {
                               onClick={() => handleAction(c, 'extend-year')}
                             >
                               <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-primary" />
-                              +1 Year Plan
+                              +1 Year
                             </Button>
                           </div>
 
@@ -1029,7 +1040,7 @@ export default function SuperAdminPage() {
               className="min-h-[60px]"
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="e.g. Paid ₹4,999 via UPI · Next renewal Dec 2027"
+              placeholder={`e.g. Paid ₹${MONTHLY_PRICE}/mo via UPI · Next renewal next month`}
             />
           </div>
 

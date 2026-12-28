@@ -28,12 +28,12 @@ import { MemberFormSheet, PaymentFormSheet } from '@/components/features/MemberS
 import { ReceiptSheet } from '@/components/features/ReceiptSheet';
 import { SettingsSheet } from '@/components/features/SettingsSheet';
 import { api } from '@/lib/api';
-import { daysRemaining, today, uid } from '@/lib/utils';
+import { daysRemaining, isOneDayPass, today, uid } from '@/lib/utils';
 import { useTheme } from '@/lib/use-theme';
 
 export default function BillingApp() {
   const router = useRouter();
-  const [db, setDb] = useState({ mem: [], inq: [], tr: [], ex: [], rates: { 1: 0, 3: 0, 6: 0, 12: 0 } });
+  const [db, setDb] = useState({ mem: [], inq: [], tr: [], ex: [], rates: { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 } });
   const [currentUser, setCurrentUser] = useState(null);
   const [storageMode, setStorageMode] = useState('mongodb');
   const [loading, setLoading] = useState(true);
@@ -70,7 +70,7 @@ export default function BillingApp() {
         inq: data.inq || [],
         tr: data.tr || [],
         ex: data.ex || [],
-        rates: data.rates || { 1: 0, 3: 0, 6: 0, 12: 0 }
+        rates: data.rates || { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 }
       });
       setCurrentUser(data.user || null);
       setStorageMode(data.mode || 'mongodb');
@@ -214,12 +214,13 @@ export default function BillingApp() {
       inq: data.inq || [],
       tr: data.tr || [],
       ex: data.ex || [],
-      rates: data.rates || { 1: 0, 3: 0, 6: 0, 12: 0 }
+      rates: data.rates || { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 }
     });
     notify('Backup restored successfully.');
   };
 
   const expiringCount = db.mem.filter((x) => {
+    if (isOneDayPass(x)) return false;
     const d = daysRemaining(x.end);
     const renewed = db.mem.some(
       (y) => y.id !== x.id && y.name === x.name && y.mob === x.mob && y.type === x.type && y.end > x.end

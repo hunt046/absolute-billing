@@ -34,7 +34,7 @@ import { PillTabs } from '@/components/ui/tabs';
 import { Pagination } from '@/components/ui/pagination';
 import { api } from '@/lib/api';
 import { buildReportDataset, exportExcelReport } from '@/lib/excel-reports';
-import { formatDate, formatMoney, today, toIsoDate } from '@/lib/utils';
+import { formatDate, formatDuration, formatMoney, today, toIsoDate } from '@/lib/utils';
 import { useTheme } from '@/lib/use-theme';
 
 const PREVIEW_PAGE_SIZE = 8;
@@ -519,7 +519,7 @@ export default function AdminReportsPage() {
                                   <td className="px-4 py-2.5 font-semibold">{p.memberName}</td>
                                   <td className="px-4 py-2.5">
                                     <Badge variant={p.isPt ? 'brand' : 'outline'}>
-                                      {p.isPt ? 'PT' : 'Gym'} · {p.months}M
+                                      {p.isPt ? 'PT' : 'Gym'} · {formatDuration(p.months, 'short')}
                                     </Badge>
                                   </td>
                                   <td className="px-4 py-2.5 text-muted-foreground">{p.trainerName}</td>
@@ -583,7 +583,7 @@ export default function AdminReportsPage() {
                                   <td className="px-4 py-2.5 font-mono text-muted-foreground">{m.mob || '—'}</td>
                                   <td className="px-4 py-2.5">
                                     <Badge variant={m.isPt ? 'brand' : 'outline'}>
-                                      {m.isPt ? 'PT' : 'Gym'} · {m.months}M
+                                      {m.isPt ? 'PT' : 'Gym'} · {formatDuration(m.months, 'short')}
                                     </Badge>
                                   </td>
                                   <td className="px-4 py-2.5 font-mono text-muted-foreground">

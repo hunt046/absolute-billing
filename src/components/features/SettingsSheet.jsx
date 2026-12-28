@@ -21,7 +21,7 @@ export function SettingsSheet({
   onRestoreBackup,
   onLogout
 }) {
-  const [rates, setRates] = useState({ 1: 0, 3: 0, 6: 0, 12: 0 });
+  const [rates, setRates] = useState({ 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 });
   const [copied, setCopied] = useState(false);
   const [pasteText, setPasteText] = useState('');
   const [armedRestore, setArmedRestore] = useState(false);
@@ -30,6 +30,7 @@ export function SettingsSheet({
   useEffect(() => {
     if (!open) return;
     setRates({
+      0: db.rates?.[0] || 0,
       1: db.rates?.[1] || 0,
       3: db.rates?.[3] || 0,
       6: db.rates?.[6] || 0,
@@ -169,7 +170,7 @@ export function SettingsSheet({
           <h3 className="font-display text-base font-bold uppercase tracking-wide">
             Default Package Rates (₹)
           </h3>
-          <div className="grid grid-cols-2 gap-2.5 [&>*]:min-w-0">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 [&>*]:min-w-0">
             {PACKAGE_DURATIONS.map((d) => (
               <div key={d.value}>
                 <Label>{d.label}</Label>

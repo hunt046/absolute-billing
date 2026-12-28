@@ -29,6 +29,7 @@ import {
   getDue,
   getPaid,
   getPtShare,
+  isOneDayPass,
   isPtMember,
   matchesMonth,
   today
@@ -86,6 +87,7 @@ export function DashboardView({
   const ptGymPct = income > 0 ? Math.round((ptSplit.gym / income) * 100) : 25;
 
   const expiringSoon = db.mem.filter((x) => {
+    if (isOneDayPass(x)) return false;
     const d = daysRemaining(x.end);
     const hasRenewed = db.mem.some(
       (y) => y.id !== x.id && y.name === x.name && y.mob === x.mob && y.type === x.type && y.end > x.end

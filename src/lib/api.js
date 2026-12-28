@@ -2,7 +2,7 @@ import { uid } from './utils';
 
 const LOCAL_FALLBACK_KEY = 'afc_mern_local_v1';
 const LEGACY_KEY = 'afc1';
-const DEFAULT_RATES = { 1: 0, 3: 0, 6: 0, 12: 0 };
+const DEFAULT_RATES = { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 };
 
 function readBrowserDb() {
   try {

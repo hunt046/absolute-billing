@@ -63,6 +63,12 @@
     overflow-x: clip;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     overflow-x: clip;
     overscroll-behavior-y: contain;

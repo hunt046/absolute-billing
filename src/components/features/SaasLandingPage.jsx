@@ -34,6 +34,7 @@ import {
 import { BackgroundBeams } from '@/components/aceternity/background-beams';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { SpotlightCard } from '@/components/aceternity/spotlight-card';
+import { HeroGlassShatter } from '@/components/features/HeroGlassShatter';
 import { SunsetParallax, SunsetReveal, SunsetScrollLayer } from '@/components/features/SunsetScrollLayer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -208,6 +209,7 @@ export function SaasLandingPage() {
     <div className="relative min-h-dvh overflow-x-clip bg-background text-foreground">
       <BackgroundBeams />
       <SunsetScrollLayer />
+      <HeroGlassShatter />
 
       {/* Sticky Top Navbar */}
       <header className="safe-top sticky top-0 z-40 border-b border-border/75 bg-background/85 backdrop-blur-2xl">

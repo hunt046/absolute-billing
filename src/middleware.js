@@ -4,6 +4,7 @@ import { AUTH_COOKIE, verifyToken } from '@/lib/auth-edge';
 const PUBLIC_PATHS = [
   '/',
   '/welcome',
+  '/demo',
   '/login',
   '/api/auth/login',
   '/api/auth/logout',

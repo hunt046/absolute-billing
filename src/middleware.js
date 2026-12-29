@@ -29,6 +29,7 @@ export async function middleware(req) {
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/images/') ||
+    pathname.startsWith('/videos/') ||
     PUBLIC_SEO_FILES.has(pathname) ||
     /^\/google[a-z0-9]+\.html$/i.test(pathname)
   ) {
@@ -88,6 +89,6 @@ export async function middleware(req) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|images/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.ico|apple-touch-icon\\.png|logo\\.jpg|google[a-z0-9]+\\.html).*)'
+    '/((?!_next/static|_next/image|images/|videos/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|favicon\\.ico|apple-touch-icon\\.png|logo\\.jpg|google[a-z0-9]+\\.html).*)'
   ]
 };

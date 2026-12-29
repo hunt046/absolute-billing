@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
@@ -17,8 +17,10 @@ import {
   IndianRupee,
   MessageCircle,
   Moon,
+  Play,
   PlayCircle,
   Printer,
+  RotateCcw,
   Send,
   ShieldCheck,
   Smartphone,
@@ -92,9 +94,43 @@ const PREVIEW_MODES = [
   { id: 'inquiry', label: 'Inquiries' }
 ];
 
+const WALKTHROUGH_CHAPTERS = [
+  {
+    id: 'dash',
+    time: 0.5,
+    label: '00:00',
+    title: 'Live Monthly Profit & Dues',
+    desc: 'Instant net balance, collections & PT pool tracking'
+  },
+  {
+    id: 'pt',
+    time: 9.5,
+    label: '00:09',
+    title: 'Add PT Member & Auto 50/50',
+    desc: 'Splits ₹12,000 -> Gym ₹6,000 · Trainer ₹6,000 automatically'
+  },
+  {
+    id: 'bill',
+    time: 14.8,
+    label: '00:15',
+    title: '1-Tap Official WhatsApp Bill',
+    desc: 'Branded club header, Paid badge & instant receipt PDF/PNG'
+  },
+  {
+    id: 'trainer',
+    time: 18.6,
+    label: '00:18',
+    title: 'Auto-Updated Trainer Ledger',
+    desc: 'Every assigned PT payment updates coach shares in real time'
+  }
+];
+
 export function SaasLandingPage() {
   const { theme, toggleTheme } = useTheme();
   const [previewMode, setPreviewMode] = useState('profit');
+  const videoRef = useRef(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [videoTime, setVideoTime] = useState(0);
 
   const [leadForm, setLeadForm] = useState({
     name: '',
@@ -110,6 +146,27 @@ export function SaasLandingPage() {
   useEffect(() => {
     trackFitLedgerMetric('view');
   }, []);
+
+  const activeChapterId = (() => {
+    let active = WALKTHROUGH_CHAPTERS[0].id;
+    for (const ch of WALKTHROUGH_CHAPTERS) {
+      if (videoTime >= ch.time - 0.25) active = ch.id;
+    }
+    return active;
+  })();
+
+  const handlePlayWalkthrough = (startAt) => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (typeof startAt === 'number') {
+      vid.currentTime = startAt;
+      setVideoTime(startAt);
+    }
+    const playPromise = vid.play();
+    if (playPromise?.catch) playPromise.catch(() => {});
+    setVideoPlaying(true);
+    trackFitLedgerMetric('demo');
+  };
 
   const handleLeadSubmit = async (e) => {
     e.preventDefault();
@@ -172,6 +229,9 @@ export function SaasLandingPage() {
           </Link>
 
           <nav className="hidden items-center gap-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground md:flex">
+            <a href="#demo-video" className="transition-colors hover:text-primary">
+              23s Video
+            </a>
             <a href="#showcase" className="transition-colors hover:text-primary">
               Built For Gyms
             </a>
@@ -535,6 +595,131 @@ export function SaasLandingPage() {
               </div>
             );
           })}
+        </section>
+
+        {/* INTERACTIVE 23-SECOND LIVE APP WALKTHROUGH VIDEO */}
+        <section
+          id="demo-video"
+          className="relative overflow-hidden rounded-[26px] border border-blue-500/30 bg-gradient-to-br from-slate-950 via-[#071128] to-blue-950/90 p-5 text-white shadow-[0_24px_70px_-24px_rgba(37,99,235,0.45)] scroll-mt-20 sm:rounded-[32px] sm:p-8 lg:p-10"
+        >
+          <div className="pointer-events-none absolute -left-24 top-12 h-64 w-64 rounded-full bg-blue-600/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 right-8 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
+
+          <div className="relative z-10 grid grid-cols-1 items-center gap-7 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
+            {/* Left: Real Capture Explanation + Clickable Timestamps */}
+            <div className="min-w-0 space-y-5">
+              <div className="space-y-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300 sm:text-[11px]">
+                  <PlayCircle className="h-3.5 w-3.5 text-emerald-400" />
+                  23-Second Live Product Walkthrough
+                </span>
+                <h2 className="font-display text-3xl font-extrabold uppercase leading-[0.96] tracking-wide sm:text-4xl lg:text-[2.6rem]">
+                  WATCH HOW YOUR GYM RUNS{' '}
+                  <span className="text-sky-400">IN 23 SECONDS</span>
+                </h2>
+                <p className="max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+                  Real screen capture recorded directly inside our FitLedger mobile sandbox — tap any
+                  step below to jump straight to that feature in action.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {WALKTHROUGH_CHAPTERS.map((ch) => {
+                  const isActive = activeChapterId === ch.id;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => handlePlayWalkthrough(ch.time)}
+                      className={`group rounded-2xl border p-3.5 text-left transition-all active:scale-[0.99] ${
+                        isActive
+                          ? 'border-sky-400/70 bg-blue-600/25 shadow-[0_8px_24px_-8px_rgba(56,189,248,0.45)]'
+                          : 'border-white/12 bg-white/[0.04] hover:border-sky-400/40 hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold ${
+                            isActive
+                              ? 'bg-sky-400 text-slate-950'
+                              : 'bg-white/10 text-sky-300 group-hover:bg-sky-400/20'
+                          }`}
+                        >
+                          {ch.label}
+                        </span>
+                        <Play className="h-3.5 w-3.5 text-sky-400 opacity-80 transition-transform group-hover:translate-x-0.5" />
+                      </div>
+                      <p className="mt-2 font-display text-base font-bold uppercase tracking-wide text-white">
+                        {ch.title}
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-snug text-slate-300">{ch.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href="/demo"
+                  prefetch={false}
+                  onClick={() => trackFitLedgerMetric('demo')}
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg transition-transform hover:brightness-110 active:scale-95 sm:text-sm"
+                >
+                  <span>Try This Live App Now</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handlePlayWalkthrough(0)}
+                  className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold text-slate-100 transition-colors hover:bg-white/15 active:scale-95"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                  <span>Replay from Start</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right: Crisp Centered 9:16 Showcase Player */}
+            <div className="flex flex-col items-center">
+              <div className="relative w-full max-w-[300px] sm:max-w-[330px]">
+                <div className="pointer-events-none absolute -inset-4 rounded-[36px] bg-blue-500/25 blur-2xl" />
+                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[28px] border border-sky-400/35 bg-slate-950 shadow-[0_28px_60px_-15px_rgba(0,0,0,0.9)]">
+                  <video
+                    ref={videoRef}
+                    src="/videos/fitledger-walkthrough.mp4"
+                    poster="/videos/fitledger-walkthrough-poster.jpg"
+                    controls={videoPlaying}
+                    playsInline
+                    preload="metadata"
+                    onPlay={() => setVideoPlaying(true)}
+                    onPause={() => setVideoPlaying(false)}
+                    onEnded={() => setVideoPlaying(false)}
+                    onTimeUpdate={(e) => setVideoTime(e.currentTarget.currentTime || 0)}
+                    className="h-full w-full object-cover"
+                  />
+
+                  {!videoPlaying && (
+                    <button
+                      type="button"
+                      onClick={() => handlePlayWalkthrough()}
+                      aria-label="Play 23-second FitLedger walkthrough video"
+                      className="group absolute inset-0 flex flex-col items-center justify-center bg-slate-950/30 transition-colors hover:bg-slate-950/20"
+                    >
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/80 bg-blue-600/90 text-white shadow-[0_0_35px_rgba(37,99,235,0.85)] backdrop-blur-md transition-transform group-hover:scale-110 group-active:scale-95">
+                        <Play className="ml-1 h-7 w-7 fill-white" />
+                      </span>
+                      <span className="mt-3 rounded-full border border-white/25 bg-slate-950/85 px-3.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-sky-200 backdrop-blur-md">
+                        Play 23s Live Demo
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+              <p className="mt-3 text-center font-mono text-[11px] text-slate-400">
+                Sample Club: IRON PULSE FITNESS · 0% Dummy Mockups
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* PHOTO-BACKED GYM FLOOR SHOWCASE */}

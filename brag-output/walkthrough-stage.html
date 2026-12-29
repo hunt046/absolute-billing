@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>FitLedger Live App Walkthrough Stage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=JetBrains+Mono:wght@500;700&family=Mukta:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #050814;
+      color: #f8fafc;
+      font-family: 'Mukta', system-ui, -apple-system, sans-serif;
+    }
+    .stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(37, 99, 235, 0.34), transparent 52%),
+        radial-gradient(circle at 82% 72%, rgba(16, 185, 129, 0.14), transparent 44%),
+        linear-gradient(180deg, #060b1b 0%, #050814 56%, #03060f 100%);
+    }
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.16;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 42%, black 25%, transparent 82%);
+    }
+
+    /* Top Header Zone — cleanly inside IG Reels top clearance */
+    .header-zone {
+      position: absolute;
+      top: 108px;
+      left: 72px;
+      right: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 30;
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28);
+    }
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 12px #10b981;
+    }
+    .step-title {
+      margin-top: 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 58px;
+      line-height: 0.96;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .step-title .accent {
+      color: #38bdf8;
+    }
+    .step-title .emerald {
+      color: #34d399;
+    }
+
+    /* Titanium Phone Stage */
+    .phone-wrap {
+      position: absolute;
+      top: 326px;
+      left: 50%;
+      width: 618px;
+      height: 1266px;
+      transform: translateX(-50%);
+      transform-origin: center center;
+      z-index: 20;
+    }
+    .phone-glow {
+      position: absolute;
+      inset: -28px;
+      border-radius: 68px;
+      background: radial-gradient(circle at 50% 45%, rgba(37, 99, 235, 0.36), transparent 68%);
+      filter: blur(24px);
+      z-index: -1;
+    }
+    .phone-bezel {
+      position: relative;
+      width: 618px;
+      height: 1266px;
+      padding: 12px;
+      border-radius: 56px;
+      background: linear-gradient(145deg, #475569 0%, #1e293b 35%, #0f172a 70%, #334155 100%);
+      box-shadow:
+        0 38px 90px -12px rgba(0, 0, 0, 0.85),
+        0 0 0 1.5px rgba(255, 255, 255, 0.16) inset;
+    }
+    .phone-screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 594px;
+      height: 1242px;
+      border-radius: 46px;
+      overflow: hidden;
+      background: #1d4ed8;
+    }
+    .phone-statusbar {
+      position: relative;
+      flex: 0 0 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb, #0284c7);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .phone-notch {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 22px;
+      border-radius: 999px;
+      background: #020617;
+      z-index: 10;
+    }
+    #ui-img {
+      width: 594px;
+      height: 1208px;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      background: #f8fafc;
+    }
+
+    /* Callout Chip cleanly positioned in bottom footer slot when active */
+    .callout-chip {
+      position: absolute;
+      left: 50%;
+      top: 1642px;
+      transform: translateX(-50%);
+      z-index: 35;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(5, 8, 20, 0.94);
+      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #e0f2fe;
+      white-space: nowrap;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+    }
+
+    /* Bottom Footer strip cleanly above IG Reels caption overlap */
+    .footer-strip {
+      position: absolute;
+      top: 1646px;
+      left: 72px;
+      right: 72px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      z-index: 25;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #93c5fd;
+      letter-spacing: 0.04em;
+    }
+    .footer-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(96, 165, 250, 0.5);
+    }
+
+    /* Closing Full-Stage CTA Card */
+    .cta-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 250px 84px 360px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(37, 99, 235, 0.42), transparent 56%),
+        radial-gradient(circle at 50% 72%, rgba(16, 185, 129, 0.18), transparent 48%),
+        rgba(4, 7, 18, 0.96);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cta-logo {
+      width: 118px;
+      height: 118px;
+      border-radius: 28px;
+      object-fit: cover;
+      border: 2px solid rgba(96, 165, 250, 0.55);
+      box-shadow: 0 0 42px rgba(37, 99, 235, 0.48);
+    }
+    .cta-badge {
+      margin-top: 28px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(30, 58, 138, 0.35);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #bae6fd;
+    }
+    .cta-title {
+      margin-top: 24px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 0.94;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .cta-title span { color: #38bdf8; }
+    .cta-price-box {
+      margin-top: 30px;
+      padding: 24px 44px;
+      border-radius: 26px;
+      border: 1.5px solid rgba(96, 165, 250, 0.45);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 58, 138, 0.45));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .cta-price {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 102px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+    }
+    .cta-price small {
+      font-size: 38px;
+      color: #93c5fd;
+    }
+    .cta-perks {
+      margin-top: 8px;
+      font-size: 23px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+    .cta-btn {
+      margin-top: 34px;
+      padding: 22px 44px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #2563eb, #0284c7);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      box-shadow: 0 18px 46px rgba(37, 99, 235, 0.52);
+    }
+    .cta-url {
+      margin-top: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 25px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="grid-bg"></div>
+
+    <header class="header-zone" id="header-zone">
+      <div class="step-pill">
+        <span class="live-dot"></span>
+        <span id="badge-text">LIVE PRODUCT DEMO · REAL APP</span>
+      </div>
+      <h1 class="step-title" id="title-html">WATCH FITLEDGER WORK <span class="accent">FROM YOUR PHONE</span></h1>
+    </header>
+
+    <div class="phone-wrap" id="phone-wrap">
+      <div class="phone-glow"></div>
+      <div class="phone-bezel">
+        <div class="phone-screen">
+          <div class="phone-statusbar">
+            <span>9:41</span>
+            <div class="phone-notch"></div>
+            <span>5G · 100%</span>
+          </div>
+          <img id="ui-img" alt="FitLedger Live Demo UI" />
+        </div>
+      </div>
+    </div>
+
+    <div class="callout-chip" id="callout-chip">PT 50/50 · Gym ₹6,000 · Trainer ₹6,000</div>
+
+    <footer class="footer-strip" id="footer-strip">
+      <img class="footer-logo" src="/images/fitledger-logo.jpg" alt="FitLedger" />
+      <span>FitLedger · ₹399/mo · Zero Setup Fee · /demo</span>
+    </footer>
+
+    <section class="cta-overlay" id="cta-overlay">
+      <img class="cta-logo" src="/images/fitledger-logo.jpg" alt="FitLedger Logo" />
+      <div class="cta-badge">START IN 5 MINUTES · ZERO SETUP FEE</div>
+      <h2 class="cta-title">UNLIMITED MEMBERS. <span>ONE APP.</span></h2>
+      <div class="cta-price-box">
+        <div class="cta-price">₹399 <small>/ MONTH</small></div>
+        <div class="cta-perks">~₹13/Day · PT 50/50 · WhatsApp Bills · 5-Sheet Excel</div>
+      </div>
+      <div class="cta-btn">TRY FREE LIVE DEMO (NO LOGIN) →</div>
+      <div class="cta-url">fitledger.gaavconnect.in/demo</div>
+    </section>
+  </div>
+
+  <script>
+    window.__TIMELINE = [];
+    window.__DURATION = 27.0;
+    window.__CURRENT_UI = '';
+
+    window.setTimeline = function (data) {
+      window.__TIMELINE = data.frames || [];
+      window.__DURATION = data.duration || 27.0;
+    };
+
+    window.seekTo = function (t) {
+      const frames = window.__TIMELINE;
+      if (!frames.length) return Promise.resolve();
+      const fps = 30;
+      const idx = Math.max(0, Math.min(frames.length - 1, Math.round(t * fps)));
+      const item = frames[idx];
+
+      document.getElementById('badge-text').textContent = item.badge || 'LIVE PRODUCT DEMO · REAL APP';
+      document.getElementById('title-html').innerHTML = item.titleHtml || 'WATCH FITLEDGER WORK <span class="accent">FROM YOUR PHONE</span>';
+
+      const phone = document.getElementById('phone-wrap');
+      const img = document.getElementById('ui-img');
+      const zoom = item.zoom || 1;
+      const panY = item.panY || 0;
+      phone.style.transform = `translateX(-50%) translateY(${panY}px) scale(${zoom})`;
+      img.style.transform = 'none';
+
+      const callout = document.getElementById('callout-chip');
+      const hasCallout = Boolean(item.callout);
+      if (hasCallout) {
+        callout.textContent = item.callout;
+        callout.style.opacity = '1';
+      } else {
+        callout.style.opacity = '0';
+      }
+
+      const cta = document.getElementById('cta-overlay');
+      cta.style.opacity = String(item.ctaOpacity ?? 0);
+
+      const header = document.getElementById('header-zone');
+      const footer = document.getElementById('footer-strip');
+      const uiOpacity = 1 - (item.ctaOpacity ?? 0);
+      header.style.opacity = String(uiOpacity);
+      footer.style.opacity = hasCallout ? '0' : String(uiOpacity);
+
+      if (item.uiUrl && window.__CURRENT_UI !== item.uiUrl) {
+        window.__CURRENT_UI = item.uiUrl;
+        return new Promise((resolve) => {
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = item.uiUrl;
+          if (img.complete) resolve();
+        });
+      }
+      return Promise.resolve();
+    };
+  </script>
+</body>
+</html>

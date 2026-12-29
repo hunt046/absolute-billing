@@ -17,6 +17,7 @@ import {
   IndianRupee,
   MessageCircle,
   Moon,
+  PlayCircle,
   Printer,
   Send,
   ShieldCheck,
@@ -263,24 +264,33 @@ export function SaasLandingPage() {
 
               {/* Mobile-First Full-Width CTA Group */}
               <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-                <a
-                  href="#contact"
-                  onClick={() => trackFitLedgerMetric('pricing_click')}
+                <Link
+                  href="/demo"
+                  prefetch={false}
+                  onClick={() => trackFitLedgerMetric('demo')}
                   className="w-full sm:w-auto"
                 >
                   <MovingBorderButton
                     containerClassName="w-full sm:w-auto"
                     className="h-12 w-full px-5 text-sm sm:w-auto"
                   >
-                    <Dumbbell className="h-4 w-4 shrink-0" />
-                    <span>Launch Your Gym · ₹{PLATFORM_BRAND.monthlyPrice}/Mo</span>
+                    <PlayCircle className="h-4 w-4 shrink-0" />
+                    <span>Try Free Demo (No Login)</span>
                     <ArrowRight className="h-4 w-4 shrink-0" />
                   </MovingBorderButton>
+                </Link>
+                <a
+                  href="#contact"
+                  onClick={() => trackFitLedgerMetric('pricing_click')}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-sky-400/45 bg-blue-600/30 px-5 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-sky-300 hover:bg-blue-600/45 active:scale-95 sm:w-auto"
+                >
+                  <Dumbbell className="h-4 w-4 shrink-0" />
+                  <span>Start at ₹{PLATFORM_BRAND.monthlyPrice}/Mo</span>
                 </a>
                 <Link
                   href="/login"
                   prefetch={false}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-sky-400/60 hover:bg-white/15 active:scale-95 sm:w-auto"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-sky-400/60 hover:bg-white/15 active:scale-95 sm:w-auto"
                 >
                   Existing Gym Login
                 </Link>
@@ -326,9 +336,16 @@ export function SaasLandingPage() {
                       </p>
                     </div>
                   </div>
-                  <Badge variant="success" className="shrink-0">
-                    Live Demo
-                  </Badge>
+                  <Link
+                    href="/demo"
+                    prefetch={false}
+                    onClick={() => trackFitLedgerMetric('demo')}
+                    className="shrink-0"
+                  >
+                    <Badge variant="success" className="cursor-pointer transition-transform hover:scale-105">
+                      Open Full Demo →
+                    </Badge>
+                  </Link>
                 </div>
 
                 {/* Interactive Preview Mode Switcher */}

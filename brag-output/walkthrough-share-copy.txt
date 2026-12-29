@@ -1,0 +1,9 @@
+Watch FitLedger run a real gym workflow in 27 seconds — no slides, real live app UI:
+
+1. Live Profit & Pending Dues Dashboard
+2. Add PT Member + Auto 50/50 Split Calculation
+3. 1-Tap Official Branded WhatsApp Bill
+4. Auto-Updated Trainer Payout Ledger
+
+Zero setup fee. Unlimited members at ₹399/month.
+Try this exact interactive sandbox right now (no login needed): https://fitledger.gaavconnect.in/demo

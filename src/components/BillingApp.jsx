@@ -5,14 +5,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowRight,
   Crown,
   FileSpreadsheet,
   LayoutDashboard,
   LogOut,
   Moon,
   Receipt,
+  RotateCcw,
   Settings,
   ShieldCheck,
+  Sparkles,
   Sun,
   UserCheck,
   Users
@@ -30,10 +33,11 @@ import { ReceiptSheet } from '@/components/features/ReceiptSheet';
 import { SettingsSheet } from '@/components/features/SettingsSheet';
 import { api } from '@/lib/api';
 import { DEFAULT_CLUB } from '@/lib/club-constants';
+import { buildReportDataset, exportExcelReport } from '@/lib/excel-reports';
 import { daysRemaining, isOneDayPass, today, uid } from '@/lib/utils';
 import { useTheme } from '@/lib/use-theme';
 
-export default function BillingApp() {
+export default function BillingApp({ demoMode = false }) {
   const router = useRouter();
   const [club, setClub] = useState(DEFAULT_CLUB);
   const [db, setDb] = useState({ mem: [], inq: [], tr: [], ex: [], rates: { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 }, offers: [] });
@@ -67,11 +71,11 @@ export default function BillingApp() {
 
   const loadAll = useCallback(async () => {
     try {
-      const data = await api.bootstrap();
+      const data = demoMode ? api.demoBootstrap() : await api.bootstrap();
       if (data.club) {
         setClub(data.club);
         if (typeof document !== 'undefined') {
-          document.title = `${data.club.name} · Billing`;
+          document.title = demoMode ? `${data.club.name} · Live Demo` : `${data.club.name} · Billing`;
         }
       }
       setDb({
@@ -83,9 +87,9 @@ export default function BillingApp() {
         offers: data.offers || []
       });
       setCurrentUser(data.user || null);
-      setStorageMode(data.mode || 'mongodb');
+      setStorageMode(data.mode || (demoMode ? 'demo-sandbox' : 'mongodb'));
     } catch (err) {
-      if (err?.status === 401) {
+      if (!demoMode && err?.status === 401) {
         router.replace('/login');
         return;
       }
@@ -93,9 +97,39 @@ export default function BillingApp() {
     } finally {
       setLoading(false);
     }
-  }, [notify, router]);
+  }, [demoMode, notify, router]);
+
+  const handleResetDemo = () => {
+    if (!demoMode) return;
+    const fresh = api.resetDemo();
+    setClub(fresh.club);
+    setDb({
+      mem: fresh.mem || [],
+      inq: fresh.inq || [],
+      tr: fresh.tr || [],
+      ex: fresh.ex || [],
+      rates: fresh.rates || { 0: 0, 1: 0, 3: 0, 6: 0, 12: 0 },
+      offers: fresh.offers || []
+    });
+    setTab('home');
+    notify('Demo sandbox reset to fresh sample gym!');
+  };
+
+  const handleDownloadDemoReport = async () => {
+    try {
+      const dataset = buildReportDataset(db, { periodType: 'monthly', month });
+      const file = await exportExcelReport(dataset, club);
+      notify(`Downloaded sample report: ${file}`);
+    } catch {
+      notify('Unable to generate Excel report.', 'error');
+    }
+  };
 
   const handleLogout = async () => {
+    if (demoMode) {
+      router.push('/');
+      return;
+    }
     await fetch('/api/auth/logout', { method: 'POST' });
     router.replace('/login');
     router.refresh();
@@ -301,7 +335,7 @@ export default function BillingApp() {
     { id: 'mem', label: 'Members', icon: Users },
     { id: 'tr', label: 'Trainers', icon: UserCheck },
     { id: 'ex', label: 'Expenses', icon: Receipt },
-    ...(currentUser?.role === 'admin'
+    ...(!demoMode && currentUser?.role === 'admin'
       ? [{ id: 'users', label: 'Users', icon: ShieldCheck, href: '/admin/users' }]
       : [])
   ];
@@ -312,8 +346,39 @@ export default function BillingApp() {
 
       {/* Responsive App Container: Mobile Full-Screen App -> Desktop Wide Dashboard */}
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-5xl flex-col md:my-6 md:min-h-[calc(100dvh-3rem)] md:overflow-x-clip md:rounded-3xl md:border md:border-border/90 md:bg-background/80 md:shadow-[0_24px_80px_-20px_rgba(29,78,216,0.22)] md:backdrop-blur-2xl dark:md:shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)]">
+        {demoMode && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/30 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 px-3.5 py-2 text-white sm:px-6 md:rounded-t-3xl">
+            <div className="flex min-w-0 items-center gap-2 text-xs">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                <Sparkles className="h-3 w-3" /> Free Sandbox
+              </span>
+              <span className="hidden truncate font-medium text-blue-50 sm:inline">
+                No login needed · Test adding members, PT splits, receipts &amp; offers in your browser
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleResetDemo}
+                className="inline-flex h-7 items-center gap-1 rounded-lg bg-white/15 px-2.5 text-[11px] font-bold text-white hover:bg-white/25 active:scale-95"
+              >
+                <RotateCcw className="h-3 w-3 shrink-0" />
+                Reset
+              </button>
+              <Link
+                href="/#contact"
+                prefetch={false}
+                className="inline-flex h-7 items-center gap-1 rounded-lg bg-white px-2.5 text-[11px] font-extrabold text-blue-700 shadow-sm hover:bg-blue-50 active:scale-95"
+              >
+                <span>Start ₹399/Mo</span>
+                <ArrowRight className="h-3 w-3 shrink-0" />
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* Sticky Top App Bar */}
-        <header className="safe-top sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 backdrop-blur-xl sm:px-6 md:rounded-t-3xl">
+        <header className={`${demoMode ? '' : 'safe-top '}sticky top-0 z-30 border-b border-border/80 bg-card/85 px-4 pb-3 pt-3 backdrop-blur-xl sm:px-6 ${demoMode ? '' : 'md:rounded-t-3xl'}`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <img
@@ -330,7 +395,13 @@ export default function BillingApp() {
                     {club?.subtitle || 'Club Billing'}
                   </span>
                   <Badge variant={storageMode === 'mongodb' ? 'success' : 'brand'} className="px-1.5 py-0 text-[9px]">
-                    {storageMode === 'mongodb' ? 'MongoDB' : storageMode === 'local-file' ? 'Local API' : 'Offline'}
+                    {storageMode === 'mongodb'
+                      ? 'MongoDB'
+                      : storageMode === 'demo-sandbox'
+                        ? 'Live Demo'
+                        : storageMode === 'local-file'
+                          ? 'Local API'
+                          : 'Offline'}
                   </Badge>
                   {currentUser && (
                     <Badge
@@ -357,7 +428,7 @@ export default function BillingApp() {
                   <span>SaaS</span>
                 </Link>
               )}
-              {currentUser?.role === 'admin' && (
+              {!demoMode && currentUser?.role === 'admin' && (
                 <>
                   <Link
                     href="/admin/reports"
@@ -380,6 +451,18 @@ export default function BillingApp() {
                     <span className="hidden sm:inline">Users</span>
                   </Link>
                 </>
+              )}
+              {demoMode && (
+                <button
+                  type="button"
+                  onClick={handleDownloadDemoReport}
+                  className="hidden h-9 items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white active:scale-95 dark:text-emerald-400 sm:flex"
+                  aria-label="Download Sample Excel Report"
+                  title="Download Sample 5-Sheet Excel Report"
+                >
+                  <FileSpreadsheet className="h-4 w-4 shrink-0" />
+                  <span>Excel Demo</span>
+                </button>
               )}
               <button
                 type="button"
@@ -577,6 +660,7 @@ export default function BillingApp() {
         onSaveClub={handleSaveClub}
         onSaveRates={handleSaveRates}
         onSaveOffers={handleSaveOffers}
+        onDownloadDemoReport={demoMode ? handleDownloadDemoReport : undefined}
         onRestoreBackup={handleRestoreBackup}
         onLogout={handleLogout}
       />

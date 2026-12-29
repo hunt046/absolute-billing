@@ -24,9 +24,11 @@ export function SettingsSheet({
   onSaveClub,
   onSaveRates,
   onSaveOffers,
+  onDownloadDemoReport,
   onRestoreBackup,
   onLogout
 }) {
+  const isDemoSandbox = storageMode === 'demo-sandbox';
   const [clubForm, setClubForm] = useState({
     name: DEFAULT_CLUB.name,
     subtitle: DEFAULT_CLUB.subtitle,
@@ -123,6 +125,8 @@ export function SettingsSheet({
   const modeBadge =
     storageMode === 'mongodb' ? (
       <Badge variant="success">MongoDB Cloud Connected</Badge>
+    ) : storageMode === 'demo-sandbox' ? (
+      <Badge variant="brand">Live Sandbox (Browser Only)</Badge>
     ) : storageMode === 'local-file' ? (
       <Badge variant="brand">Next.js Local DB</Badge>
     ) : (
@@ -144,32 +148,48 @@ export function SettingsSheet({
                 {currentUser.role === 'admin' ? 'Admin' : 'Staff'}
               </Badge>
             </div>
-            <div className={`grid gap-2 ${currentUser.role === 'admin' ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}>
+            <div className={`grid gap-2 ${currentUser.role === 'admin' && !isDemoSandbox ? 'grid-cols-1 sm:grid-cols-3' : isDemoSandbox ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
               {currentUser.role === 'admin' && (
-                <>
-                  <Link
-                    href="/admin/reports"
-                    prefetch={false}
-                    onClick={onClose}
-                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-3 text-xs font-semibold text-emerald-700 shadow-sm hover:bg-emerald-600 hover:text-white active:scale-95 dark:text-emerald-400"
+                isDemoSandbox ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full border-emerald-500/35 bg-emerald-500/12 text-emerald-700 hover:bg-emerald-600 hover:text-white dark:text-emerald-400"
+                    onClick={() => {
+                      onDownloadDemoReport?.();
+                      onClose();
+                    }}
                   >
                     <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
-                    Excel Reports
-                  </Link>
-                  <Link
-                    href="/admin/users"
-                    prefetch={false}
-                    onClick={onClose}
-                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm active:scale-95"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-                    Manage Users
-                  </Link>
-                </>
+                    Sample Excel Export
+                  </Button>
+                ) : (
+                  <>
+                    <Link
+                      href="/admin/reports"
+                      prefetch={false}
+                      onClick={onClose}
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-3 text-xs font-semibold text-emerald-700 shadow-sm hover:bg-emerald-600 hover:text-white active:scale-95 dark:text-emerald-400"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                      Excel Reports
+                    </Link>
+                    <Link
+                      href="/admin/users"
+                      prefetch={false}
+                      onClick={onClose}
+                      className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm active:scale-95"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                      Manage Users
+                    </Link>
+                  </>
+                )
               )}
               <Button variant="outline" size="sm" className="w-full" onClick={onLogout}>
                 <LogOut className="h-3.5 w-3.5 shrink-0" />
-                Logout
+                {isDemoSandbox ? 'Back to Website' : 'Logout'}
               </Button>
             </div>
             {currentUser?.isSuperAdmin && (
@@ -200,6 +220,12 @@ export function SettingsSheet({
             {theme === 'dark' ? 'Day Blue' : 'Night Black'}
           </Button>
         </div>
+
+        {isDemoSandbox && (
+          <p className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-700 dark:text-blue-300">
+            <b>Interactive Sandbox:</b> Edit your Gym Name or Logo below to preview branded bills &amp; PDFs immediately. Everything stays safely inside your own browser.
+          </p>
+        )}
 
         {storageMode === 'browser-local' && (
           <p className="rounded-xl border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-700 dark:text-blue-300">

@@ -34,6 +34,7 @@ import {
 import { BackgroundBeams } from '@/components/aceternity/background-beams';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { SpotlightCard } from '@/components/aceternity/spotlight-card';
+import { SunsetParallax, SunsetReveal, SunsetScrollLayer } from '@/components/features/SunsetScrollLayer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -206,6 +207,7 @@ export function SaasLandingPage() {
   return (
     <div className="relative min-h-dvh overflow-x-clip bg-background text-foreground">
       <BackgroundBeams />
+      <SunsetScrollLayer />
 
       {/* Sticky Top Navbar */}
       <header className="safe-top sticky top-0 z-40 border-b border-border/75 bg-background/85 backdrop-blur-2xl">
@@ -281,16 +283,19 @@ export function SaasLandingPage() {
       <main className="relative z-10 mx-auto max-w-6xl space-y-12 px-3.5 pb-16 pt-4 sm:space-y-20 sm:px-6 sm:pb-20 sm:pt-8">
         {/* HERO SECTION WITH CINEMATIC GYM BACKDROP */}
         <section className="relative overflow-hidden rounded-[26px] border border-blue-500/25 bg-slate-950 text-white shadow-[0_28px_80px_-24px_rgba(15,23,42,0.75)] sm:rounded-[32px]">
-          {/* Bespoke Local Architectural Gym Photo */}
-          <img
-            src="/images/hero-gym.jpg"
-            alt="Luxury strength club gym floor with squat racks and cobalt lighting"
-            loading="eager"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-55 sm:opacity-65"
-          />
-          {/* Rich Contrast & Cobalt Edge Vignette */}
+          {/* Bespoke Local Architectural Gym Photo with Smooth Parallax */}
+          <SunsetParallax offset={22} className="absolute inset-0 overflow-hidden">
+            <img
+              src="/images/hero-gym.jpg"
+              alt="Luxury strength club gym floor with squat racks and cobalt lighting"
+              loading="eager"
+              className="h-full w-full scale-[1.08] object-cover object-center opacity-55 sm:opacity-65"
+            />
+          </SunsetParallax>
+          {/* Rich Contrast & Cobalt-Amber Sunset Edge Vignette */}
           <div className="absolute inset-0 bg-gradient-to-br from-slate-950/92 via-slate-950/75 to-blue-950/60" />
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-500/25 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 left-12 h-64 w-64 rounded-full bg-amber-500/15 blur-3xl" />
 
           <div className="relative z-10 grid grid-cols-1 items-center gap-8 p-5 sm:p-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:p-11">
             {/* Hero Left: Heavy Athletic Headline & Slogans */}
@@ -579,30 +584,31 @@ export function SaasLandingPage() {
 
         {/* GYM SLOGAN RIBBON */}
         <section className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-          {GYM_SLOGANS.map((item) => {
+          {GYM_SLOGANS.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.text}
-                className="flex items-center gap-2.5 rounded-2xl border border-border/85 bg-card/85 px-3.5 py-3 shadow-sm"
-              >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
-                  <Icon className="h-4 w-4" strokeWidth={2.2} />
+              <SunsetReveal key={item.text} delay={idx * 0.06} y={14}>
+                <div className="flex h-full items-center gap-2.5 rounded-2xl border border-border/85 bg-card/85 px-3.5 py-3 shadow-sm backdrop-blur-sm transition-colors hover:border-amber-500/35">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                    <Icon className="h-4 w-4" strokeWidth={2.2} />
+                  </div>
+                  <span className="font-display text-[13px] font-extrabold uppercase leading-tight tracking-wide sm:text-base">
+                    {item.text}
+                  </span>
                 </div>
-                <span className="font-display text-[13px] font-extrabold uppercase leading-tight tracking-wide sm:text-base">
-                  {item.text}
-                </span>
-              </div>
+              </SunsetReveal>
             );
           })}
         </section>
 
         {/* INTERACTIVE 23-SECOND LIVE APP WALKTHROUGH VIDEO */}
+        <SunsetReveal y={24}>
         <section
           id="demo-video"
-          className="relative overflow-hidden rounded-[26px] border border-blue-500/30 bg-gradient-to-br from-slate-950 via-[#071128] to-blue-950/90 p-5 text-white shadow-[0_24px_70px_-24px_rgba(37,99,235,0.45)] scroll-mt-20 sm:rounded-[32px] sm:p-8 lg:p-10"
+          className="relative overflow-hidden rounded-[26px] border border-blue-500/30 bg-gradient-to-br from-slate-950 via-[#0d142c] to-[#17122b] p-5 text-white shadow-[0_24px_70px_-24px_rgba(37,99,235,0.45)] scroll-mt-20 sm:rounded-[32px] sm:p-8 lg:p-10"
         >
           <div className="pointer-events-none absolute -left-24 top-12 h-64 w-64 rounded-full bg-blue-600/20 blur-3xl" />
+          <div className="pointer-events-none absolute -right-16 -top-12 h-64 w-64 rounded-full bg-amber-500/15 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 right-8 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
 
           <div className="relative z-10 grid grid-cols-1 items-center gap-7 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
@@ -721,128 +727,140 @@ export function SaasLandingPage() {
             </div>
           </div>
         </section>
+        </SunsetReveal>
 
         {/* PHOTO-BACKED GYM FLOOR SHOWCASE */}
         <section id="showcase" className="space-y-6 scroll-mt-20 sm:space-y-8">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div className="max-w-2xl space-y-2">
-              <Badge variant="brand">
-                <Activity className="h-3.5 w-3.5" />
-                Designed Around Real Gym Operations
-              </Badge>
-              <h2 className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide sm:text-4xl">
-                NO MORE GUESSWORK BETWEEN{' '}
-                <span className="text-primary">REPS, TRAINERS & RECEIPTS</span>
-              </h2>
+          <SunsetReveal y={18}>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div className="max-w-2xl space-y-2">
+                <Badge variant="brand">
+                  <Activity className="h-3.5 w-3.5" />
+                  Designed Around Real Gym Operations
+                </Badge>
+                <h2 className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide sm:text-4xl">
+                  NO MORE GUESSWORK BETWEEN{' '}
+                  <span className="text-primary">REPS, TRAINERS & RECEIPTS</span>
+                </h2>
+              </div>
+              <p className="max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                Every card, filter, and bill was refined directly inside an active Indian fitness club.
+              </p>
             </div>
-            <p className="max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Every card, filter, and bill was refined directly inside an active Indian fitness club.
-            </p>
-          </div>
+          </SunsetReveal>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {/* Showcase Card 1: Personal Training */}
-            <div className="group relative overflow-hidden rounded-3xl border border-border/90 bg-slate-950 text-white shadow-lg">
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
-                <img
-                  src="/images/pt-coaching.jpg"
-                  alt="Personal trainer coaching a strength club member during incline dumbbell press"
-                  loading="lazy"
-                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
-                <div className="absolute left-4 top-4">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur-md">
-                    <Trophy className="h-3 w-3" /> Personal Training Engine
-                  </span>
+            <SunsetReveal delay={0.05} y={24}>
+              <div className="group relative h-full overflow-hidden rounded-3xl border border-border/90 bg-slate-950 text-white shadow-lg">
+                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                  <SunsetParallax offset={16} className="h-full w-full">
+                    <img
+                      src="/images/pt-coaching.jpg"
+                      alt="Personal trainer coaching a strength club member during incline dumbbell press"
+                      loading="lazy"
+                      className="h-full w-full scale-[1.09] object-cover object-center transition-transform duration-500 group-hover:scale-[1.12]"
+                    />
+                  </SunsetParallax>
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
+                  <div className="absolute left-4 top-4">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600/90 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur-md">
+                      <Trophy className="h-3 w-3" /> Personal Training Engine
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-2 p-5 sm:p-6">
+                  <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
+                    &ldquo;Coaches Coach. Software Splits The 50/50.&rdquo;
+                  </p>
+                  <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide">
+                    TRAINER ALLOCATION & SESSION TRACKING
+                  </h3>
+                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    Assign a personal trainer right inside the member profile, display their name on every
+                    printed receipt, track PT session counts (0/24), and know exact Gym vs Trainer payouts
+                    instantly.
+                  </p>
                 </div>
               </div>
-              <div className="space-y-2 p-5 sm:p-6">
-                <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
-                  &ldquo;Coaches Coach. Software Splits The 50/50.&rdquo;
-                </p>
-                <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide">
-                  TRAINER ALLOCATION & SESSION TRACKING
-                </h3>
-                <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-                  Assign a personal trainer right inside the member profile, display their name on every
-                  printed receipt, track PT session counts (0/24), and know exact Gym vs Trainer payouts
-                  instantly.
-                </p>
-              </div>
-            </div>
+            </SunsetReveal>
 
             {/* Showcase Card 2: Reception & Turf */}
-            <div className="group relative overflow-hidden rounded-3xl border border-border/90 bg-card shadow-lg">
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
-                <img
-                  src="/images/club-floor.jpg"
-                  alt="Modern gym front desk check-in counter and green turf training zone"
-                  loading="lazy"
-                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
-                <div className="absolute left-4 top-4">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/80 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-sky-300 ring-1 ring-white/20 backdrop-blur-md">
-                    <Dumbbell className="h-3 w-3" /> Front-Desk Speed
-                  </span>
+            <SunsetReveal delay={0.14} y={24}>
+              <div className="group relative h-full overflow-hidden rounded-3xl border border-border/90 bg-card shadow-lg">
+                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                  <SunsetParallax offset={16} className="h-full w-full">
+                    <img
+                      src="/images/club-floor.jpg"
+                      alt="Modern gym front desk check-in counter and green turf training zone"
+                      loading="lazy"
+                      className="h-full w-full scale-[1.09] object-cover object-center transition-transform duration-500 group-hover:scale-[1.12]"
+                    />
+                  </SunsetParallax>
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
+                  <div className="absolute left-4 top-4">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/80 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-sky-300 ring-1 ring-white/20 backdrop-blur-md">
+                      <Dumbbell className="h-3 w-3" /> Front-Desk Speed
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-2 p-5 sm:p-6">
+                  <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                    &ldquo;First Impressions Happen At The Desk.&rdquo;
+                  </p>
+                  <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide text-foreground">
+                    WALK-IN INQUIRIES, 1-DAY PASSES & BILLS
+                  </h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    Capture DOB, address & emergency contacts, issue 1-Day trial admissions or annual packages
+                    in seconds, and send crisp WhatsApp image receipts under your gym&apos;s own logo.
+                  </p>
                 </div>
               </div>
-              <div className="space-y-2 p-5 sm:p-6">
-                <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-primary">
-                  &ldquo;First Impressions Happen At The Desk.&rdquo;
-                </p>
-                <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide text-foreground">
-                  WALK-IN INQUIRIES, 1-DAY PASSES & BILLS
-                </h3>
-                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  Capture DOB, address & emergency contacts, issue 1-Day trial admissions or annual packages
-                  in seconds, and send crisp WhatsApp image receipts under your gym&apos;s own logo.
-                </p>
-              </div>
-            </div>
+            </SunsetReveal>
           </div>
         </section>
 
         {/* BENTO FEATURES */}
         <section id="features" className="space-y-6 scroll-mt-20 sm:space-y-8">
-          <div className="max-w-2xl space-y-2">
-            <Badge variant="brand">
-              <Sparkles className="h-3.5 w-3.5" /> Everything Your Club Needs
-            </Badge>
-            <h2 className="font-display text-3xl font-extrabold uppercase tracking-wide sm:text-4xl">
-              BUILT FOR SERIOUS GYM OWNERS
-            </h2>
-            <p className="text-xs text-muted-foreground sm:text-sm">
-              Clean mobile-first interface your reception staff master in 5 minutes — zero training manual needed.
-            </p>
-          </div>
+          <SunsetReveal y={18}>
+            <div className="max-w-2xl space-y-2">
+              <Badge variant="brand">
+                <Sparkles className="h-3.5 w-3.5" /> Everything Your Club Needs
+              </Badge>
+              <h2 className="font-display text-3xl font-extrabold uppercase tracking-wide sm:text-4xl">
+                BUILT FOR SERIOUS GYM OWNERS
+              </h2>
+              <p className="text-xs text-muted-foreground sm:text-sm">
+                Clean mobile-first interface your reception staff master in 5 minutes — zero training manual needed.
+              </p>
+            </div>
+          </SunsetReveal>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {FEATURES.map((item) => {
+            {FEATURES.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <Card
-                  key={item.title}
-                  className="group border-border/90 bg-card/90 transition-all hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-lg"
-                >
-                  <CardContent className="space-y-3 p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                        <Icon className="h-5 w-5" />
+                <SunsetReveal key={item.title} delay={(idx % 3) * 0.07} y={18}>
+                  <Card className="group h-full border-border/90 bg-card/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-lg">
+                    <CardContent className="space-y-3 p-4 sm:p-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <span className="truncate rounded-full border border-border bg-secondary/75 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          {item.tag}
+                        </span>
                       </div>
-                      <span className="truncate rounded-full border border-border bg-secondary/75 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        {item.tag}
-                      </span>
-                    </div>
-                    <h3 className="font-display text-xl font-bold uppercase tracking-wide">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                      {item.desc}
-                    </p>
-                  </CardContent>
-                </Card>
+                      <h3 className="font-display text-xl font-bold uppercase tracking-wide">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                        {item.desc}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </SunsetReveal>
               );
             })}
           </div>
@@ -850,7 +868,8 @@ export function SaasLandingPage() {
 
         {/* HOW IT WORKS */}
         <section id="workflow" className="scroll-mt-20">
-          <div className="rounded-3xl border border-blue-500/25 bg-gradient-to-br from-card via-card to-blue-500/[0.06] p-5 sm:p-8">
+          <SunsetReveal y={22}>
+            <div className="rounded-3xl border border-blue-500/25 bg-gradient-to-br from-card via-card to-blue-500/[0.06] p-5 backdrop-blur-sm sm:p-8">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div className="space-y-1.5">
                 <Badge variant="brand">Fast Onboarding</Badge>
@@ -903,9 +922,11 @@ export function SaasLandingPage() {
               })}
             </div>
           </div>
+          </SunsetReveal>
         </section>
 
         {/* PRICING + CONTACT LEAD CAPTURE */}
+        <SunsetReveal y={22}>
         <section
           id="pricing"
           className="grid grid-cols-1 items-start gap-5 scroll-mt-20 lg:grid-cols-[0.95fr_1.05fr] lg:gap-6"
@@ -1096,6 +1117,7 @@ export function SaasLandingPage() {
             </CardContent>
           </Card>
         </section>
+        </SunsetReveal>
 
         {/* FREQUENTLY ASKED QUESTIONS (Matches FAQPage JSON-LD) */}
         <section id="faq" className="space-y-5 scroll-mt-20">

@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input, Label, Select } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Sheet } from '@/components/ui/sheet';
+import { MonthNavigator } from '@/components/ui/month-navigator';
 import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDeleteButton } from '@/components/ui/confirm-button';
 import {
   EXPENSE_CATEGORIES,
   formatDate,
   formatMoney,
+  formatMonthLabel,
   matchesMonth,
   normalizeExpenseCategory,
   today
@@ -32,13 +34,14 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
   });
   const [saving, setSaving] = useState(false);
 
+  const isAllTime = month === 'all';
   const monthRows = useMemo(
     () =>
       expenses
-        .filter((e) => matchesMonth(e.d, month))
+        .filter((e) => isAllTime || matchesMonth(e.d, month))
         .slice()
         .sort((a, b) => String(b.d).localeCompare(String(a.d))),
-    [expenses, month]
+    [expenses, month, isAllTime]
   );
 
   const total = useMemo(
@@ -84,7 +87,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
         d: form.d,
         mode: form.mode
       });
-      onMonthChange(form.d.slice(0, 7));
+      if (month !== 'all') onMonthChange(form.d.slice(0, 7));
       setForm({ cat: EXPENSE_CATEGORIES[0], note: '', a: '', d: today(), mode: 'Cash' });
       setOpenAdd(false);
     } finally {
@@ -100,7 +103,8 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
             Gym Expenses
           </h2>
           <p className="text-xs text-muted-foreground">
-            Total Expenses: <b className="font-mono text-foreground">{formatMoney(total)}</b>
+            {isAllTime ? 'All-Time' : formatMonthLabel(month)} Total:{' '}
+            <b className="font-mono text-foreground">{formatMoney(total)}</b>
           </p>
         </div>
         <Button className="shrink-0" onClick={() => setOpenAdd(true)}>
@@ -109,13 +113,7 @@ export function ExpensesView({ expenses, month, onMonthChange, onCreateExpense, 
         </Button>
       </div>
 
-      <Input
-        type="month"
-        value={month}
-        onChange={(e) => e.target.value && onMonthChange(e.target.value)}
-        aria-label="Select expense month"
-        className="h-10 w-[172px] max-w-full rounded-xl bg-card px-2.5 font-mono text-xs sm:w-[190px]"
-      />
+      <MonthNavigator value={month} onChange={onMonthChange} allowAllTime />
 
       {/* Responsive 2-col layout on desktop */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">

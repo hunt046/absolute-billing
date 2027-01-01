@@ -20,12 +20,13 @@ import { NumberTicker } from '@/components/aceternity/number-ticker';
 import { MovingBorderButton } from '@/components/aceternity/moving-border';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { MonthNavigator } from '@/components/ui/month-navigator';
 import { Pagination } from '@/components/ui/pagination';
 import { MemberCard } from './MemberCard';
 import {
   daysRemaining,
   formatMoney,
+  formatMonthLabel,
   getDue,
   getPaid,
   getPtShare,
@@ -57,13 +58,14 @@ export function DashboardView({
 }) {
   const [pendingPage, setPendingPage] = useState(1);
   const [expiringPage, setExpiringPage] = useState(1);
+  const isAllTime = month === 'all';
 
   const monthPayments = db.mem.flatMap((m) =>
     (m.pays || [])
-      .filter((p) => matchesMonth(p.d, month))
+      .filter((p) => isAllTime || matchesMonth(p.d, month))
       .map((p) => ({ ...p, isPt: isPtMember(m) }))
   );
-  const monthExpenses = db.ex.filter((e) => matchesMonth(e.d, month));
+  const monthExpenses = db.ex.filter((e) => isAllTime || matchesMonth(e.d, month));
 
   const income = monthPayments.reduce((s, p) => s + Number(p.a || 0), 0);
   const gymIncome = monthPayments
@@ -125,13 +127,7 @@ export function DashboardView({
     <div className="space-y-4">
       {/* Month Bar & Quick CTA */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input
-          type="month"
-          value={month}
-          onChange={(e) => e.target.value && onMonthChange(e.target.value)}
-          aria-label="Select month"
-          className="h-10 w-[172px] max-w-full shrink-0 rounded-xl bg-card px-2.5 font-mono text-xs sm:w-[190px]"
-        />
+        <MonthNavigator value={month} onChange={onMonthChange} allowAllTime />
         <MovingBorderButton onClick={onNewMember} className="h-10 px-3 text-xs sm:px-3.5 sm:text-sm">
           <Plus className="h-4 w-4 shrink-0" />
           <span>New Member</span>
@@ -143,7 +139,9 @@ export function DashboardView({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-              Monthly Net Balance (Profit / Loss)
+              {isAllTime
+                ? 'All-Time Net Balance (Profit / Loss)'
+                : `Monthly Net Balance · ${formatMonthLabel(month)}`}
             </p>
             <div
               className={`mt-1 font-display text-4xl font-extrabold tracking-tight tabular-nums ${
@@ -188,7 +186,7 @@ export function DashboardView({
                   Trainer <b className="font-mono text-primary">{formatMoney(ptPendingSplit.trainer)}</b>)
                 </span>
               )}
-              {ptIncome === 0 && ptPaidAllTime > 0 && (
+              {!isAllTime && ptIncome === 0 && ptPaidAllTime > 0 && (
                 <span>
                   All-Time PT Paid: <b className="font-mono text-foreground">{formatMoney(ptPaidAllTime)}</b>
                 </span>

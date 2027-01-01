@@ -30,6 +30,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
+import { MonthNavigator } from '@/components/ui/month-navigator';
 import { PillTabs } from '@/components/ui/tabs';
 import { Pagination } from '@/components/ui/pagination';
 import { api } from '@/lib/api';
@@ -324,13 +325,9 @@ export default function AdminReportsPage() {
 
               {periodType === 'monthly' && (
                 <div className="flex flex-wrap items-end gap-3">
-                  <div className="w-full sm:w-[210px]">
+                  <div>
                     <Label>Select Month</Label>
-                    <Input
-                      type="month"
-                      value={month}
-                      onChange={(e) => e.target.value && setMonth(e.target.value)}
-                    />
+                    <MonthNavigator value={month} onChange={setMonth} className="mt-1" />
                   </div>
                   <Button
                     type="button"

@@ -84,6 +84,37 @@ export const matchesMonth = (dateStr, month) => {
   return false;
 };
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const LONG_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+];
+
+export const shiftMonth = (ym, delta = 0) => {
+  const valid = /^\d{4}-\d{2}$/.test(String(ym || '')) ? String(ym) : today().slice(0, 7);
+  const [y, m] = valid.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+};
+
+export const formatMonthLabel = (ym, style = 'long') => {
+  if (ym === 'all') return 'All-Time';
+  if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return String(ym || '');
+  const [y, m] = String(ym).split('-').map(Number);
+  const names = style === 'short' ? SHORT_MONTHS : LONG_MONTHS;
+  return `${names[(m - 1 + 12) % 12]} ${y}`;
+};
+
 export const getPaid = (member) =>
   (member?.pays || []).reduce((sum, p) => sum + Number(p.a || 0), 0);
 
